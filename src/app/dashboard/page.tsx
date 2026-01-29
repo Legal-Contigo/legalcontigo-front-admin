@@ -10,7 +10,16 @@ import {
 
 import data from "./data.json"
 
-export default function Page() {
+import { auth } from "@/shared/lib/auth"
+import { redirect } from "next/navigation"
+
+export default async function Page() {
+  const session = await auth()
+
+  if (!session?.user) {
+    redirect("/login")
+  }
+
   return (
     <SidebarProvider
       style={
@@ -20,7 +29,7 @@ export default function Page() {
         } as React.CSSProperties
       }
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar user={session.user} variant="inset" />
       <SidebarInset>
         <SiteHeader />
         <div className="flex flex-1 flex-col">
