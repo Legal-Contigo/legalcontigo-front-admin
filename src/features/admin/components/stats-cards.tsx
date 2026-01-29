@@ -1,8 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Briefcase, Clock, Users, CheckCircle2 } from "lucide-react";
+import { Badge } from "@/shared/components/ui/badge";
+import {
+    Card,
+    CardAction,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/shared/components/ui/card";
+import { Briefcase, CheckCircle2, Clock, Users } from "lucide-react";
 import type { Case } from "@/shared/lib/types";
 
 interface StatsCardsProps {
@@ -15,57 +23,91 @@ export function StatsCards({ cases }: StatsCardsProps) {
         const unassigned = cases.filter((c) => c.status === "sin_asignar").length;
         const inProgress = cases.filter((c) => c.status === "asignado" || c.status === "agendando").length;
         const completed = cases.filter((c) => c.status === "finalizado").length;
-        // active lawyers count could be calculated if we had lawyer data here, but we only have cases
 
         return { total, unassigned, inProgress, completed };
     }, [cases]);
 
-    const cards = [
-        {
-            title: "Total Casos",
-            value: stats.total,
-            icon: Briefcase,
-            description: "Casos registrados en total"
-        },
-        {
-            title: "Sin Asignar",
-            value: stats.unassigned,
-            icon: Clock,
-            description: "Requieren asignación",
-            alert: stats.unassigned > 0
-        },
-        {
-            title: "En Proceso",
-            value: stats.inProgress,
-            icon: Users,
-            description: "Siendo atendidos actualmente"
-        },
-        {
-            title: "Finalizados",
-            value: stats.completed,
-            icon: CheckCircle2,
-            description: "Casos cerrados exitosamente"
-        },
-    ];
-
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {cards.map((card) => (
-                <Card key={card.title} className="hover:shadow-md transition-shadow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            {card.title}
-                        </CardTitle>
-                        <card.icon className={`h-4 w-4 text-muted-foreground ${card.alert ? "text-red-500" : ""}`} />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{card.value}</div>
-                        <p className="text-xs text-muted-foreground">
-                            {card.description}
-                        </p>
-                    </CardContent>
-                </Card>
-            ))}
+        <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid gap-4 md:grid-cols-2 lg:grid-cols-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs">
+            <Card>
+                <CardHeader>
+                    <CardDescription>Total de Casos</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">
+                        {stats.total}
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline">
+                            <Briefcase className="mr-1 size-3" />
+                            Total
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+                <CardFooter>
+                    <div className="text-muted-foreground text-sm">
+                        Casos registrados en la plataforma
+                    </div>
+                </CardFooter>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardDescription>Sin Asignar</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">
+                        {stats.unassigned}
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant={stats.unassigned > 0 ? "destructive" : "outline"}>
+                            <Clock className="mr-1 size-3" />
+                            {stats.unassigned > 0 ? "Atención" : "Al día"}
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+                <CardFooter>
+                    <div className="text-muted-foreground text-sm">
+                        Requieren asignación inmediata
+                    </div>
+                </CardFooter>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardDescription>En Proceso</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">
+                        {stats.inProgress}
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline">
+                            <Users className="mr-1 size-3" />
+                            Activos
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+                <CardFooter>
+                    <div className="text-muted-foreground text-sm">
+                        Casos siendo atendidos
+                    </div>
+                </CardFooter>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardDescription>Finalizados</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">
+                        {stats.completed}
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline">
+                            <CheckCircle2 className="mr-1 size-3" />
+                            Cerrados
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+                <CardFooter>
+                    <div className="text-muted-foreground text-sm">
+                        Casos completados con éxito
+                    </div>
+                </CardFooter>
+            </Card>
         </div>
     );
 }

@@ -115,6 +115,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                             <DropdownMenuTrigger asChild>
                                 <SidebarMenuButton
                                     size="lg"
+                                    id="sidebar-user-menu-button"
                                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                                 >
                                     <Avatar className="h-8 w-8 rounded-lg">
