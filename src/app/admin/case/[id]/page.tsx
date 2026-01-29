@@ -3,11 +3,11 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Separator } from "@/shared/components/ui/separator";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases, getActivitiesForCase, getLawyerById } from "@/lib/mock-data";
+import { mockCases, getActivitiesForCase, getLawyerById } from "@/shared/lib/mock-data";
 import {
     IconArrowLeft,
     IconPhone,

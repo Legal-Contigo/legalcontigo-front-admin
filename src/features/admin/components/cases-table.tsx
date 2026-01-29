@@ -9,18 +9,18 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
+} from "@/shared/components/ui/table";
 import {
     Select,
     SelectContent,
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
+} from "@/shared/components/ui/select";
+import { Button } from "@/shared/components/ui/button";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
 import { Eye, AlertTriangle } from "lucide-react";
-import type { Case, User, Priority } from "@/lib/types";
+import type { Case, User, Priority } from "@/shared/lib/types";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 

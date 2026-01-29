@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { CasesTable, StatsCards } from "@/features/admin/components";
-import { mockCases, getLawyers } from "@/lib/mock-data";
-import type { Case, Priority } from "@/lib/types";
+import { mockCases, getLawyers } from "@/shared/lib/mock-data";
+import type { Case, Priority } from "@/shared/lib/types";
 
 export default function AdminAllCasesPage() {
     const [cases, setCases] = React.useState<Case[]>(mockCases);

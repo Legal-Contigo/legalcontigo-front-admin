@@ -1,9 +1,9 @@
-import { auth } from "@/lib/auth";
+import { auth } from "@/shared/lib/auth";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "@/features/shared/components";
 import { SessionProvider } from "next-auth/react";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar";
+import { Separator } from "@/shared/components/ui/separator";
 
 export default async function AdminLayout({
     children,

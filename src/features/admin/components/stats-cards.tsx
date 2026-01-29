@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Briefcase, Clock, Users, CheckCircle2 } from "lucide-react";
-import type { Case } from "@/lib/types";
+import type { Case } from "@/shared/lib/types";
 
 interface StatsCardsProps {
     cases: Case[];

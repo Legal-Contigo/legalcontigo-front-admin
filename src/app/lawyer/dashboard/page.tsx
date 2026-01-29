@@ -3,14 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Button } from "@/shared/components/ui/button";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases } from "@/lib/mock-data";
+import { mockCases } from "@/shared/lib/mock-data";
 import { Clock, ArrowRight, CheckCircle2, Briefcase } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import type { Case } from "@/lib/types";
+import type { Case } from "@/shared/lib/types";
 
 export default function LawyerDashboard() {
     const { data: session } = useSession();

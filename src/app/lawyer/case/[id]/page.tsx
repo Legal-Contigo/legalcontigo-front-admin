@@ -3,15 +3,15 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Separator } from "@/shared/components/ui/separator";
+import { Textarea } from "@/shared/components/ui/textarea";
+import { Label } from "@/shared/components/ui/label";
+import { Calendar } from "@/shared/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases } from "@/lib/mock-data";
+import { mockCases } from "@/shared/lib/mock-data";
 import {
     IconArrowLeft,
     IconPhone,
@@ -26,8 +26,8 @@ import {
 } from "@tabler/icons-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { cn } from "@/lib/utils";
-import type { Case } from "@/lib/types";
+import { cn } from "@/shared/lib/utils";
+import type { Case } from "@/shared/lib/types";
 import { toast } from "sonner";
 
 export default function LawyerCaseManagementPage() {

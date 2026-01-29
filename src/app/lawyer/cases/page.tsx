@@ -10,16 +10,16 @@ import {
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+} from "@/shared/components/ui/table";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases } from "@/lib/mock-data";
+import { mockCases } from "@/shared/lib/mock-data";
 import { Eye, Briefcase } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import type { Case } from "@/lib/types";
+import type { Case } from "@/shared/lib/types";
 
 export default function LawyerCasesPage() {
     const { data: session } = useSession();

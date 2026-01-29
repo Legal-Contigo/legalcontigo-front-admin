@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Badge } from "@/components/ui/badge";
-import { Priority, CaseStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/shared/components/ui/badge";
+import { Priority, CaseStatus } from "@/shared/lib/types";
+import { cn } from "@/shared/lib/utils";
 
 interface PriorityBadgeProps {
     priority: Priority;

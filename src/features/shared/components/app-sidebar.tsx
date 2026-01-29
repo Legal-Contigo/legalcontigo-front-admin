@@ -19,12 +19,12 @@ import {
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
-} from "@/components/ui/sidebar"
+} from "@/shared/components/ui/sidebar"
 import { signOut } from "next-auth/react"
 import { usePathname } from "next/navigation"
-import type { User } from "@/lib/types"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import type { User } from "@/shared/lib/types"
+import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
     user: User
