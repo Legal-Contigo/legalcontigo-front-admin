@@ -126,7 +126,7 @@ export default function AdminDashboard() {
                             </TabsTrigger>
                             {helpCount > 0 && (
                                 <TabsTrigger value="help" className="text-red-600 text-xs">
-                                    🚨 Escalamientos
+                                    Escalamientos
                                     <span className="ml-2 rounded-full bg-red-500 text-white px-2 py-0.5 text-xs font-normal">
                                         {helpCount}
                                     </span>
