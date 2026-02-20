@@ -13,15 +13,15 @@ interface PriorityBadgeProps {
 const priorityConfig: Record<Priority, { label: string; className: string }> = {
     baja: {
         label: "Baja",
-        className: "bg-green-500/20 text-green-600 hover:bg-green-500/30 border-green-500/30",
+        className: "bg-success/15 text-success hover:bg-success/25 border-success/25",
     },
     media: {
         label: "Media",
-        className: "bg-yellow-500/20 text-yellow-600 hover:bg-yellow-500/30 border-yellow-500/30",
+        className: "bg-warning/15 text-warning hover:bg-warning/25 border-warning/25",
     },
     alta: {
         label: "Alta",
-        className: "bg-red-500/20 text-red-600 hover:bg-red-500/30 border-red-500/30",
+        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
     },
 };
 
@@ -41,24 +41,24 @@ interface StatusBadgeProps {
 
 const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
     por_asignar: {
-        label: "Por Asignar",
-        className: "bg-gray-500/20 text-gray-600 hover:bg-gray-500/30 border-gray-500/30",
+        label: "Sin Asignar",
+        className: "bg-muted-foreground/15 text-muted-foreground hover:bg-muted-foreground/25 border-muted-foreground/25",
     },
     asignado: {
         label: "Asignado",
-        className: "bg-blue-500/20 text-blue-600 hover:bg-blue-500/30 border-blue-500/30",
+        className: "bg-info/15 text-info hover:bg-info/25 border-info/25",
     },
     recibido: {
         label: "Recibido",
-        className: "bg-indigo-500/20 text-indigo-600 hover:bg-indigo-500/30 border-indigo-500/30",
+        className: "bg-petroleo/15 text-petroleo hover:bg-petroleo/25 border-petroleo/25",
     },
     en_llamada: {
         label: "En Llamada",
-        className: "bg-purple-500/20 text-purple-600 hover:bg-purple-500/30 border-purple-500/30",
+        className: "bg-warning/15 text-warning hover:bg-warning/25 border-warning/25",
     },
     finalizado: {
         label: "Finalizado",
-        className: "bg-emerald-600/20 text-emerald-700 hover:bg-emerald-600/30 border-emerald-600/30",
+        className: "bg-success/15 text-success hover:bg-success/25 border-success/25",
     },
 };
 

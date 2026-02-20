@@ -121,11 +121,11 @@ const chartConfig = {
     },
     nuevos: {
         label: "Casos Nuevos",
-        color: "var(--primary)",
+        color: "#003839",
     },
     finalizados: {
         label: "Finalizados",
-        color: "var(--chart-2, #22c55e)",
+        color: "#D0BA93",
     },
 } satisfies ChartConfig
 
@@ -150,10 +150,10 @@ export function ChartsSection() {
     return (
         <Card className="@container/card">
             <CardHeader>
-                <CardTitle>Flujo de Asesorías</CardTitle>
+                <CardTitle className="text-petroleo">Actividad de Casos</CardTitle>
                 <CardDescription>
                     <span className="hidden @[540px]/card:block">
-                        Casos nuevos vs finalizados en el periodo seleccionado
+                        Total de interacciones en los últimos 3 meses
                     </span>
                     <span className="@[540px]/card:hidden">Nuevos vs Finalizados</span>
                 </CardDescription>

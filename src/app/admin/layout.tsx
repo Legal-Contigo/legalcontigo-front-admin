@@ -5,6 +5,8 @@ import { AppSidebar } from "@/features/shared/components";
 import { SessionProvider } from "next-auth/react";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar";
 import { Separator } from "@/shared/components/ui/separator";
+import { Button } from "@/shared/components/ui/button";
+import { Plus, Bell } from "lucide-react";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -43,24 +45,33 @@ export default async function AdminLayout({
             >
                 <AppSidebar user={session.user} />
                 <SidebarInset>
-                    <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-                        <div className="flex items-center gap-2 px-4">
-                            <SidebarTrigger className="-ml-1" />
+                    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-card px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                        <div className="flex w-full items-center gap-2 px-4">
+                            <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
                             <Separator orientation="vertical" className="mr-2 h-4" />
                             <Breadcrumb>
                                 <BreadcrumbList>
                                     <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="#">LegalContigo</BreadcrumbLink>
+                                        <BreadcrumbLink href="#" className="text-muted-foreground hover:text-petroleo">LegalContigo</BreadcrumbLink>
                                     </BreadcrumbItem>
                                     <BreadcrumbSeparator className="hidden md:block" />
                                     <BreadcrumbItem>
-                                        <BreadcrumbPage>Admin Dashboard</BreadcrumbPage>
+                                        <BreadcrumbPage className="text-foreground font-medium">Admin Dashboard</BreadcrumbPage>
                                     </BreadcrumbItem>
                                 </BreadcrumbList>
                             </Breadcrumb>
+                            <div className="ml-auto flex items-center gap-2">
+                                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-petroleo">
+                                    <Bell className="h-5 w-5" />
+                                </Button>
+                                <Button className="bg-petroleo hover:bg-petroleo/90 text-white shadow-sm">
+                                    <Plus className="mr-1 h-4 w-4" />
+                                    Nuevo Caso
+                                </Button>
+                            </div>
                         </div>
                     </header>
-                    <main className="flex-1 overflow-auto p-6">
+                    <main className="flex-1 overflow-auto bg-background p-6">
                         {children}
                     </main>
                 </SidebarInset>

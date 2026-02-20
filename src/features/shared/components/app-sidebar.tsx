@@ -7,7 +7,9 @@ import {
     Home,
     LogOut,
     Scale,
-    Settings2
+    Settings2,
+    FileText,
+    Settings,
 } from "lucide-react"
 
 import {
@@ -19,12 +21,16 @@ import {
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarGroupContent,
 } from "@/shared/components/ui/sidebar"
 import { signOut } from "next-auth/react"
 import { usePathname } from "next/navigation"
 import type { User } from "@/shared/lib/types"
 import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu"
+import Image from "next/image"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
     user: User
@@ -34,41 +40,58 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     const pathname = usePathname()
     const isAdmin = user.role === "master" || user.role === "admin"
 
-    const navItems = isAdmin
-        ? [
-            {
-                title: "Dashboard",
-                url: "/admin/dashboard",
-                icon: Home,
-                isActive: pathname === "/admin/dashboard",
-            },
-            {
-                title: "Todos los Casos",
-                url: "/admin/cases",
-                icon: Briefcase,
-                isActive: pathname.startsWith("/admin/cases"),
-            },
-            {
-                title: "Abogados",
-                url: "/admin/lawyers",
-                icon: Users,
-                isActive: pathname.startsWith("/admin/lawyers"),
-            },
-        ]
-        : [
-            {
-                title: "Mi Bandeja",
-                url: "/lawyer/dashboard",
-                icon: Home,
-                isActive: pathname === "/lawyer/dashboard",
-            },
-            {
-                title: "Mis Casos",
-                url: "/lawyer/cases",
-                icon: Briefcase,
-                isActive: pathname.startsWith("/lawyer/cases"),
-            },
-        ]
+    const adminNavItems = [
+        {
+            title: "Dashboard",
+            url: "/admin/dashboard",
+            icon: Home,
+            isActive: pathname === "/admin/dashboard",
+        },
+        {
+            title: "Todos los Casos",
+            url: "/admin/cases",
+            icon: Briefcase,
+            isActive: pathname.startsWith("/admin/cases"),
+        },
+        {
+            title: "Abogados",
+            url: "/admin/lawyers",
+            icon: Users,
+            isActive: pathname.startsWith("/admin/lawyers"),
+        },
+        {
+            title: "Documentos",
+            url: "#",
+            icon: FileText,
+            isActive: false,
+        },
+    ]
+
+    const lawyerNavItems = [
+        {
+            title: "Mi Bandeja",
+            url: "/lawyer/dashboard",
+            icon: Home,
+            isActive: pathname === "/lawyer/dashboard",
+        },
+        {
+            title: "Mis Casos",
+            url: "/lawyer/cases",
+            icon: Briefcase,
+            isActive: pathname.startsWith("/lawyer/cases"),
+        },
+    ]
+
+    const configItems = [
+        {
+            title: "Ajustes",
+            url: "#",
+            icon: Settings,
+            isActive: false,
+        },
+    ]
+
+    const navItems = isAdmin ? adminNavItems : lawyerNavItems
 
     return (
         <Sidebar collapsible="icon" {...props}>
@@ -76,13 +99,19 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <a href="#">
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                                    <Scale className="size-4" />
+                            <a href={isAdmin ? "/admin/dashboard" : "/lawyer/dashboard"}>
+                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden">
+                                    <Image
+                                        src="/isotipo.png"
+                                        alt="Legal Contigo"
+                                        width={32}
+                                        height={32}
+                                        className="size-8 object-contain"
+                                    />
                                 </div>
                                 <div className="grid flex-1 text-left text-sm leading-tight">
-                                    <span className="truncate font-semibold">LegalContigo</span>
-                                    <span className="truncate text-xs">Administración</span>
+                                    <span className="truncate font-bold text-white">Legal</span>
+                                    <span className="truncate font-semibold text-gold">Contigo</span>
                                 </div>
                             </a>
                         </SidebarMenuButton>
@@ -90,23 +119,53 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                <SidebarMenu className="mt-4 px-2">
-                    {navItems.map((item) => (
-                        <SidebarMenuItem key={item.title}>
-                            <SidebarMenuButton
-                                asChild
-                                isActive={item.isActive}
-                                tooltip={item.title}
-                                className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                            >
-                                <a href={item.url}>
-                                    <item.icon />
-                                    <span>{item.title}</span>
-                                </a>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
-                </SidebarMenu>
+                <SidebarGroup>
+                    <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
+                        {isAdmin ? "Administración" : "Navegación"}
+                    </SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {navItems.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={item.isActive}
+                                        tooltip={item.title}
+                                    >
+                                        <a href={item.url}>
+                                            <item.icon className={item.isActive ? "text-gold" : ""} />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+
+                <SidebarGroup>
+                    <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
+                        Configuración
+                    </SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>
+                            {configItems.map((item) => (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton
+                                        asChild
+                                        isActive={item.isActive}
+                                        tooltip={item.title}
+                                    >
+                                        <a href={item.url}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </a>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            ))}
+                        </SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>
@@ -118,17 +177,16 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                                     id="sidebar-user-menu-button"
                                     className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                                 >
-                                    <Avatar className="h-8 w-8 rounded-lg">
+                                    <Avatar className="h-8 w-8 rounded-lg border border-gold/30">
                                         <AvatarImage src={user.avatar} alt={user.name} />
-                                        <AvatarFallback className="rounded-lg">
+                                        <AvatarFallback className="rounded-lg bg-gold/20 text-gold text-xs font-semibold">
                                             {user.name.split(" ").map((n) => n[0]).join("").toUpperCase()}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div className="grid flex-1 text-left text-sm leading-tight">
-                                        <span className="truncate font-semibold">{user.name}</span>
-                                        <span className="truncate text-xs capitalize">{user.role}</span>
+                                        <span className="truncate font-semibold text-white">{user.name}</span>
+                                        <span className="truncate text-xs text-sidebar-foreground/60 capitalize">{user.role}</span>
                                     </div>
-                                    <Settings2 className="ml-auto size-4" />
                                 </SidebarMenuButton>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent

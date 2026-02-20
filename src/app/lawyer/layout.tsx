@@ -43,24 +43,24 @@ export default async function LawyerLayout({
             >
                 <AppSidebar user={session.user} />
                 <SidebarInset>
-                    <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-                        <div className="flex items-center gap-2 px-4">
-                            <SidebarTrigger className="-ml-1" />
+                    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-card px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                        <div className="flex w-full items-center gap-2 px-4">
+                            <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
                             <Separator orientation="vertical" className="mr-2 h-4" />
                             <Breadcrumb>
                                 <BreadcrumbList>
                                     <BreadcrumbItem className="hidden md:block">
-                                        <BreadcrumbLink href="#">LegalContigo</BreadcrumbLink>
+                                        <BreadcrumbLink href="#" className="text-muted-foreground hover:text-petroleo">LegalContigo</BreadcrumbLink>
                                     </BreadcrumbItem>
                                     <BreadcrumbSeparator className="hidden md:block" />
                                     <BreadcrumbItem>
-                                        <BreadcrumbPage>Panel de Abogado</BreadcrumbPage>
+                                        <BreadcrumbPage className="text-foreground font-medium">Panel de Abogado</BreadcrumbPage>
                                     </BreadcrumbItem>
                                 </BreadcrumbList>
                             </Breadcrumb>
                         </div>
                     </header>
-                    <main className="flex-1 overflow-auto p-6">
+                    <main className="flex-1 overflow-auto bg-background p-6">
                         {children}
                     </main>
                 </SidebarInset>

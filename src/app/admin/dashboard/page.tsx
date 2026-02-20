@@ -67,10 +67,6 @@ export default function AdminDashboard() {
 
     const helpCount = cases.filter((c) => c.needsHelp).length;
     const pendingCount = cases.filter((c) => c.status === "por_asignar").length;
-    const activeCount = cases.filter(
-        (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada"
-    ).length;
-    const urgentCount = cases.filter((c) => c.priority === "alta" && c.status !== "finalizado").length;
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -78,9 +74,9 @@ export default function AdminDashboard() {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Bandeja de Entrada</h1>
+                        <h1 className="text-2xl font-bold tracking-tight text-petroleo">Dashboard</h1>
                         <p className="text-muted-foreground text-sm">
-                            Triaje, clasificación y asignación de asesorías — Panel Administrador
+                            Bienvenido al panel de administración de LegalContigo
                         </p>
                     </div>
                 </div>
@@ -94,44 +90,28 @@ export default function AdminDashboard() {
                 {/* Cases Table - Bandeja General */}
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-semibold">Gestión de Casos</h2>
+                        <h2 className="text-lg font-semibold text-petroleo">Casos Recientes</h2>
                     </div>
 
                     <Tabs value={filter} onValueChange={setFilter}>
                         <TabsList className="h-9">
                             <TabsTrigger value="pending" className="text-xs">
-                                Bandeja
+                                Sin Asignar
                                 {pendingCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-amber-500/20 text-amber-600 px-2 py-0.5 text-xs font-normal">
+                                    <span className="ml-2 rounded-full bg-warning/20 text-warning px-2 py-0.5 text-xs font-normal">
                                         {pendingCount}
                                     </span>
                                 )}
                             </TabsTrigger>
-                            <TabsTrigger value="active" className="text-xs">
-                                En Proceso
-                                {activeCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-blue-500/10 text-blue-600 px-2 py-0.5 text-xs font-normal">
-                                        {activeCount}
-                                    </span>
-                                )}
-                            </TabsTrigger>
                             <TabsTrigger value="all" className="text-xs">Todos</TabsTrigger>
-                            <TabsTrigger value="urgent" className="text-xs">
-                                Urgentes
-                                {urgentCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-red-500/10 text-red-600 px-2 py-0.5 text-xs font-normal dark:bg-red-500/20">
-                                        {urgentCount}
-                                    </span>
-                                )}
-                            </TabsTrigger>
-                            {helpCount > 0 && (
-                                <TabsTrigger value="help" className="text-red-600 text-xs">
-                                    Escalamientos
-                                    <span className="ml-2 rounded-full bg-red-500 text-white px-2 py-0.5 text-xs font-normal">
+                            <TabsTrigger value="help" className="text-xs">
+                                Necesitan Ayuda
+                                {helpCount > 0 && (
+                                    <span className="ml-2 rounded-full bg-destructive/15 text-destructive px-2 py-0.5 text-xs font-normal">
                                         {helpCount}
                                     </span>
-                                </TabsTrigger>
-                            )}
+                                )}
+                            </TabsTrigger>
                         </TabsList>
 
                         <TabsContent value="pending" className="mt-4">
@@ -143,23 +123,7 @@ export default function AdminDashboard() {
                                 onChangeSubject={handleChangeSubject}
                             />
                         </TabsContent>
-                        <TabsContent value="active" className="mt-4">
-                            <CasesTable
-                                cases={filteredCases}
-                                lawyers={lawyers}
-                                onAssignLawyer={handleAssignLawyer}
-                                onChangePriority={handleChangePriority}
-                            />
-                        </TabsContent>
                         <TabsContent value="all" className="mt-4">
-                            <CasesTable
-                                cases={filteredCases}
-                                lawyers={lawyers}
-                                onAssignLawyer={handleAssignLawyer}
-                                onChangePriority={handleChangePriority}
-                            />
-                        </TabsContent>
-                        <TabsContent value="urgent" className="mt-4">
                             <CasesTable
                                 cases={filteredCases}
                                 lawyers={lawyers}
