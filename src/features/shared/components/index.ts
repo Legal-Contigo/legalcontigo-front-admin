@@ -1,2 +1,2 @@
-export { PriorityBadge, StatusBadge } from "./badges";
+export { PriorityBadge, StatusBadge, SubjectBadge } from "./badges";
 export { AppSidebar } from "./app-sidebar";

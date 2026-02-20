@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Badge } from "@/shared/components/ui/badge";
-import { Priority, CaseStatus } from "@/shared/lib/types";
+import { Priority, CaseStatus, CaseSubject } from "@/shared/lib/types";
 import { cn } from "@/shared/lib/utils";
 
 interface PriorityBadgeProps {
@@ -40,16 +40,20 @@ interface StatusBadgeProps {
 }
 
 const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
-    sin_asignar: {
-        label: "Sin Asignar",
+    por_asignar: {
+        label: "Por Asignar",
         className: "bg-gray-500/20 text-gray-600 hover:bg-gray-500/30 border-gray-500/30",
     },
     asignado: {
         label: "Asignado",
         className: "bg-blue-500/20 text-blue-600 hover:bg-blue-500/30 border-blue-500/30",
     },
-    agendando: {
-        label: "Agendando Llamada",
+    recibido: {
+        label: "Recibido",
+        className: "bg-indigo-500/20 text-indigo-600 hover:bg-indigo-500/30 border-indigo-500/30",
+    },
+    en_llamada: {
+        label: "En Llamada",
         className: "bg-purple-500/20 text-purple-600 hover:bg-purple-500/30 border-purple-500/30",
     },
     finalizado: {
@@ -60,6 +64,54 @@ const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
     const config = statusConfig[status];
+    return (
+        <Badge variant="outline" className={cn(config.className, className)}>
+            {config.label}
+        </Badge>
+    );
+}
+
+interface SubjectBadgeProps {
+    subject: CaseSubject | null;
+    className?: string;
+}
+
+const subjectConfig: Record<CaseSubject, { label: string; className: string }> = {
+    civil: {
+        label: "Civil",
+        className: "bg-sky-500/20 text-sky-700 hover:bg-sky-500/30 border-sky-500/30",
+    },
+    laboral: {
+        label: "Laboral",
+        className: "bg-amber-500/20 text-amber-700 hover:bg-amber-500/30 border-amber-500/30",
+    },
+    mercantil: {
+        label: "Mercantil",
+        className: "bg-teal-500/20 text-teal-700 hover:bg-teal-500/30 border-teal-500/30",
+    },
+    penal: {
+        label: "Penal",
+        className: "bg-rose-500/20 text-rose-700 hover:bg-rose-500/30 border-rose-500/30",
+    },
+    familiar: {
+        label: "Familiar",
+        className: "bg-pink-500/20 text-pink-700 hover:bg-pink-500/30 border-pink-500/30",
+    },
+    otro: {
+        label: "Otro",
+        className: "bg-gray-500/20 text-gray-600 hover:bg-gray-500/30 border-gray-500/30",
+    },
+};
+
+export function SubjectBadge({ subject, className }: SubjectBadgeProps) {
+    if (!subject) {
+        return (
+            <Badge variant="outline" className={cn("bg-gray-500/10 text-gray-400 border-dashed border-gray-300", className)}>
+                Sin clasificar
+            </Badge>
+        );
+    }
+    const config = subjectConfig[subject];
     return (
         <Badge variant="outline" className={cn(config.className, className)}>
             {config.label}

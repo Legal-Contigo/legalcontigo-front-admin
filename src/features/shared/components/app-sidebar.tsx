@@ -32,9 +32,9 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
     const pathname = usePathname()
-    const isMaster = user.role === "master"
+    const isAdmin = user.role === "master" || user.role === "admin"
 
-    const navItems = isMaster
+    const navItems = isAdmin
         ? [
             {
                 title: "Dashboard",

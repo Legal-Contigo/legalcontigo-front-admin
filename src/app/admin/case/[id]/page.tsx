@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
-import { PriorityBadge, StatusBadge } from "@/features/shared/components";
+import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { mockCases, getActivitiesForCase, getLawyerById } from "@/shared/lib/mock-data";
 import {
     IconArrowLeft,
@@ -51,6 +51,7 @@ export default function AdminCaseDetailPage() {
                         <h1 className="text-2xl font-bold">Caso {caseData.id}</h1>
                         <StatusBadge status={caseData.status} />
                         <PriorityBadge priority={caseData.priority} />
+                        <SubjectBadge subject={caseData.subject} />
                         {caseData.needsHelp && (
                             <span className="flex items-center gap-1 text-red-500 text-sm font-medium">
                                 <IconAlertTriangle className="h-4 w-4" />

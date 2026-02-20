@@ -10,61 +10,47 @@ import {
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
-import { Briefcase, CheckCircle2, Clock, Users } from "lucide-react";
-import type { Case } from "@/shared/lib/types";
+import { Briefcase, CheckCircle2, Clock, Shield, AlertTriangle, UserCheck } from "lucide-react";
+import type { Case, User } from "@/shared/lib/types";
+import { getOnDutyLawyers } from "@/shared/lib/mock-data";
 
 interface StatsCardsProps {
     cases: Case[];
 }
 
 export function StatsCards({ cases }: StatsCardsProps) {
+    const onDutyLawyers = getOnDutyLawyers();
+
     const stats = React.useMemo(() => {
         const total = cases.length;
-        const unassigned = cases.filter((c) => c.status === "sin_asignar").length;
-        const inProgress = cases.filter((c) => c.status === "asignado" || c.status === "agendando").length;
+        const pending = cases.filter((c) => c.status === "por_asignar").length;
+        const inProgress = cases.filter(
+            (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada"
+        ).length;
         const completed = cases.filter((c) => c.status === "finalizado").length;
+        const escalated = cases.filter((c) => c.needsHelp).length;
 
-        return { total, unassigned, inProgress, completed };
+        return { total, pending, inProgress, completed, escalated };
     }, [cases]);
 
     return (
-        <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid gap-4 md:grid-cols-2 lg:grid-cols-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs">
+        <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid gap-4 md:grid-cols-2 lg:grid-cols-5 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs">
             <Card>
                 <CardHeader>
-                    <CardDescription>Total de Casos</CardDescription>
+                    <CardDescription>Bandeja General</CardDescription>
                     <CardTitle className="text-2xl font-semibold tabular-nums">
-                        {stats.total}
+                        {stats.pending}
                     </CardTitle>
                     <CardAction>
-                        <Badge variant="outline">
-                            <Briefcase className="mr-1 size-3" />
-                            Total
-                        </Badge>
-                    </CardAction>
-                </CardHeader>
-                <CardFooter>
-                    <div className="text-muted-foreground text-sm">
-                        Casos registrados en la plataforma
-                    </div>
-                </CardFooter>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardDescription>Sin Asignar</CardDescription>
-                    <CardTitle className="text-2xl font-semibold tabular-nums">
-                        {stats.unassigned}
-                    </CardTitle>
-                    <CardAction>
-                        <Badge variant={stats.unassigned > 0 ? "destructive" : "outline"}>
+                        <Badge variant={stats.pending > 0 ? "destructive" : "outline"}>
                             <Clock className="mr-1 size-3" />
-                            {stats.unassigned > 0 ? "Atención" : "Al día"}
+                            {stats.pending > 0 ? "Pendientes" : "Al día"}
                         </Badge>
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-sm">
-                        Requieren asignación inmediata
+                        Casos por clasificar y asignar
                     </div>
                 </CardFooter>
             </Card>
@@ -77,14 +63,14 @@ export function StatsCards({ cases }: StatsCardsProps) {
                     </CardTitle>
                     <CardAction>
                         <Badge variant="outline">
-                            <Users className="mr-1 size-3" />
+                            <Briefcase className="mr-1 size-3" />
                             Activos
                         </Badge>
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-sm">
-                        Casos siendo atendidos
+                        Siendo atendidos por abogados
                     </div>
                 </CardFooter>
             </Card>
@@ -104,10 +90,52 @@ export function StatsCards({ cases }: StatsCardsProps) {
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-sm">
-                        Casos completados con éxito
+                        Con reporte entregado
                     </div>
                 </CardFooter>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardDescription>Abogados en Guardia</CardDescription>
+                    <CardTitle className="text-2xl font-semibold tabular-nums">
+                        {onDutyLawyers.length}
+                    </CardTitle>
+                    <CardAction>
+                        <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/30">
+                            <UserCheck className="mr-1 size-3" />
+                            Disponibles
+                        </Badge>
+                    </CardAction>
+                </CardHeader>
+                <CardFooter>
+                    <div className="text-muted-foreground text-sm">
+                        Listos para recibir casos
+                    </div>
+                </CardFooter>
+            </Card>
+
+            {stats.escalated > 0 && (
+                <Card className="border-red-500/30">
+                    <CardHeader>
+                        <CardDescription>Escalamientos</CardDescription>
+                        <CardTitle className="text-2xl font-semibold tabular-nums text-red-600">
+                            {stats.escalated}
+                        </CardTitle>
+                        <CardAction>
+                            <Badge variant="destructive">
+                                <AlertTriangle className="mr-1 size-3" />
+                                Urgente
+                            </Badge>
+                        </CardAction>
+                    </CardHeader>
+                    <CardFooter>
+                        <div className="text-red-600 text-sm font-medium">
+                            Abogados solicitaron ayuda del Master
+                        </div>
+                    </CardFooter>
+                </Card>
+            )}
         </div>
     );
 }

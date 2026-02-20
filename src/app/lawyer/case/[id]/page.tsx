@@ -59,7 +59,7 @@ export default function LawyerCaseManagementPage() {
 
     const handleMarkAsReceived = () => {
         setCaseData((prev) =>
-            prev ? { ...prev, receivedAt: new Date(), status: "asignado" } : null
+            prev ? { ...prev, receivedAt: new Date(), status: "recibido" } : null
         );
         toast.success("Caso marcado como recibido");
     };
@@ -67,7 +67,7 @@ export default function LawyerCaseManagementPage() {
     const handleScheduleCall = () => {
         if (scheduledDate) {
             setCaseData((prev) =>
-                prev ? { ...prev, scheduledCallAt: scheduledDate, status: "agendando" } : null
+                prev ? { ...prev, scheduledCallAt: scheduledDate, status: "en_llamada" } : null
             );
             toast.success("Llamada agendada exitosamente");
         }
@@ -86,7 +86,7 @@ export default function LawyerCaseManagementPage() {
             setScheduledDate(undefined);
             setCaseData((prev) =>
                 prev
-                    ? { ...prev, callMissedReason: missedReason, scheduledCallAt: null, status: "asignado" }
+                    ? { ...prev, callMissedReason: missedReason, scheduledCallAt: null, status: "recibido" }
                     : null
             );
             setMissedReason("");

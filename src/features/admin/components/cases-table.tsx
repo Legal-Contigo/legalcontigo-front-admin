@@ -18,9 +18,9 @@ import {
     SelectValue,
 } from "@/shared/components/ui/select";
 import { Button } from "@/shared/components/ui/button";
-import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { Eye, AlertTriangle } from "lucide-react";
-import type { Case, User, Priority } from "@/shared/lib/types";
+import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { Eye, AlertTriangle, Shield } from "lucide-react";
+import type { Case, User, Priority, CaseSubject } from "@/shared/lib/types";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -29,14 +29,28 @@ interface CasesTableProps {
     lawyers: User[];
     onAssignLawyer: (caseId: string, lawyerId: string) => void;
     onChangePriority: (caseId: string, priority: Priority) => void;
+    onChangeSubject?: (caseId: string, subject: CaseSubject) => void;
 }
+
+const subjectOptions: { value: CaseSubject; label: string }[] = [
+    { value: "civil", label: "Civil" },
+    { value: "laboral", label: "Laboral" },
+    { value: "mercantil", label: "Mercantil" },
+    { value: "penal", label: "Penal" },
+    { value: "familiar", label: "Familiar" },
+    { value: "otro", label: "Otro" },
+];
 
 export function CasesTable({
     cases,
     lawyers,
     onAssignLawyer,
     onChangePriority,
+    onChangeSubject,
 }: CasesTableProps) {
+    // Filtrar solo abogados en guardia para la asignación
+    const onDutyLawyers = lawyers.filter((l) => l.onDuty);
+
     return (
         <div className="rounded-lg border bg-card">
             <Table>
@@ -44,11 +58,11 @@ export function CasesTable({
                     <TableRow>
                         <TableHead className="w-[100px]">ID</TableHead>
                         <TableHead>Cliente</TableHead>
-                        <TableHead>Descripción</TableHead>
+                        <TableHead>Materia</TableHead>
                         <TableHead>Fecha</TableHead>
                         <TableHead>Estado</TableHead>
                         <TableHead>Prioridad</TableHead>
-                        <TableHead>Abogado</TableHead>
+                        <TableHead>Abogado Asignado</TableHead>
                         <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -63,11 +77,20 @@ export function CasesTable({
                         cases.map((caseItem) => {
                             const assignedLawyer = lawyers.find((l) => l.id === caseItem.assigneeId);
                             return (
-                                <TableRow key={caseItem.id} className={caseItem.needsHelp ? "bg-red-50 dark:bg-red-950/20" : ""}>
+                                <TableRow
+                                    key={caseItem.id}
+                                    className={
+                                        caseItem.needsHelp
+                                            ? "bg-red-50 dark:bg-red-950/20 border-l-2 border-l-red-500"
+                                            : caseItem.status === "por_asignar"
+                                                ? "bg-amber-50/50 dark:bg-amber-950/10"
+                                                : ""
+                                    }
+                                >
                                     <TableCell className="font-mono text-sm">
                                         <div className="flex items-center gap-2">
                                             {caseItem.needsHelp && (
-                                                <AlertTriangle className="h-4 w-4 text-red-500" />
+                                                <AlertTriangle className="h-4 w-4 text-red-500 shrink-0" />
                                             )}
                                             {caseItem.id}
                                         </div>
@@ -75,13 +98,31 @@ export function CasesTable({
                                     <TableCell>
                                         <div>
                                             <p className="font-medium">{caseItem.clientName}</p>
-                                            <p className="text-sm text-muted-foreground">{caseItem.clientEmail}</p>
+                                            <p className="text-xs text-muted-foreground truncate max-w-[180px]">{caseItem.description}</p>
                                         </div>
                                     </TableCell>
-                                    <TableCell className="max-w-[200px]">
-                                        <p className="truncate text-sm">{caseItem.description}</p>
+                                    <TableCell>
+                                        {onChangeSubject ? (
+                                            <Select
+                                                value={caseItem.subject || ""}
+                                                onValueChange={(value: CaseSubject) => onChangeSubject(caseItem.id, value)}
+                                            >
+                                                <SelectTrigger className="w-[120px] h-8">
+                                                    <SelectValue placeholder="Clasificar" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {subjectOptions.map((opt) => (
+                                                        <SelectItem key={opt.value} value={opt.value}>
+                                                            {opt.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        ) : (
+                                            <SubjectBadge subject={caseItem.subject} />
+                                        )}
                                     </TableCell>
-                                    <TableCell className="text-sm">
+                                    <TableCell className="text-sm whitespace-nowrap">
                                         {format(caseItem.createdAt, "dd MMM yyyy", { locale: es })}
                                     </TableCell>
                                     <TableCell>
@@ -122,16 +163,42 @@ export function CasesTable({
                                             value={caseItem.assigneeId || "unassigned"}
                                             onValueChange={(value) => onAssignLawyer(caseItem.id, value === "unassigned" ? "" : value)}
                                         >
-                                            <SelectTrigger className="w-[160px] h-8">
+                                            <SelectTrigger className="w-[170px] h-8">
                                                 <SelectValue placeholder="Sin asignar" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectItem value="unassigned">Sin asignar</SelectItem>
-                                                {lawyers.map((lawyer) => (
-                                                    <SelectItem key={lawyer.id} value={lawyer.id}>
-                                                        {lawyer.name}
-                                                    </SelectItem>
-                                                ))}
+                                                {onDutyLawyers.length > 0 && (
+                                                    <>
+                                                        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground flex items-center gap-1">
+                                                            <Shield className="h-3 w-3" />
+                                                            En Guardia
+                                                        </div>
+                                                        {onDutyLawyers.map((lawyer) => (
+                                                            <SelectItem key={lawyer.id} value={lawyer.id}>
+                                                                <span className="flex items-center gap-2">
+                                                                    <span className="h-2 w-2 rounded-full bg-green-500" />
+                                                                    {lawyer.name}
+                                                                </span>
+                                                            </SelectItem>
+                                                        ))}
+                                                    </>
+                                                )}
+                                                {lawyers.filter((l) => !l.onDuty).length > 0 && (
+                                                    <>
+                                                        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
+                                                            No disponibles
+                                                        </div>
+                                                        {lawyers.filter((l) => !l.onDuty).map((lawyer) => (
+                                                            <SelectItem key={lawyer.id} value={lawyer.id}>
+                                                                <span className="flex items-center gap-2">
+                                                                    <span className="h-2 w-2 rounded-full bg-gray-400" />
+                                                                    {lawyer.name}
+                                                                </span>
+                                                            </SelectItem>
+                                                        ))}
+                                                    </>
+                                                )}
                                             </SelectContent>
                                         </Select>
                                     </TableCell>

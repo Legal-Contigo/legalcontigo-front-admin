@@ -27,7 +27,7 @@ export default async function AdminLayout({
         redirect("/login");
     }
 
-    if (session.user.role !== "master") {
+    if (session.user.role !== "master" && session.user.role !== "admin") {
         redirect("/lawyer/dashboard");
     }
 

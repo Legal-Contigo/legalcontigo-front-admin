@@ -1,10 +1,16 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { CasesTable, StatsCards } from "@/features/admin/components";
+import { StatsCards } from "@/features/admin/components";
 import { mockCases, getLawyers } from "@/shared/lib/mock-data";
-import type { Case, Priority } from "@/shared/lib/types";
+import type { Case, Priority, CaseSubject } from "@/shared/lib/types";
+
+const CasesTable = dynamic(
+    () => import("@/features/admin/components/cases-table").then((mod) => mod.CasesTable),
+    { ssr: false }
+);
 
 export default function AdminAllCasesPage() {
     const [cases, setCases] = React.useState<Case[]>(mockCases);
@@ -13,10 +19,12 @@ export default function AdminAllCasesPage() {
 
     const filteredCases = React.useMemo(() => {
         switch (filter) {
-            case "unassigned":
-                return cases.filter((c) => c.status === "sin_asignar");
-            case "assigned":
-                return cases.filter((c) => c.status === "asignado" || c.status === "agendando");
+            case "pending":
+                return cases.filter((c) => c.status === "por_asignar");
+            case "active":
+                return cases.filter(
+                    (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada"
+                );
             case "completed":
                 return cases.filter((c) => c.status === "finalizado");
             default:
@@ -31,7 +39,7 @@ export default function AdminAllCasesPage() {
                     ? {
                         ...c,
                         assigneeId: lawyerId || null,
-                        status: lawyerId ? "asignado" : "sin_asignar",
+                        status: lawyerId ? "asignado" : "por_asignar",
                     }
                     : c
             )
@@ -44,13 +52,19 @@ export default function AdminAllCasesPage() {
         );
     };
 
+    const handleChangeSubject = (caseId: string, subject: CaseSubject) => {
+        setCases((prev) =>
+            prev.map((c) => (c.id === caseId ? { ...c, subject } : c))
+        );
+    };
+
     return (
         <div className="space-y-6">
             {/* Header */}
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Todos los Casos</h1>
                 <p className="text-muted-foreground">
-                    Gestiona todos los casos del sistema
+                    Gestiona todos los casos del sistema — Clasificación y Control
                 </p>
             </div>
 
@@ -67,16 +81,16 @@ export default function AdminAllCasesPage() {
                                 {cases.length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger value="unassigned">
-                            Sin Asignar
-                            <span className="ml-2 rounded-full bg-gray-500/20 text-gray-600 px-2 py-0.5 text-xs">
-                                {cases.filter((c) => c.status === "sin_asignar").length}
+                        <TabsTrigger value="pending">
+                            Por Asignar
+                            <span className="ml-2 rounded-full bg-amber-500/20 text-amber-600 px-2 py-0.5 text-xs">
+                                {cases.filter((c) => c.status === "por_asignar").length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger value="assigned">
+                        <TabsTrigger value="active">
                             En Proceso
                             <span className="ml-2 rounded-full bg-blue-500/20 text-blue-600 px-2 py-0.5 text-xs">
-                                {cases.filter((c) => c.status === "asignado" || c.status === "agendando").length}
+                                {cases.filter((c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada").length}
                             </span>
                         </TabsTrigger>
                         <TabsTrigger value="completed">
@@ -93,6 +107,7 @@ export default function AdminAllCasesPage() {
                             lawyers={lawyers}
                             onAssignLawyer={handleAssignLawyer}
                             onChangePriority={handleChangePriority}
+                            onChangeSubject={handleChangeSubject}
                         />
                     </TabsContent>
                 </Tabs>

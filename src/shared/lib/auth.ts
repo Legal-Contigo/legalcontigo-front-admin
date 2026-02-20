@@ -24,8 +24,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 // Mock authentication - in production, verify against database
                 const validPasswords: Record<string, string> = {
                     "admin@legalcontigo.com": "admin123",
+                    "master@legalcontigo.com": "master123",
                     "abogado1@legalcontigo.com": "abogado123",
                     "abogado2@legalcontigo.com": "abogado123",
+                    "abogado3@legalcontigo.com": "abogado123",
                 };
 
                 if (validPasswords[email] === password) {
