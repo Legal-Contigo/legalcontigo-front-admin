@@ -301,7 +301,7 @@ export interface ClientsParams extends PaginationParams {
 }
 
 export interface GuardsParams extends PaginationParams {
-  all?: boolean;
+  all?: number; // 1 = all records, 0 or omit = paginated
 }
 
 export interface SubjectsParams {

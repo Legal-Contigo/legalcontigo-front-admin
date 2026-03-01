@@ -18,6 +18,9 @@ export { CreateGuardDialog } from "./create-guard-dialog";
 export { getAvailabilityColumns } from "./availabilities-table";
 export { CreateAvailabilityDialog } from "./create-availability-dialog";
 
+// Scheduling (unified)
+export { SchedulingCalendar } from "./scheduling-calendar";
+
 // Plans
 export { getPlanColumns } from "./plans-table";
 export { CreatePlanDialog } from "./create-plan-dialog";
