@@ -137,7 +137,7 @@ export function ClientDirectory({
 
         {/* Pagination */}
         {pageCount > 1 && (
-          <div className="flex items-center justify-between pt-3">
+          <div className="flex items-center justify-between pt-3 pr-16 sm:pr-20">
             <p className="text-xs text-muted-foreground tabular-nums">Página {currentPage} de {pageCount}</p>
             <div className="flex items-center gap-1">
               <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage <= 1} onClick={() => onPageChange(1)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
