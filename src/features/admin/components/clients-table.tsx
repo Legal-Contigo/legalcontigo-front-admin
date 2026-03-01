@@ -39,10 +39,12 @@ export const clientColumns: ColumnDef<ApiClient>[] = [
   {
     accessorKey: "email",
     header: "Email",
+    meta: { className: "hidden md:table-cell" },
   },
   {
     accessorKey: "gender",
     header: "Género",
+    meta: { className: "hidden lg:table-cell" },
     cell: ({ row }) => {
       const genderMap: Record<string, string> = {
         M: "Masculino",
@@ -59,6 +61,7 @@ export const clientColumns: ColumnDef<ApiClient>[] = [
   {
     accessorKey: "year_of_birth",
     header: "Año de Nac.",
+    meta: { className: "hidden lg:table-cell" },
     cell: ({ row }) => {
       const date = row.original.year_of_birth;
       if (!date) return "—";
@@ -72,6 +75,7 @@ export const clientColumns: ColumnDef<ApiClient>[] = [
   {
     accessorKey: "created_at",
     header: "Registrado",
+    meta: { className: "hidden sm:table-cell" },
     cell: ({ row }) => {
       const date = row.original.created_at;
       if (!date) return "—";

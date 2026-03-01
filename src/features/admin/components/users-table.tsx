@@ -46,6 +46,7 @@ export function getUserColumns({
     {
       accessorKey: "email",
       header: "Email",
+      meta: { className: "hidden md:table-cell" },
     },
     {
       accessorKey: "is_active",
@@ -70,6 +71,7 @@ export function getUserColumns({
     {
       accessorKey: "address",
       header: "Dirección",
+      meta: { className: "hidden lg:table-cell" },
       cell: ({ row }) => {
         const addr = row.original.address;
         return addr ? (
@@ -82,6 +84,7 @@ export function getUserColumns({
     {
       accessorKey: "gender",
       header: "Género",
+      meta: { className: "hidden lg:table-cell" },
       cell: ({ row }) => {
         const genderMap: Record<string, string> = {
           M: "Masculino",
@@ -94,6 +97,7 @@ export function getUserColumns({
     {
       accessorKey: "created_at",
       header: "Registrado",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => {
         const date = row.original.created_at;
         if (!date) return "—";

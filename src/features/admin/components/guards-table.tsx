@@ -54,6 +54,7 @@ export function getGuardColumns({
     {
       accessorKey: "until",
       header: "Hasta",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => {
         const date = row.original.until;
         if (!date) return "—";

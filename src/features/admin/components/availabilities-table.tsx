@@ -53,6 +53,7 @@ export function getAvailabilityColumns({
     {
       accessorKey: "description",
       header: "Descripción",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => (
         <span className="text-muted-foreground max-w-[300px] truncate block">
           {row.original.description || "—"}

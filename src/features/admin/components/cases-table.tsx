@@ -52,17 +52,17 @@ export function CasesTable({
     const onDutyLawyers = lawyers.filter((l) => l.onDuty);
 
     return (
-        <div className="rounded-lg border bg-card">
-            <Table>
+        <div className="rounded-lg border bg-card overflow-x-auto -mx-3 sm:mx-0">
+            <Table className="min-w-[640px]">
                 <TableHeader>
                     <TableRow>
-                        <TableHead className="w-[100px]">ID</TableHead>
+                        <TableHead className="w-[80px] sm:w-[100px]">ID</TableHead>
                         <TableHead>Cliente</TableHead>
-                        <TableHead>Materia</TableHead>
-                        <TableHead>Fecha</TableHead>
+                        <TableHead className="hidden md:table-cell">Materia</TableHead>
+                        <TableHead className="hidden sm:table-cell">Fecha</TableHead>
                         <TableHead>Estado</TableHead>
                         <TableHead>Prioridad</TableHead>
-                        <TableHead>Abogado Asignado</TableHead>
+                        <TableHead className="hidden lg:table-cell">Abogado Asignado</TableHead>
                         <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -98,10 +98,10 @@ export function CasesTable({
                                     <TableCell>
                                         <div>
                                             <p className="font-medium">{caseItem.clientName}</p>
-                                            <p className="text-xs text-muted-foreground truncate max-w-[180px]">{caseItem.description}</p>
+                                            <p className="text-xs text-muted-foreground truncate max-w-[140px] sm:max-w-[180px]">{caseItem.description}</p>
                                         </div>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden md:table-cell">
                                         {onChangeSubject ? (
                                             <Select
                                                 value={caseItem.subject || ""}
@@ -122,7 +122,7 @@ export function CasesTable({
                                             <SubjectBadge subject={caseItem.subject} />
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-sm whitespace-nowrap">
+                                    <TableCell className="hidden sm:table-cell text-sm whitespace-nowrap">
                                         {format(caseItem.createdAt, "dd MMM yyyy", { locale: es })}
                                     </TableCell>
                                     <TableCell>
@@ -133,7 +133,7 @@ export function CasesTable({
                                             value={caseItem.priority}
                                             onValueChange={(value: Priority) => onChangePriority(caseItem.id, value)}
                                         >
-                                            <SelectTrigger className="w-[110px] h-8">
+                                            <SelectTrigger className="w-[90px] sm:w-[110px] h-8">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -158,12 +158,12 @@ export function CasesTable({
                                             </SelectContent>
                                         </Select>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden lg:table-cell">
                                         <Select
                                             value={caseItem.assigneeId || "unassigned"}
                                             onValueChange={(value) => onAssignLawyer(caseItem.id, value === "unassigned" ? "" : value)}
                                         >
-                                            <SelectTrigger className="w-[170px] h-8">
+                                            <SelectTrigger className="w-[150px] sm:w-[170px] h-8">
                                                 <SelectValue placeholder="Sin asignar" />
                                             </SelectTrigger>
                                             <SelectContent>

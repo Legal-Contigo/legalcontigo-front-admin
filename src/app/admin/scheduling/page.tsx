@@ -156,7 +156,7 @@ export default function SchedulingPage() {
 
   // Quick-create button based on active tab
   const createButton = (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       {activeTab !== "availabilities" && (
         <Button
           onClick={() => setCreateGuardOpen(true)}
@@ -223,7 +223,7 @@ export default function SchedulingPage() {
 
         {/* ── Calendar View ── */}
         <TabsContent value="calendar" className="mt-0">
-          <div className="rounded-xl border border-border/60 bg-card p-2 sm:p-4" style={{ height: "calc(100vh - 280px)" }}>
+          <div className="rounded-xl border border-border/60 bg-card p-2 sm:p-4" style={{ height: "calc(100vh - 320px)", minHeight: "400px" }}>
             <SchedulingCalendar
               guards={guards}
               availabilities={availabilities}

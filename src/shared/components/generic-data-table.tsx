@@ -133,22 +133,24 @@ export function GenericDataTable<TData, TValue>({
       </div>
 
       {/* Tabla */}
-      <div className="rounded-md border overflow-x-auto -mx-3 sm:mx-0">
-        <div className="min-w-[600px] sm:min-w-0">
+      <div className="rounded-md border overflow-x-auto -mx-3 px-0 sm:mx-0">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const metaClassName = (header.column.columnDef.meta as { className?: string })?.className;
+                  return (
+                    <TableHead key={header.id} className={metaClassName}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext(),
+                          )}
+                    </TableHead>
+                  );
+                })}
               </TableRow>
             ))}
           </TableHeader>
@@ -158,11 +160,14 @@ export function GenericDataTable<TData, TValue>({
             ) : table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const metaClassName = (cell.column.columnDef.meta as { className?: string })?.className;
+                    return (
+                      <TableCell key={cell.id} className={metaClassName}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (
@@ -174,7 +179,6 @@ export function GenericDataTable<TData, TValue>({
             )}
           </TableBody>
         </Table>
-        </div>
       </div>
 
       {/* Paginación */}

@@ -47,6 +47,7 @@ export function getSubscriptionColumns(): ColumnDef<ApiSubscription>[] {
     {
       accessorKey: "end_date",
       header: "Fecha Fin",
+      meta: { className: "hidden md:table-cell" },
       cell: ({ row }) => {
         const date = row.original.end_date;
         if (!date) return "—";
@@ -60,6 +61,7 @@ export function getSubscriptionColumns(): ColumnDef<ApiSubscription>[] {
     {
       accessorKey: "status",
       header: "Estado",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => {
         const raw = row.original.status;
         if (raw === null || raw === undefined) return "—";

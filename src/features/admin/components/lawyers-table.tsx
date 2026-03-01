@@ -46,10 +46,12 @@ export function getLawyerColumns({
     {
       accessorKey: "email",
       header: "Email",
+      meta: { className: "hidden md:table-cell" },
     },
     {
       accessorKey: "code_inpre",
       header: "INPRE",
+      meta: { className: "hidden lg:table-cell" },
       cell: ({ row }) => (
         <Badge variant="outline" className="font-mono">
           {row.original.code_inpre || "—"}
@@ -74,6 +76,7 @@ export function getLawyerColumns({
     {
       accessorKey: "created_at",
       header: "Registrado",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => {
         const date = row.original.created_at;
         if (!date) return "—";

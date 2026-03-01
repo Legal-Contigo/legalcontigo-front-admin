@@ -260,6 +260,17 @@ export function SchedulingCalendar({
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const hasAutoNavigated = React.useRef(false);
 
+  // Auto-switch to day view on mobile
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const handler = (e: MediaQueryListEvent | MediaQueryList) => {
+      if (e.matches) setViewMode("day");
+    };
+    handler(mq);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
   // Auto-navigate to the week of the nearest upcoming guard on first load
   React.useEffect(() => {
     if (hasAutoNavigated.current || guards.length === 0) return;

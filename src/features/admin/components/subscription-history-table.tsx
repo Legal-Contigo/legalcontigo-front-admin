@@ -43,6 +43,7 @@ export function getSubscriptionHistoryColumns(): ColumnDef<ApiSubscriptionHistor
     {
       accessorKey: "amount",
       header: "Monto",
+      meta: { className: "hidden sm:table-cell" },
       cell: ({ row }) => {
         const amount = row.original.amount;
         if (!amount) return "—";
@@ -67,6 +68,7 @@ export function getSubscriptionHistoryColumns(): ColumnDef<ApiSubscriptionHistor
     {
       accessorKey: "since_date",
       header: "Desde",
+      meta: { className: "hidden md:table-cell" },
       cell: ({ row }) => {
         const date = row.original.since_date;
         if (!date) return "—";
@@ -80,6 +82,7 @@ export function getSubscriptionHistoryColumns(): ColumnDef<ApiSubscriptionHistor
     {
       accessorKey: "until_date",
       header: "Hasta",
+      meta: { className: "hidden md:table-cell" },
       cell: ({ row }) => {
         const date = row.original.until_date;
         if (!date) return "—";
