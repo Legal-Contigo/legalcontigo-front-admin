@@ -7,6 +7,7 @@ import type {
   GuardsParams,
   PaginationParams,
   SubjectsParams,
+  UsersParams,
 } from "@/shared/lib/api/types";
 
 export const queryKeys = {
@@ -62,6 +63,48 @@ export const queryKeys = {
     lists: () => [...queryKeys.subjects.all, "list"] as const,
     list: (params?: SubjectsParams) =>
       [...queryKeys.subjects.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.subjects.all, "detail", id] as const,
+  },
+
+  // ─── Plans ────────────────────────────────────────────────
+  plans: {
+    all: ["plans"] as const,
+    lists: () => [...queryKeys.plans.all, "list"] as const,
+    list: (params?: PaginationParams) =>
+      [...queryKeys.plans.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.plans.all, "detail", id] as const,
+  },
+
+  // ─── Subscriptions ────────────────────────────────────────
+  subscriptions: {
+    all: ["subscriptions"] as const,
+    lists: () => [...queryKeys.subscriptions.all, "list"] as const,
+    list: (params?: PaginationParams) =>
+      [...queryKeys.subscriptions.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.subscriptions.all, "detail", id] as const,
+  },
+
+  // ─── Subscription History ─────────────────────────────────
+  subscriptionHistory: {
+    all: ["subscriptionHistory"] as const,
+    lists: () => [...queryKeys.subscriptionHistory.all, "list"] as const,
+    list: (params?: PaginationParams) =>
+      [...queryKeys.subscriptionHistory.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.subscriptionHistory.all, "detail", id] as const,
+  },
+
+  // ─── Users ────────────────────────────────────────────────
+  users: {
+    all: ["users"] as const,
+    lists: () => [...queryKeys.users.all, "list"] as const,
+    list: (params?: UsersParams) =>
+      [...queryKeys.users.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.users.all, "detail", id] as const,
   },
 
   // ─── Code Phones ──────────────────────────────────────────

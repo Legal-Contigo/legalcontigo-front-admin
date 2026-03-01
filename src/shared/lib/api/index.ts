@@ -30,7 +30,33 @@ export {
 } from "./availabilities";
 
 // Subjects
-export { getSubjects } from "./subjects";
+export {
+  getSubjects,
+  getSubject,
+  createSubject,
+  updateSubject,
+  deleteSubject,
+} from "./subjects";
+
+// Plans
+export { getPlans, getPlan, createPlan, deletePlan } from "./plans";
+
+// Subscriptions
+export {
+  getSubscriptions,
+  getSubscription,
+  getSubscriptionHistory,
+  getSubscriptionHistoryDetail,
+} from "./subscriptions";
+
+// Users
+export {
+  getUsers,
+  getUser,
+  createUser,
+  updateUser,
+  deleteUser,
+} from "./users";
 
 // Code Phone
 export { getCodePhones } from "./code-phone";

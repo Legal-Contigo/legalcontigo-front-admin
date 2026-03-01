@@ -1,0 +1,46 @@
+"use client";
+
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/shared/lib/query-keys";
+import {
+  getPlans,
+  createPlan,
+  deletePlan,
+} from "@/shared/lib/api/plans";
+import type {
+  PaginationParams,
+  CreatePlanRequest,
+} from "@/shared/lib/api/types";
+
+// ─── Queries ──────────────────────────────────────────────────────────────────
+
+export function usePlans(params?: PaginationParams) {
+  return useQuery({
+    queryKey: queryKeys.plans.list(params),
+    queryFn: () => getPlans(params),
+  });
+}
+
+// ─── Mutations ────────────────────────────────────────────────────────────────
+
+export function useCreatePlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreatePlanRequest) => createPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.plans.all });
+    },
+  });
+}
+
+export function useDeletePlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deletePlan(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.plans.all });
+    },
+  });
+}

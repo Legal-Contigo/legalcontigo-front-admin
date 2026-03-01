@@ -13,6 +13,10 @@ import {
     UserCheck,
     Shield,
     Clock,
+    CreditCard,
+    BookOpen,
+    Receipt,
+    UserCog,
 } from "lucide-react"
 
 import {
@@ -83,6 +87,30 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             url: "/admin/availabilities",
             icon: Clock,
             isActive: pathname.startsWith("/admin/availabilities"),
+        },
+        {
+            title: "Materias",
+            url: "/admin/subjects",
+            icon: BookOpen,
+            isActive: pathname.startsWith("/admin/subjects"),
+        },
+        {
+            title: "Planes",
+            url: "/admin/plans",
+            icon: CreditCard,
+            isActive: pathname.startsWith("/admin/plans"),
+        },
+        {
+            title: "Suscripciones",
+            url: "/admin/subscriptions",
+            icon: Receipt,
+            isActive: pathname.startsWith("/admin/subscriptions"),
+        },
+        {
+            title: "Usuarios",
+            url: "/admin/users",
+            icon: UserCog,
+            isActive: pathname.startsWith("/admin/users"),
         },
     ]
 
