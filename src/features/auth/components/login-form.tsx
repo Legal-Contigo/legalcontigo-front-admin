@@ -42,8 +42,10 @@ export function LoginForm() {
             if (result?.error) {
                 setError("Credenciales inválidas. Intenta de nuevo.");
             } else {
-                router.push("/");
-                router.refresh();
+                // Redirect: proxy.ts se encarga de enrutar según rol
+                // Usar window.location para forzar fullpage reload y que
+                // el middleware lea la sesión fresca
+                window.location.href = "/";
             }
         } catch {
             setError("Ocurrió un error. Intenta de nuevo.");
@@ -141,12 +143,8 @@ export function LoginForm() {
                         </p>
                         <div className="space-y-1.5 font-mono text-xs text-foreground/80">
                             <p>
-                                <span className="font-semibold text-petroleo">Master:</span>{" "}
-                                admin@legalcontigo.com / admin123
-                            </p>
-                            <p>
-                                <span className="font-semibold text-petroleo">Abogado:</span>{" "}
-                                abogado1@legalcontigo.com / abogado123
+                                <span className="font-semibold text-petroleo">Admin:</span>{" "}
+                                admin@legalcontigo.com / password
                             </p>
                         </div>
                     </div>

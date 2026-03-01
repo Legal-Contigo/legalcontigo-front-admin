@@ -30,59 +30,93 @@ LegalContigo es un ecosistema legal digital bajo modelo de suscripción mensual.
 **Auth:** Bearer Token (`Authorization: Bearer <token>`)  
 **Docs:** https://backend.legalcontigo.com/docs/api
 
-### Endpoints Disponibles
+### Endpoints Disponibles (verificado contra OpenAPI spec 2025-03-01)
 
 #### Auth
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| `POST` | `/login` | Iniciar sesión (email + password) → retorna token |
+| `POST` | `/login` | Iniciar sesión (email + password) → retorna `{data: {token, token_type, expires_at, user}}` |
 | `GET` | `/verify` | Verificar token activo |
 | `POST` | `/logout` | Cerrar sesión (invalida token) |
 
-#### Clients (Clientes)
+> **Nota sobre Roles:** El login NO retorna `role`. Los roles se obtienen de `GET /users/{id}` que devuelve `roles: RoleNameResource[]` donde `RoleNameResource = {id, name, color}` (Spatie). Actualmente retorna `roles: []` (vacío) para todos los usuarios. Mientras tanto, el frontend usa `"sin_rol"` como default y permite acceso a ambos dashboards.
+
+#### Clients (Clientes) — CRUD Completo ✅
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/clients` | Listar clientes (paginado, filtro `?search=`) |
 | `POST` | `/clients` | Crear cliente (name, last_name, type[V,E,J,G,P], identification, code, phone, year_of_birth, gender[M,F,O], email, password) |
+| `GET` | `/clients/{id}` | Detalle del cliente |
 | `PUT` | `/clients/{id}` | Actualizar cliente |
+| `DELETE` | `/clients/{id}` | Eliminar cliente |
 
-#### Lawyers (Abogados)
+#### Lawyers (Abogados) — CRUD Completo ✅
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/lawyers` | Listar abogados (paginado) — Incluye: id, name, second_name, last_name, type, identification, year_of_birth, gender, email, address, is_active, code_inpre |
 | `POST` | `/lawyers` | Crear abogado (datos personales + availabilities[int[]] + subjects[int[]]) |
+| `GET` | `/lawyers/{id}` | Detalle del abogado |
+| `PUT` | `/lawyers/{id}` | Actualizar abogado |
+| `DELETE` | `/lawyers/{id}` | Eliminar abogado |
 
-#### Guards (Guardias)
+#### Guards (Guardias) — CRUD Completo ✅
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/guards` | Listar guardias (paginado, filtro `?all=true`) |
 | `POST` | `/guards` | Crear guardia (lawyer_id, since: datetime, until: datetime) |
+| `GET` | `/guards/{id}` | Detalle de la guardia |
+| `PUT` | `/guards/{id}` | Actualizar guardia |
+| `DELETE` | `/guards/{id}` | Eliminar guardia |
 
-#### Availabilities (Disponibilidades)
+#### Availabilities (Disponibilidades) — Sin PUT
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/availabilities` | Listar horarios de disponibilidad |
 | `POST` | `/availabilities` | Crear disponibilidad (name, since: "08:00", until: "17:00", description?) |
+| `DELETE` | `/availabilities/{id}` | Eliminar disponibilidad |
 
-#### Subjects (Materias Legales)
+#### Subjects (Materias Legales) — CRUD Completo ✅
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/subjects` | Listar materias (`?remove_pagination=true` para sin paginar) |
+| `POST` | `/subjects` | Crear materia |
+| `GET` | `/subjects/{id}` | Detalle de la materia |
+| `PUT` | `/subjects/{id}` | Actualizar materia |
+| `DELETE` | `/subjects/{id}` | Eliminar materia |
 
 #### Plans (Planes de Suscripción)
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/plans` | Listar planes (id, name, price, duration) |
+| `POST` | `/plans` | Crear plan |
+| `GET` | `/plans/{id}` | Detalle del plan |
+| `DELETE` | `/plans/{id}` | Eliminar plan (no hay PUT) |
 
-#### Subscriptions (Suscripciones)
+#### Subscriptions (Suscripciones) — Solo lectura
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| `GET` | `/subscriptions` | Listar suscripciones (id, client, plan, start_date, end_date, status) |
+| `GET` | `/subscriptions` | Listar suscripciones |
+| `GET` | `/subscriptions/{id}` | Detalle de suscripción |
 
-#### Otros Endpoints
-- `CodePhone` — Códigos telefónicos
-- `SubscriptionHistory` — Historial de suscripciones
-- `User` — Gestión de usuario actual
+#### SubscriptionHistory (Historial) — Solo lectura
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/subscriptionHistory` | Listar historial de suscripciones |
+| `GET` | `/subscriptionHistory/{id}` | Detalle del historial |
+
+#### Users (Usuarios) — CRUD Completo ✅
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/users` | Listar usuarios |
+| `POST` | `/users` | Crear usuario |
+| `GET` | `/users/{id}` | Detalle del usuario (incluye `roles: RoleNameResource[]`) |
+| `PUT` | `/users/{id}` | Actualizar usuario |
+| `DELETE` | `/users/{id}` | Eliminar usuario |
+
+#### CodePhone (Códigos telefónicos)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/code_phone` | Listar prefijos telefónicos |
 
 ### Patrón de Respuesta Paginada
 Todos los listados usan paginación estándar de Laravel:
@@ -322,7 +356,7 @@ src/
 
 ## 8. Mapa de Módulos — Estado Backend vs Frontend
 
-> Última revisión: 2025-02-28
+> Última revisión: 2025-03-01 (verificado contra OpenAPI spec)
 
 ### Leyenda
 - ✅ **Listo** — Backend y frontend alineados, se puede construir completo
@@ -332,66 +366,67 @@ src/
 
 ---
 
-### Inventario de Endpoints del Backend
+### Inventario de Endpoints del Backend (verificado contra OpenAPI spec 2025-03-01)
 
-| Grupo | GET (listar) | POST (crear) | PUT (editar) | DELETE | Notas |
-|-------|:---:|:---:|:---:|:---:|-------|
-| **Auth** | `GET /verify` | `POST /login`, `POST /logout` | — | — | Completo para auth |
-| **Clients** | `GET /clients` (?search=) | `POST /clients` | `PUT /clients/{id}` | — | CRUD casi completo |
-| **Lawyers** | `GET /lawyers` | `POST /lawyers` | — | — | Falta update/delete |
-| **Guards** | `GET /guards` (?all=true) | `POST /guards` | — | — | Falta update/delete |
-| **Availabilities** | `GET /availabilities` | `POST /availabilities` | — | — | Falta update/delete |
-| **Subjects** | `GET /subjects` (?remove_pagination) | — | — | — | Solo lectura |
-| **Plans** | `GET /plans` | — | — | — | Solo lectura |
-| **Subscriptions** | `GET /subscriptions` | — | — | — | Solo lectura |
-| **SubscriptionHistory** | `GET /subscriptionHistory` | — | — | — | Solo lectura |
-| **CodePhone** | `GET /code_phone` | — | — | — | Utilidad (prefijos telefónicos VE) |
-| **User** | `GET /user` | — | — | — | Usuario autenticado |
-| **Cases/Consultas** | — | — | — | — | ❌ **NO EXISTE** — Es el core del flujo |
+| Grupo | GET (listar) | GET (detalle) | POST (crear) | PUT (editar) | DELETE | Notas |
+|-------|:---:|:---:|:---:|:---:|:---:|-------|
+| **Auth** | `GET /verify` | — | `POST /login`, `POST /logout` | — | — | Completo. Login NO retorna role. |
+| **Clients** | ✅ | ✅ `/{id}` | ✅ | ✅ `/{id}` | ✅ `/{id}` | CRUD completo |
+| **Lawyers** | ✅ | ✅ `/{id}` | ✅ | ✅ `/{id}` | ✅ `/{id}` | CRUD completo |
+| **Guards** | ✅ (?all=true) | ✅ `/{id}` | ✅ | ✅ `/{id}` | ✅ `/{id}` | CRUD completo |
+| **Availabilities** | ✅ | — | ✅ | — | ✅ `/{id}` | Sin PUT (editar) |
+| **Subjects** | ✅ (?remove_pagination) | ✅ `/{id}` | ✅ | ✅ `/{id}` | ✅ `/{id}` | CRUD completo |
+| **Plans** | ✅ | ✅ `/{id}` | ✅ | — | ✅ `/{id}` | Sin PUT |
+| **Subscriptions** | ✅ | ✅ `/{id}` | — | — | — | Solo lectura |
+| **SubscriptionHistory** | ✅ | ✅ `/{id}` | — | — | — | Solo lectura |
+| **Users** | ✅ | ✅ `/{id}` (con roles[]) | ✅ | ✅ `/{id}` | ✅ `/{id}` | CRUD completo. Incluye roles Spatie |
+| **CodePhone** | ✅ | — | — | — | — | Utilidad (prefijos VE) |
+| **Cases/Consultas** | — | — | — | — | — | ❌ **NO EXISTE** — Es el core del flujo |
 
 ---
 
 ### MÓDULOS POR CONSTRUIR (Panel Administrativo)
 
-#### PRIORIDAD 1 — Fundación (se puede empezar YA)
+#### PRIORIDAD 1 — Fundación (✅ COMPLETADO)
 
 | # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
 |---|--------|------|:-:|:-:|-------------|
-| 1 | **Auth Real** | `/login` | ✅ Completo | 🔨 UI existe (mock) | Integrar `POST /login` → token → NextAuth. Reemplazar credenciales hardcodeadas por llamadas reales. Crear capa `src/shared/lib/api/client.ts` con Bearer token. |
-| 2 | **Capa de API** | (infraestructura) | ✅ | ❌ No existe | Crear `src/shared/lib/api/` — fetch wrapper autenticado, funciones tipadas por recurso, manejo de errores/paginación. Base para todos los módulos. |
-| 3 | **Gestión de Abogados** | `/admin/lawyers` | ⚠️ GET + POST | 🔨 Página existe (mock) | Listar abogados reales, crear nuevo abogado con form (datos + availabilities[] + subjects[]). Falta: PUT update y DELETE en backend. |
-| 4 | **Gestión de Clientes** | `/admin/clients` | ✅ GET + POST + PUT | ❌ No existe | **Módulo nuevo completo.** Tabla paginada con búsqueda, crear cliente, editar cliente. El backend está más avanzado aquí. |
+| 1 | **Auth Real** | `/login` | ✅ Completo | ✅ Integrado | NextAuth.js v5 conectado a `POST /login`. Token en JWT. Obtención de roles via `GET /users/{id}`. Mientras roles estén vacíos, usa `"sin_rol"` → acceso a ambos dashboards. |
+| 2 | **Capa de API** | (infraestructura) | ✅ | ✅ Completa | `src/shared/lib/api/` con fetch wrapper autenticado, funciones tipadas por recurso, interceptores, TanStack Query hooks, Zustand auth store. |
+| 3 | **Gestión de Abogados** | `/admin/lawyers` | ✅ CRUD completo | ✅ Página + CRUD | Listar, crear, editar (PUT), eliminar (DELETE) abogados. Backend tiene todos los endpoints. |
+| 4 | **Gestión de Clientes** | `/admin/clients` | ✅ CRUD completo | ✅ Página + CRUD | Tabla paginada con búsqueda, crear, editar, eliminar cliente. |
 
-#### PRIORIDAD 2 — Operaciones (requieren Prioridad 1)
+#### PRIORIDAD 2 — Operaciones (✅ COMPLETADO / ⚠️ En Progeso)
 
 | # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
 |---|--------|------|:-:|:-:|-------------|
-| 5 | **Gestión de Guardias** | `/admin/guards` | ⚠️ GET + POST | ❌ No existe | Calendario/tabla de guardias. Crear guardia (lawyer_id + since/until). Necesita lista de abogados (Módulo 3). |
-| 6 | **Disponibilidades** | `/admin/availabilities` | ⚠️ GET + POST | ❌ No existe | ABM de franjas horarias (nombre + hora inicio/fin + descripción). Se usa al crear abogados. |
-| 7 | **Materias (Subjects)** | (select dentro de otros módulos) | ⚠️ Solo GET | ❌ No existe | No necesita pantalla propia — se consume como dropdown en el form de creación de abogados y en la asignación de casos. Función: `getSubjects()`. |
-| 8 | **Planes y Suscripciones** | `/admin/subscriptions` | ⚠️ Solo GET ambos | ❌ No existe | Vista de solo lectura: tabla de planes, tabla de suscripciones activas, historial de cambios. No hay mutaciones en el backend. |
+| 5 | **Gestión de Guardias** | `/admin/guards` | ✅ CRUD completo | ✅ Página + CRUD | Crear, editar, eliminar guardias. Backend tiene PUT y DELETE. |
+| 6 | **Disponibilidades** | `/admin/availabilities` | ⚠️ Sin PUT | ✅ Página + CRUD | Crear y eliminar disponibilidades. No hay endpoint de actualización en backend — el frontend usa DELETE + POST como workaround. |
+| 7 | **Materias (Subjects)** | (select dentro de otros módulos) | ✅ CRUD completo | ⚠️ Solo consumo | Backend tiene CRUD completo (POST, PUT, DELETE). Frontend lo usa solo como dropdown. Podría crearse un ABM si se necesita. |
+| 8 | **Planes y Suscripciones** | `/admin/subscriptions` | ⚠️ Lectura + parcial | ❌ No existe | Plans tiene POST y DELETE pero no PUT. Subscriptions es solo lectura. Podría construirse vista de planes con creación/eliminación. |
+| 9 | **Gestión de Usuarios** | `/admin/users` | ✅ CRUD completo | ❌ No existe | **NUEVO:** Backend tiene CRUD de usuarios con roles Spatie. Útil para asignar roles cuando el backend los active. |
 
 #### PRIORIDAD 3 — Core del Negocio (⚠️ REQUIERE BACKEND NUEVO)
 
 | # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
 |---|--------|------|:-:|:-:|-------------|
-| 9 | **Dashboard — Bandeja de Casos** | `/admin/dashboard` | ❌ Sin endpoints | 🔨 UI existe (mock) | **ES EL MÓDULO PRINCIPAL.** Necesita endpoints de backend que aún NO existen: listar casos, filtrar por estado, asignar abogado, cambiar prioridad/materia. Mientras tanto: mantener mock-data como referencia de la UI deseada. |
-| 10 | **Detalle del Caso (Admin)** | `/admin/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Ver caso completo, historial de actividades, reasignar abogado/materia, flag needsHelp. Requiere backend de cases. |
-| 11 | **Todos los Casos** | `/admin/cases` | ❌ Sin endpoints | 🔨 Página existe (mock) | Vista filtrada de todos los casos con tabs. Requiere backend de cases. |
+| 10 | **Dashboard — Bandeja de Casos** | `/admin/dashboard` | ❌ Sin endpoints | 🔨 UI existe (mock) | **ES EL MÓDULO PRINCIPAL.** Necesita endpoints de backend que aún NO existen: listar casos, filtrar por estado, asignar abogado, cambiar prioridad/materia. Mientras tanto: mantener mock-data como referencia de la UI deseada. |
+| 11 | **Detalle del Caso (Admin)** | `/admin/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Ver caso completo, historial de actividades, reasignar abogado/materia, flag needsHelp. Requiere backend de cases. |
+| 12 | **Todos los Casos** | `/admin/cases` | ❌ Sin endpoints | 🔨 Página existe (mock) | Vista filtrada de todos los casos con tabs. Requiere backend de cases. |
 
 #### PRIORIDAD 4 — Portal del Abogado (⚠️ REQUIERE BACKEND NUEVO)
 
 | # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
 |---|--------|------|:-:|:-:|-------------|
-| 12 | **Bandeja del Abogado** | `/lawyer/dashboard` | ❌ Sin endpoints | 🔨 Página existe (mock) | Casos del abogado logueado. "Marcar como recibido". Requiere endpoint de cases filtrado por abogado. |
-| 13 | **Workspace del Caso** | `/lawyer/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Agendar llamada, marcar como completada, redactar reporte, botón "Necesito Ayuda". Requiere varios endpoints de mutación de cases. |
+| 13 | **Bandeja del Abogado** | `/lawyer/dashboard` | ❌ Sin endpoints | 🔨 Página existe (mock) | Casos del abogado logueado. "Marcar como recibido". Requiere endpoint de cases filtrado por abogado. |
+| 14 | **Workspace del Caso** | `/lawyer/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Agendar llamada, marcar como completada, redactar reporte, botón "Necesito Ayuda". Requiere varios endpoints de mutación de cases. |
 
 ---
 
 ### Endpoints que el Backend NECESITA crear (para Prioridad 3 y 4)
 
 ```
-# Cases / Consultas (CORE)
+# Cases / Consultas (CORE) — ÚNICO módulo sin endpoints
 GET    /api/cases                  → Listar casos (paginado, filtros: status, priority, lawyer_id, subject_id)
 GET    /api/cases/{id}             → Detalle del caso (con cliente, abogado, actividades)
 POST   /api/cases                  → Crear caso (desde app móvil, pero admin podría necesitarlo)
@@ -406,45 +441,48 @@ PUT    /api/cases/{id}/close       → Finalizar caso (requiere reporte)
 # Actividades / Timeline
 GET    /api/cases/{id}/activities  → Historial de eventos del caso
 
-# Lawyers (completar CRUD)
-PUT    /api/lawyers/{id}           → Actualizar abogado
-DELETE /api/lawyers/{id}           → Eliminar/desactivar abogado
+# Roles (mejorar)
+# Ya existe GET /users/{id} con roles[] pero actualmente retorna vacío.
+# Necesita: asignación de roles a usuarios para activar el sistema de permisos.
 
-# Guards (completar CRUD)
-PUT    /api/guards/{id}            → Actualizar guardia
-DELETE /api/guards/{id}            → Eliminar guardia
+# Availabilities (mejorar)
+PUT    /api/availabilities/{id}    → Actualizar disponibilidad (actualmente no existe)
 ```
 
 ---
 
-### Orden de Implementación Recomendado (Frontend)
+### Orden de Implementación (Actualizado 2025-03-01)
 
 ```
-Semana 1-2: Módulos 1-2 (Auth real + Capa API)
-   └─ Esto desbloquea TODO lo demás
+✅ COMPLETADO: Módulos 1-6 (Auth, API, Abogados, Clientes, Guardias, Disponibilidades)
+   └─ Capa API completa, TanStack Query hooks, Zustand store
+   └─ 4 páginas CRUD funcionando con datos reales del backend
 
-Semana 2-3: Módulos 3-4 (Abogados + Clientes)
-   └─ Primeros CRUDs reales con datos del backend
+⬜ PENDIENTE: Módulos 7-9 (Materias ABM, Planes/Suscripciones, Usuarios)
+   └─ Backend tiene endpoints — solo falta construir las páginas
+   └─ Subjects podría ser un ABM simple (CRUD completo en backend)
+   └─ Users ABM es importante para cuando se activen los roles
 
-Semana 3-4: Módulos 5-8 (Guardias, Disponibilidades, Materias, Suscripciones)
-   └─ Completa la gestión administrativa auxiliar
-
-Semana 4+:  Módulos 9-13 (Casos — requiere backend nuevo)
-   └─ Se puede iniciar UI con mocks, conectar cuando backend esté listo
+⬜ BLOQUEADO: Módulos 10-14 (Casos — requiere backend)
+   └─ UI ya existe con mocks, conectar cuando backend cree /api/cases
 ```
 
 ---
 
 ### Notas Importantes
 
-1. **No existe endpoint de "Cases/Consultas"** — Es el vacío más crítico. Todo el flujo operativo (triaje → asignación → asesoría → cierre) depende de estos endpoints. Comunicar al equipo backend como prioridad.
+1. **No existe endpoint de "Cases/Consultas"** — Es el único vacío crítico restante. Todo el flujo operativo (triaje → asignación → asesoría → cierre) depende de estos endpoints. Comunicar al equipo backend como prioridad.
 
-2. **El frontend ya tiene UI con mocks para**: Dashboard, Cases, Case Detail (admin y lawyer). Cuando el backend cree los endpoints de cases, solo hay que reemplazar `mock-data.ts` por llamadas reales.
+2. **Backend mucho más completo de lo esperado** — Lawyers, Guards, Subjects, Users y Clients tienen CRUD completo. Muchos endpoints que se asumían faltantes ya existen. Las funciones mock en el frontend pueden reemplazarse por llamadas reales.
 
-3. **Módulos que se pueden construir 100% hoy**: Auth real (1), Capa API (2), Clientes (4). Parcialmente: Abogados (3), Guardias (5), Disponibilidades (6).
+3. **Sistema de roles preparado pero inactivo** — `GET /users/{id}` retorna `roles: RoleNameResource[]` con schema Spatie `{id, name, color}`. Actualmente vacío. Cuando el backend asigne roles, el frontend los detecta automáticamente y activa la protección de rutas (proxy.ts + layouts).
 
-4. **Testing:** Vitest instalado y configurado. Cada módulo nuevo debe incluir tests desde el inicio:
+4. **Patrón "sin_rol" temporal** — Mientras roles estén vacíos, el usuario recibe `role: "sin_rol"`. El proxy permite acceso a todas las rutas. Los guards de rol en los layouts están comentados. Para reactivar: (a) backend asigna roles, (b) descomentar guards en `admin/layout.tsx` y `lawyer/layout.tsx`.
+
+5. **El frontend ya tiene UI con mocks para**: Dashboard, Cases, Case Detail (admin y lawyer). Cuando el backend cree los endpoints de cases, solo hay que reemplazar `mock-data.ts` por llamadas reales.
+
+6. **Testing:** Vitest instalado y configurado. Cada módulo nuevo debe incluir tests desde el inicio:
    - Tests unitarios para funciones de API (`src/shared/lib/api/*.test.ts`)
    - Tests de componentes con Testing Library
-   - Scripts: `npm test` (watch), `npm run test:run` (CI), `npm run test:coverage`
+   - Scripts: `pnpm test` (watch), `pnpm test:run` (CI), `pnpm test:coverage`
 

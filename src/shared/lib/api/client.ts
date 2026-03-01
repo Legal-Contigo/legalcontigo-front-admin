@@ -67,11 +67,14 @@ const errorInterceptors: ErrorInterceptor[] = [
   // Interceptor: Redirect a login en 401
   (error) => {
     if (error.status === 401 && typeof window !== "undefined") {
-      // Limpia el token y redirige
-      setApiToken(null);
-      // No redirigir si ya estamos en login
-      if (!window.location.pathname.includes("/login")) {
-        window.location.href = "/login";
+      const token = getApiToken();
+      // Solo redirigir si teníamos un token (sesión expiró).
+      // Si no hay token, es una race condition de carga — no redirigir.
+      if (token) {
+        setApiToken(null);
+        if (!window.location.pathname.includes("/login")) {
+          window.location.href = "/login";
+        }
       }
     }
   },

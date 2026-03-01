@@ -19,22 +19,13 @@ export async function createGuard(
   return apiClient.post<MutationResponse>("/guards", data);
 }
 
-// ─── Mock: Estos endpoints NO existen todavía en el backend ───────────────────
-// TODO: Reemplazar cuando el backend implemente PUT /guards/{id} y DELETE /guards/{id}
-
-const MOCK_DELAY = 500;
-
 export async function updateGuard(
   id: number,
   data: Partial<CreateGuardRequest>,
 ): Promise<MutationResponse> {
-  console.warn(`[MOCK] updateGuard(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: String(id), message: "Actualizado con éxito (mock)" };
+  return apiClient.put<MutationResponse>(`/guards/${id}`, data);
 }
 
 export async function deleteGuard(id: number): Promise<MutationResponse> {
-  console.warn(`[MOCK] deleteGuard(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: String(id), message: "Eliminado con éxito (mock)" };
+  return apiClient.delete<MutationResponse>(`/guards/${id}`);
 }

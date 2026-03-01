@@ -42,6 +42,10 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
     const pathname = usePathname()
     const isAdmin = user.role === "master" || user.role === "admin"
+    const hasNoRole = user.role === "sin_rol"
+    // Con sin_rol mostramos ambos paneles para el MVP
+    const showAdmin = isAdmin || hasNoRole
+    const showLawyer = (!isAdmin) || hasNoRole
 
     const adminNavItems = [
         {
@@ -106,15 +110,13 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         },
     ]
 
-    const navItems = isAdmin ? adminNavItems : lawyerNavItems
-
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <a href={isAdmin ? "/admin/dashboard" : "/lawyer/dashboard"}>
+                            <a href={showAdmin ? "/admin/dashboard" : "/lawyer/dashboard"}>
                                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden">
                                     <Image
                                         src="/isotipo.png"
@@ -134,29 +136,57 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                <SidebarGroup>
-                    <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
-                        {isAdmin ? "Administración" : "Navegación"}
-                    </SidebarGroupLabel>
-                    <SidebarGroupContent>
-                        <SidebarMenu>
-                            {navItems.map((item) => (
-                                <SidebarMenuItem key={item.title}>
-                                    <SidebarMenuButton
-                                        asChild
-                                        isActive={item.isActive}
-                                        tooltip={item.title}
-                                    >
-                                        <a href={item.url}>
-                                            <item.icon className={item.isActive ? "text-gold" : ""} />
-                                            <span>{item.title}</span>
-                                        </a>
-                                    </SidebarMenuButton>
-                                </SidebarMenuItem>
-                            ))}
-                        </SidebarMenu>
-                    </SidebarGroupContent>
-                </SidebarGroup>
+                {showAdmin && (
+                    <SidebarGroup>
+                        <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
+                            Administración
+                        </SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {adminNavItems.map((item) => (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={item.isActive}
+                                            tooltip={item.title}
+                                        >
+                                            <a href={item.url}>
+                                                <item.icon className={item.isActive ? "text-gold" : ""} />
+                                                <span>{item.title}</span>
+                                            </a>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                )}
+
+                {showLawyer && (
+                    <SidebarGroup>
+                        <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
+                            Portal Abogado
+                        </SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {lawyerNavItems.map((item) => (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton
+                                            asChild
+                                            isActive={item.isActive}
+                                            tooltip={item.title}
+                                        >
+                                            <a href={item.url}>
+                                                <item.icon className={item.isActive ? "text-gold" : ""} />
+                                                <span>{item.title}</span>
+                                            </a>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                )}
 
                 <SidebarGroup>
                     <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
@@ -200,7 +230,9 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                                     </Avatar>
                                     <div className="grid flex-1 text-left text-sm leading-tight">
                                         <span className="truncate font-semibold text-white">{user.name}</span>
-                                        <span className="truncate text-xs text-sidebar-foreground/60 capitalize">{user.role}</span>
+                                        <span className="truncate text-xs text-sidebar-foreground/60 capitalize">
+                                            {user.role === "sin_rol" ? "MVP — Todos los roles" : user.role}
+                                        </span>
                                     </div>
                                 </SidebarMenuButton>
                             </DropdownMenuTrigger>

@@ -30,9 +30,11 @@ export default async function AdminLayout({
         redirect("/login");
     }
 
-    if (session.user.role !== "master" && session.user.role !== "admin") {
-        redirect("/lawyer/dashboard");
-    }
+    // Nota: No bloqueamos por rol mientras el backend no asigne roles.
+    // Cuando roles estén listos, descomentar:
+    // if (session.user.role !== "master" && session.user.role !== "admin") {
+    //     redirect("/login");
+    // }
 
     return (
         <SessionProvider session={session}>

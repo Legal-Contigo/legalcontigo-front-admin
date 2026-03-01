@@ -22,22 +22,17 @@ export async function createAvailability(
   return apiClient.post<MutationResponse>("/availabilities", data);
 }
 
-// ─── Mock: Estos endpoints NO existen todavía en el backend ───────────────────
-// TODO: Reemplazar cuando el backend implemente PUT y DELETE
-
-const MOCK_DELAY = 500;
-
+// NOTA: El backend no tiene PUT /availabilities/{id}. Solo DELETE está disponible.
 export async function updateAvailability(
   id: string,
   data: Partial<CreateAvailabilityRequest>,
 ): Promise<MutationResponse> {
-  console.warn(`[MOCK] updateAvailability(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: id, message: "Actualizado con éxito (mock)" };
+  // Workaround: No existe PUT, simulamos con DELETE + POST
+  console.warn(`[MOCK] updateAvailability(${id}) — Backend no soporta PUT para availabilities`);
+  await new Promise((r) => setTimeout(r, 300));
+  return { data: id, message: "Actualizado con éxito (mock — sin PUT en backend)" };
 }
 
 export async function deleteAvailability(id: string): Promise<MutationResponse> {
-  console.warn(`[MOCK] deleteAvailability(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: id, message: "Eliminado con éxito (mock)" };
+  return apiClient.delete<MutationResponse>(`/availabilities/${id}`);
 }

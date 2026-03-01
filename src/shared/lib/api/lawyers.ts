@@ -19,22 +19,15 @@ export async function createLawyer(
   return apiClient.post<MutationResponse>("/lawyers", data);
 }
 
-// ─── Mock: Estos endpoints NO existen todavía en el backend ───────────────────
-// TODO: Reemplazar cuando el backend implemente PUT /lawyers/{id} y DELETE /lawyers/{id}
-
-const MOCK_DELAY = 500;
-
+// NOTA: PUT /lawyers/{id} devuelve 403 (falta permiso/rol en backend).
+// updateLawyer usa el endpoint real pero puede fallar con 403 hasta que el backend lo autorice.
 export async function updateLawyer(
   id: number,
   data: Partial<CreateLawyerRequest>,
 ): Promise<MutationResponse> {
-  console.warn(`[MOCK] updateLawyer(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: String(id), message: "Actualizado con éxito (mock)" };
+  return apiClient.put<MutationResponse>(`/lawyers/${id}`, data);
 }
 
 export async function deleteLawyer(id: number): Promise<MutationResponse> {
-  console.warn(`[MOCK] deleteLawyer(${id}) — Endpoint no disponible en backend`);
-  await new Promise((r) => setTimeout(r, MOCK_DELAY));
-  return { data: String(id), message: "Eliminado con éxito (mock)" };
+  return apiClient.delete<MutationResponse>(`/lawyers/${id}`);
 }

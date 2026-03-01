@@ -1,6 +1,6 @@
 // Type definitions for LegalContigo platform
 
-export type UserRole = "master" | "admin" | "abogado";
+export type UserRole = "master" | "admin" | "abogado" | "sin_rol";
 
 export type CaseStatus =
     | "por_asignar"   // Nuevo caso, esperando triaje y asignación

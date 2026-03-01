@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/shared/lib/auth";
 
+// Helper: roles que acceden al panel de administración
+const isAdminRole = (role?: string): boolean =>
+    role === "master" || role === "admin";
+
+// Helper: el backend todavía no asignó roles al usuario
+const hasNoRole = (role?: string): boolean =>
+    !role || role === "sin_rol";
+
 export default auth((req) => {
     const { nextUrl } = req;
     const isLoggedIn = !!req.auth;
@@ -10,39 +18,42 @@ export default auth((req) => {
     const publicRoutes = ["/login"];
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
 
-    // API routes - allow all
+    // API routes — allow all
     if (nextUrl.pathname.startsWith("/api")) {
         return NextResponse.next();
     }
 
-    // If not logged in and trying to access protected route
+    // Not logged in → send to login
     if (!isLoggedIn && !isPublicRoute) {
         return NextResponse.redirect(new URL("/login", nextUrl));
     }
 
-    // If logged in and trying to access login page, redirect to appropriate dashboard
+    // Logged in on login page → redirect to dashboard
     if (isLoggedIn && isPublicRoute) {
-        const redirectUrl = userRole === "master" ? "/admin/dashboard" : "/lawyer/dashboard";
-        return NextResponse.redirect(new URL(redirectUrl, nextUrl));
+        if (userRole === "abogado") {
+            return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+        }
+        // Admin, master, o sin rol → admin dashboard por defecto
+        return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }
 
-    // Role-based route protection
-    if (isLoggedIn) {
-        // Master trying to access lawyer routes
-        if (userRole === "master" && nextUrl.pathname.startsWith("/lawyer")) {
+    // Role-based route protection (SOLO cuando el backend asigna roles reales)
+    if (isLoggedIn && !hasNoRole(userRole)) {
+        if (isAdminRole(userRole) && nextUrl.pathname.startsWith("/lawyer")) {
             return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
         }
-
-        // Lawyer trying to access admin routes
         if (userRole === "abogado" && nextUrl.pathname.startsWith("/admin")) {
             return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
         }
+    }
+    // Si hasNoRole → permitimos acceso a /admin/* y /lawyer/* sin restricción
 
-        // Redirect root to appropriate dashboard
-        if (nextUrl.pathname === "/") {
-            const redirectUrl = userRole === "master" ? "/admin/dashboard" : "/lawyer/dashboard";
-            return NextResponse.redirect(new URL(redirectUrl, nextUrl));
+    // Redirect root
+    if (isLoggedIn && nextUrl.pathname === "/") {
+        if (userRole === "abogado") {
+            return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
         }
+        return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }
 
     return NextResponse.next();

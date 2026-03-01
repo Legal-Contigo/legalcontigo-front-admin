@@ -28,9 +28,11 @@ export default async function LawyerLayout({
         redirect("/login");
     }
 
-    if (session.user.role !== "abogado") {
-        redirect("/admin/dashboard");
-    }
+    // Nota: No bloqueamos por rol mientras el backend no asigne roles.
+    // Cuando roles estén listos, descomentar:
+    // if (session.user.role !== "abogado") {
+    //     redirect("/login");
+    // }
 
     return (
         <SessionProvider session={session}>
