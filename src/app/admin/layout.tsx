@@ -69,7 +69,7 @@ export default async function AdminLayout({
                                 <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 text-muted-foreground hover:text-petroleo">
                                     <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </Button>
-                                <NewCaseButton />
+                                {/* <NewCaseButton /> */}
                             </div>
                         </div>
                     </header>
