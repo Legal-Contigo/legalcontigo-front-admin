@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/shared/components/ui/button";
-import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { clientColumns } from "@/features/admin/components/clients-table";
+import { ClientDirectory } from "@/features/admin/components/client-directory";
 import { CreateClientDialog } from "@/features/admin/components/create-client-dialog";
 import { useClients, useCreateClient } from "@/shared/hooks/use-clients";
 import type { CreateClientRequest } from "@/shared/lib/api/types";
@@ -20,6 +18,7 @@ export default function ClientsPage() {
 
   const clients = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
+  const total = data?.total;
 
   function handleCreateClient(values: CreateClientRequest) {
     createMutation.mutate(values, {
@@ -38,9 +37,9 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col h-[calc(100vh-4rem)]">
       {/* Header */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 pb-4 shrink-0">
         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
           <Users className="h-5 w-5 text-petroleo" />
         </div>
@@ -49,33 +48,25 @@ export default function ClientsPage() {
             Clientes
           </h1>
           <p className="text-sm text-muted-foreground">
-            Gestión de clientes registrados en la plataforma
+            Directorio de clientes registrados
           </p>
         </div>
       </div>
 
-      {/* Tabla */}
-      <GenericDataTable
-        columns={clientColumns}
-        data={clients}
-        isLoading={isLoading}
-        searchPlaceholder="Buscar por nombre, email..."
-        searchColumn="name"
-        pageCount={pageCount}
-        currentPage={page}
-        onPageChange={setPage}
-        headerActions={
-          <Button
-            onClick={() => setCreateOpen(true)}
-            className="bg-petroleo hover:bg-petroleo/90"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Nuevo Cliente
-          </Button>
-        }
-      />
+      {/* Directory */}
+      <div className="flex-1 min-h-0">
+        <ClientDirectory
+          clients={clients}
+          isLoading={isLoading}
+          pageCount={pageCount}
+          currentPage={page}
+          onPageChange={setPage}
+          onCreateClick={() => setCreateOpen(true)}
+          total={total}
+        />
+      </div>
 
-      {/* Diálogo de creación */}
+      {/* Create Dialog */}
       <CreateClientDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
