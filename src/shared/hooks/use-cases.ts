@@ -33,8 +33,14 @@ export function useCases() {
 
 /**
  * Hook para la vista del abogado — filtra por assigneeId automáticamente.
+ *
+ * Cuando `userRole` es "admin" o "sin_rol", muestra TODOS los casos asignados
+ * (no "por_asignar") para que el admin pueda hacer demo completa de la vista.
  */
-export function useLawyerCases(lawyerId: string | undefined) {
+export function useLawyerCases(
+  lawyerId: string | undefined,
+  userRole?: string,
+) {
   const cases = useCasesStore((s) => s.cases);
   const markAsReceived = useCasesStore((s) => s.markAsReceived);
   const scheduleCall = useCasesStore((s) => s.scheduleCall);
@@ -43,9 +49,13 @@ export function useLawyerCases(lawyerId: string | undefined) {
   const requestHelp = useCasesStore((s) => s.requestHelp);
   const finalizeCase = useCasesStore((s) => s.finalizeCase);
 
-  const myCases = lawyerId
-    ? cases.filter((c) => c.assigneeId === lawyerId)
-    : [];
+  const isAdminDemo = userRole === "admin" || userRole === "sin_rol";
+
+  const myCases = isAdminDemo
+    ? cases.filter((c) => c.status !== "por_asignar")
+    : lawyerId
+      ? cases.filter((c) => c.assigneeId === lawyerId)
+      : [];
 
   return {
     cases: myCases,

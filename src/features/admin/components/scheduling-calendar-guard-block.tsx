@@ -35,8 +35,13 @@ export function GuardEventBlock({
   const status = getGuardStatus(guard);
   const since = parseISO(guard.since);
   const until = parseISO(guard.until);
+
+  // Equal-split columns with tight spacing
   const widthPct = (1 / totalColumns) * 100;
   const leftPct = column * widthPct;
+  // Tighter gap: 1px each side instead of 3px
+  const gap = totalColumns > 2 ? 1 : 2;
+  const isCompact = totalColumns > 2;
 
   return (
     <Tooltip>
@@ -51,8 +56,8 @@ export function GuardEventBlock({
           style={{
             top: pos.top + 1,
             height: pos.height - 2,
-            left: `calc(${leftPct}% + 3px)`,
-            width: `calc(${widthPct}% - 6px)`,
+            left: `calc(${leftPct}% + ${gap}px)`,
+            width: `calc(${widthPct}% - ${gap * 2}px)`,
             backgroundColor: color.bg,
             borderLeft: `3px solid ${color.border}`,
           }}
@@ -64,7 +69,7 @@ export function GuardEventBlock({
           }}
         >
           {/* Active pulse ring */}
-          {status === "active" && (
+          {status === "active" && !isCompact && (
             <div
               className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
               style={{ backgroundColor: color.border }}
@@ -76,20 +81,20 @@ export function GuardEventBlock({
             </div>
           )}
 
-          <div className="px-2 py-1.5 h-full flex flex-col min-w-0">
+          <div className={cn("h-full flex flex-col min-w-0", isCompact ? "px-1 py-1" : "px-2 py-1.5")}>
             <span
-              className="text-[11px] font-bold truncate leading-tight"
+              className={cn("font-bold truncate leading-tight", isCompact ? "text-[10px]" : "text-[11px]")}
               style={{ color: color.text }}
             >
               {guard.lawyer_name ?? `Abogado #${guard.lawyer_id}`}
             </span>
             {pos.height > 38 && (
-              <span className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1 truncate">
+              <span className={cn("text-muted-foreground mt-0.5 flex items-center gap-0.5 truncate", isCompact ? "text-[9px]" : "text-[10px]")}>
                 <Clock className="h-2.5 w-2.5 shrink-0 opacity-60" />
                 {format(since, "HH:mm")} – {format(until, "HH:mm")}
               </span>
             )}
-            {status === "active" && pos.height > 55 && (
+            {status === "active" && pos.height > 55 && !isCompact && (
               <span className="mt-auto text-[9px] font-semibold text-green-700 flex items-center gap-0.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
                 En curso
