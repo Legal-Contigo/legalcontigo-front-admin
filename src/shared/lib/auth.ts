@@ -1,9 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import type { User } from "./types";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://backend.legalcontigo.com/api";
+import { API_BASE_URL } from "./api/config";
 
 declare module "next-auth" {
   interface Session {

@@ -1,5 +1,4 @@
 // API Types — Respuestas del backend Laravel
-// https://backend.legalcontigo.com/docs/api
 
 // ─── Respuesta paginada estándar de Laravel ───────────────────────────────────
 export interface PaginatedResponse<T> {

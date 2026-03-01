@@ -1,8 +1,7 @@
 // API Client — Fetch wrapper con interceptores
 // Todas las peticiones al backend pasan por aquí
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "https://backend.legalcontigo.com/api";
+import { API_BASE_URL } from "./config";
 
 // ─── Tipos internos ───────────────────────────────────────────────────────────
 
