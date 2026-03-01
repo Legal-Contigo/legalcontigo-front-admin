@@ -46,20 +46,21 @@ export default function AdminCaseDetailPage() {
                         <IconArrowLeft className="h-5 w-5" />
                     </Link>
                 </Button>
-                <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold">Caso {caseData.id}</h1>
+                <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <h1 className="text-xl sm:text-2xl font-bold">Caso {caseData.id}</h1>
                         <StatusBadge status={caseData.status} />
                         <PriorityBadge priority={caseData.priority} />
                         <SubjectBadge subject={caseData.subject} />
                         {caseData.needsHelp && (
-                            <span className="flex items-center gap-1 text-red-500 text-sm font-medium">
+                            <span className="flex items-center gap-1 text-red-500 text-xs sm:text-sm font-medium">
                                 <IconAlertTriangle className="h-4 w-4" />
-                                Requiere atención
+                                <span className="hidden sm:inline">Requiere atención</span>
+                                <span className="sm:hidden">Atención</span>
                             </span>
                         )}
                     </div>
-                    <p className="text-muted-foreground">
+                    <p className="text-xs sm:text-sm text-muted-foreground truncate">
                         Creado el {format(caseData.createdAt, "dd 'de' MMMM 'de' yyyy, HH:mm", { locale: es })}
                     </p>
                 </div>

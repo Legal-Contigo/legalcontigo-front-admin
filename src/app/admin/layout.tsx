@@ -49,8 +49,8 @@ export default async function AdminLayout({
             >
                 <AppSidebar user={session.user} />
                 <SidebarInset>
-                    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-card px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-                        <div className="flex w-full items-center gap-2 px-4">
+                    <header className="flex h-14 sm:h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-card px-2 sm:px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+                        <div className="flex w-full items-center gap-2 px-1 sm:px-4">
                             <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
                             <Separator orientation="vertical" className="mr-2 h-4" />
                             <Breadcrumb>
@@ -64,18 +64,19 @@ export default async function AdminLayout({
                                     </BreadcrumbItem>
                                 </BreadcrumbList>
                             </Breadcrumb>
-                            <div className="ml-auto flex items-center gap-2">
-                                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-petroleo">
-                                    <Bell className="h-5 w-5" />
+                            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                                <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 text-muted-foreground hover:text-petroleo">
+                                    <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </Button>
-                                <Button className="bg-petroleo hover:bg-petroleo/90 text-white shadow-sm">
+                                <Button size="sm" className="bg-petroleo hover:bg-petroleo/90 text-white shadow-sm h-8 sm:h-9 text-xs sm:text-sm">
                                     <Plus className="mr-1 h-4 w-4" />
-                                    Nuevo Caso
+                                    <span className="hidden sm:inline">Nuevo Caso</span>
+                                    <span className="sm:hidden">Nuevo</span>
                                 </Button>
                             </div>
                         </div>
                     </header>
-                    <main className="flex-1 overflow-auto bg-background p-6">
+                    <main className="flex-1 overflow-auto bg-background p-3 sm:p-4 md:p-6">
                         {children}
                     </main>
                 </SidebarInset>

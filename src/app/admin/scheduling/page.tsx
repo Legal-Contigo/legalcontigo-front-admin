@@ -183,17 +183,17 @@ export default function SchedulingPage() {
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
-            <CalendarDays className="h-5 w-5 text-petroleo" />
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
+            <CalendarDays className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-petroleo">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-petroleo">
               Programación
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Gestión de guardias y disponibilidades de los abogados
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Gestión de guardias y disponibilidades
             </p>
           </div>
         </div>
@@ -223,7 +223,7 @@ export default function SchedulingPage() {
 
         {/* ── Calendar View ── */}
         <TabsContent value="calendar" className="mt-0">
-          <div className="rounded-xl border border-border/60 bg-card p-4" style={{ height: "calc(100vh - 260px)" }}>
+          <div className="rounded-xl border border-border/60 bg-card p-2 sm:p-4" style={{ height: "calc(100vh - 280px)" }}>
             <SchedulingCalendar
               guards={guards}
               availabilities={availabilities}

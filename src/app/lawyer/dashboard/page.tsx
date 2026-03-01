@@ -42,15 +42,15 @@ export default function LawyerDashboard() {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight">Mi Bandeja</h1>
-                        <p className="text-muted-foreground text-sm">
+                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Mi Bandeja</h1>
+                        <p className="text-muted-foreground text-xs sm:text-sm">
                             Bienvenido, {session?.user?.name}. Tienes {pendingCases.length} casos pendientes.
                         </p>
                     </div>
                 </div>
 
                 {/* Stats */}
-                <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid gap-4 md:grid-cols-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs">
+                <div className="*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:shadow-xs">
                     <Card>
                         <CardHeader>
                             <CardDescription>Casos Pendientes</CardDescription>
@@ -124,7 +124,7 @@ export default function LawyerDashboard() {
                             </CardContent>
                         </Card>
                     ) : (
-                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                             {pendingCases.map((caseItem) => {
                                 const isNew = caseItem.status === "asignado" && !caseItem.receivedAt;
                                 return (

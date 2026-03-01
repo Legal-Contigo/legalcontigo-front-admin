@@ -48,16 +48,16 @@ export default function LawyerCasesPage() {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Mis Casos</h1>
-                <p className="text-muted-foreground">
-                    Historial completo de todos tus casos asignados
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Mis Casos</h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">
+                    Historial de todos tus casos asignados
                 </p>
             </div>
 
             {/* Cases Table */}
             <div className="space-y-4">
                 <Tabs value={filter} onValueChange={setFilter}>
-                    <TabsList>
+                    <TabsList className="w-full sm:w-auto overflow-x-auto">
                         <TabsTrigger value="all">
                             Todos
                             <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">
@@ -88,13 +88,14 @@ export default function LawyerCasesPage() {
                             </Card>
                         ) : (
                             <Card>
+                                <div className="overflow-x-auto">
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead className="w-[100px]">ID</TableHead>
+                                            <TableHead className="w-[100px] hidden sm:table-cell">ID</TableHead>
                                             <TableHead>Cliente</TableHead>
-                                            <TableHead>Descripcion</TableHead>
-                                            <TableHead>Fecha</TableHead>
+                                            <TableHead className="hidden md:table-cell">Descripcion</TableHead>
+                                            <TableHead className="hidden sm:table-cell">Fecha</TableHead>
                                             <TableHead>Estado</TableHead>
                                             <TableHead>Prioridad</TableHead>
                                             <TableHead className="text-right">Acciones</TableHead>
@@ -103,17 +104,17 @@ export default function LawyerCasesPage() {
                                     <TableBody>
                                         {filteredCases.map((caseItem) => (
                                             <TableRow key={caseItem.id}>
-                                                <TableCell className="font-mono text-sm">{caseItem.id}</TableCell>
+                                                <TableCell className="font-mono text-sm hidden sm:table-cell">{caseItem.id}</TableCell>
                                                 <TableCell>
                                                     <div>
                                                         <p className="font-medium">{caseItem.clientName}</p>
                                                         <p className="text-sm text-muted-foreground">{caseItem.clientEmail}</p>
                                                     </div>
                                                 </TableCell>
-                                                <TableCell className="max-w-[200px]">
+                                                <TableCell className="max-w-[200px] hidden md:table-cell">
                                                     <p className="truncate text-sm">{caseItem.description}</p>
                                                 </TableCell>
-                                                <TableCell className="text-sm">
+                                                <TableCell className="text-sm hidden sm:table-cell">
                                                     {format(caseItem.createdAt, "dd MMM yyyy", { locale: es })}
                                                 </TableCell>
                                                 <TableCell>
@@ -133,6 +134,7 @@ export default function LawyerCasesPage() {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                </div>
                             </Card>
                         )}
                     </TabsContent>

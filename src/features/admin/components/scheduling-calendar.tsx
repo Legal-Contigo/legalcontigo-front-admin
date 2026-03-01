@@ -413,7 +413,7 @@ export function SchedulingCalendar({
         {/* ═══════════════ Main Calendar Area ═══════════════ */}
         <div className="flex flex-col flex-1 min-w-0">
           {/* ── Toolbar ── */}
-          <div className="flex items-center justify-between gap-3 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 pb-3">
             <div className="flex items-center gap-1.5">
               {/* Navigation */}
               <div className="flex items-center bg-muted/40 rounded-lg p-0.5">
@@ -441,14 +441,14 @@ export function SchedulingCalendar({
               </Button>
 
               <div className="ml-1">
-                <h3 className="text-sm font-bold text-foreground leading-tight">
+                <h3 className="text-xs sm:text-sm font-bold text-foreground leading-tight">
                   {viewMode === "week"
                     ? format(weekDays[0], "d MMM", { locale: es }) +
                       " — " +
                       format(weekDays[weekDays.length - 1], "d MMM", { locale: es })
                     : format(currentDate, "EEEE d", { locale: es })}
                 </h3>
-                <p className="text-[11px] text-muted-foreground leading-tight capitalize">
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground leading-tight capitalize">
                   {format(currentDate, "MMMM yyyy", { locale: es })}
                 </p>
               </div>
@@ -504,7 +504,7 @@ export function SchedulingCalendar({
               {/* Day headers */}
               <div className="flex bg-muted/30 border-b border-border/50">
                 {/* Time gutter placeholder */}
-                <div className="w-14 shrink-0 border-r border-border/30" />
+                <div className="w-10 sm:w-14 shrink-0 border-r border-border/30" />
                 {/* Day columns */}
                 {weekDays.map((day) => {
                   const today = isToday(day);
@@ -553,7 +553,7 @@ export function SchedulingCalendar({
                   style={{ height: (END_HOUR - START_HOUR) * HOUR_HEIGHT }}
                 >
                   {/* Time gutter */}
-                  <div className="w-14 shrink-0 relative border-r border-border/30 bg-muted/10">
+                  <div className="w-10 sm:w-14 shrink-0 relative border-r border-border/30 bg-muted/10">
                     {HOURS.map((hour) => (
                       <div
                         key={hour}

@@ -161,7 +161,7 @@ function ClientDetailPanel({
   const color = getAvatarColor(fullName);
 
   return (
-    <div className="w-full lg:w-80 shrink-0 border-l border-border/50 bg-background overflow-y-auto animate-fade-in">
+    <div className="w-full lg:w-80 shrink-0 border-l border-border/50 bg-background overflow-y-auto animate-fade-in absolute inset-0 z-20 lg:relative lg:inset-auto lg:z-auto">
       {/* Header */}
       <div className="relative">
         {/* Curve background */}
@@ -541,7 +541,7 @@ export function ClientDirectory({
                 </div>
               ) : (
                 /* ──── GRID VIEW ──── */
-                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4">
                   {filteredClients
                     .sort((a, b) =>
                       (a.last_name ?? a.name).localeCompare(b.last_name ?? b.name),
@@ -651,9 +651,9 @@ export function ClientDirectory({
           <TooltipTrigger asChild>
             <button
               onClick={onCreateClick}
-              className="fixed bottom-8 right-8 z-30 h-14 w-14 rounded-full bg-petroleo text-white shadow-xl flex items-center justify-center hover:bg-petroleo/90 hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200"
+              className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-30 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-petroleo text-white shadow-xl flex items-center justify-center hover:bg-petroleo/90 hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200"
             >
-              <Plus className="h-6 w-6" />
+              <Plus className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
           </TooltipTrigger>
           <TooltipContent side="left">Nuevo Cliente</TooltipContent>

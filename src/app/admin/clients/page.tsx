@@ -37,17 +37,17 @@ export default function ClientsPage() {
   }
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)]">
+    <div className="flex flex-col h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)]">
       {/* Header */}
-      <div className="flex items-center gap-3 pb-4 shrink-0">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
-          <Users className="h-5 w-5 text-petroleo" />
+      <div className="flex items-center gap-3 pb-3 sm:pb-4 shrink-0">
+        <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
+          <Users className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-petroleo">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-petroleo">
             Clientes
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-muted-foreground">
             Directorio de clientes registrados
           </p>
         </div>

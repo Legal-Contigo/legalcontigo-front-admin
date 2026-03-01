@@ -76,24 +76,24 @@ export default function AdminPlansPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
-          <CreditCard className="h-5 w-5 text-petroleo" />
+        <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
+          <CreditCard className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
         </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-petroleo">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-petroleo">
             Planes de Suscripción
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Gestión de planes disponibles para los clientes
+          <p className="text-xs sm:text-sm text-muted-foreground truncate">
+            Gestión de planes para clientes
           </p>
         </div>
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Planes</CardTitle>

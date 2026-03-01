@@ -31,11 +31,11 @@ export function StatsCards({ cases }: StatsCardsProps) {
     }, [cases]);
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
             <Card className="border-border/60 shadow-sm">
                 <CardHeader>
-                    <CardDescription className="text-muted-foreground">Total de Casos</CardDescription>
-                    <CardTitle className="text-3xl font-bold tabular-nums text-petroleo">
+                    <CardDescription className="text-muted-foreground text-xs sm:text-sm">Total de Casos</CardDescription>
+                    <CardTitle className="text-2xl sm:text-3xl font-bold tabular-nums text-petroleo">
                         {stats.total}
                     </CardTitle>
                     <CardAction>
@@ -46,7 +46,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-sm">
+                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         Casos registrados en la plataforma
                     </div>
                 </CardFooter>
@@ -54,8 +54,8 @@ export function StatsCards({ cases }: StatsCardsProps) {
 
             <Card className="border-border/60 shadow-sm">
                 <CardHeader>
-                    <CardDescription className="text-muted-foreground">Sin Asignar</CardDescription>
-                    <CardTitle className="text-3xl font-bold tabular-nums text-petroleo">
+                    <CardDescription className="text-muted-foreground text-xs sm:text-sm">Sin Asignar</CardDescription>
+                    <CardTitle className="text-2xl sm:text-3xl font-bold tabular-nums text-petroleo">
                         {stats.pending}
                     </CardTitle>
                     <CardAction>
@@ -66,7 +66,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-sm">
+                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         Requieren asignación inmediata
                     </div>
                 </CardFooter>
@@ -74,8 +74,8 @@ export function StatsCards({ cases }: StatsCardsProps) {
 
             <Card className="border-border/60 shadow-sm">
                 <CardHeader>
-                    <CardDescription className="text-muted-foreground">En Proceso</CardDescription>
-                    <CardTitle className="text-3xl font-bold tabular-nums text-petroleo">
+                    <CardDescription className="text-muted-foreground text-xs sm:text-sm">En Proceso</CardDescription>
+                    <CardTitle className="text-2xl sm:text-3xl font-bold tabular-nums text-petroleo">
                         {stats.inProgress}
                     </CardTitle>
                     <CardAction>
@@ -86,7 +86,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-sm">
+                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         Casos siendo atendidos
                     </div>
                 </CardFooter>
@@ -94,8 +94,8 @@ export function StatsCards({ cases }: StatsCardsProps) {
 
             <Card className="border-border/60 shadow-sm">
                 <CardHeader>
-                    <CardDescription className="text-muted-foreground">Finalizados</CardDescription>
-                    <CardTitle className="text-3xl font-bold tabular-nums text-petroleo">
+                    <CardDescription className="text-muted-foreground text-xs sm:text-sm">Finalizados</CardDescription>
+                    <CardTitle className="text-2xl sm:text-3xl font-bold tabular-nums text-petroleo">
                         {stats.completed}
                     </CardTitle>
                     <CardAction>
@@ -106,7 +106,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-sm">
+                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         Casos completados con éxito
                     </div>
                 </CardFooter>

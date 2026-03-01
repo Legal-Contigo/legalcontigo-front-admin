@@ -107,10 +107,10 @@ export function GenericDataTable<TData, TValue>({
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 sm:space-y-4">
       {/* Header: búsqueda + acciones */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="relative flex-1 sm:max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={searchPlaceholder}
@@ -129,11 +129,12 @@ export function GenericDataTable<TData, TValue>({
             className="pl-9"
           />
         </div>
-        {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
+        {headerActions && <div className="flex items-center gap-2 shrink-0">{headerActions}</div>}
       </div>
 
       {/* Tabla */}
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto -mx-3 sm:mx-0">
+        <div className="min-w-[600px] sm:min-w-0">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -173,11 +174,12 @@ export function GenericDataTable<TData, TValue>({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Paginación */}
-      <div className="flex items-center justify-between px-2">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex items-center justify-between px-1 sm:px-2">
+        <p className="text-xs sm:text-sm text-muted-foreground">
           {isServerPagination
             ? `Página ${currentPage ?? 1} de ${pageCount}`
             : `${table.getFilteredRowModel().rows.length} resultado(s)`}

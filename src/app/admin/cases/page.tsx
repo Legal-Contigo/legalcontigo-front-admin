@@ -59,12 +59,12 @@ export default function AdminAllCasesPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-3xl font-bold tracking-tight">Todos los Casos</h1>
-                <p className="text-muted-foreground">
-                    Gestiona todos los casos del sistema — Clasificación y Control
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Todos los Casos</h1>
+                <p className="text-muted-foreground text-sm">
+                    Gestiona todos los casos del sistema
                 </p>
             </div>
 
@@ -74,32 +74,37 @@ export default function AdminAllCasesPage() {
             {/* Cases Table with Filters */}
             <div className="space-y-4">
                 <Tabs value={filter} onValueChange={setFilter}>
-                    <TabsList>
-                        <TabsTrigger value="all">
+                    <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+                    <TabsList className="w-max sm:w-auto">
+                        <TabsTrigger value="all" className="text-xs sm:text-sm">
                             Todos
-                            <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">
+                            <span className="ml-1 sm:ml-2 rounded-full bg-muted px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs">
                                 {cases.length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger value="pending">
-                            Por Asignar
-                            <span className="ml-2 rounded-full bg-amber-500/20 text-amber-600 px-2 py-0.5 text-xs">
+                        <TabsTrigger value="pending" className="text-xs sm:text-sm">
+                            <span className="hidden sm:inline">Por Asignar</span>
+                            <span className="sm:hidden">Pendientes</span>
+                            <span className="ml-1 sm:ml-2 rounded-full bg-amber-500/20 text-amber-600 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs">
                                 {cases.filter((c) => c.status === "por_asignar").length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger value="active">
-                            En Proceso
-                            <span className="ml-2 rounded-full bg-blue-500/20 text-blue-600 px-2 py-0.5 text-xs">
+                        <TabsTrigger value="active" className="text-xs sm:text-sm">
+                            <span className="hidden sm:inline">En Proceso</span>
+                            <span className="sm:hidden">Activos</span>
+                            <span className="ml-1 sm:ml-2 rounded-full bg-blue-500/20 text-blue-600 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs">
                                 {cases.filter((c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada").length}
                             </span>
                         </TabsTrigger>
-                        <TabsTrigger value="completed">
-                            Finalizados
-                            <span className="ml-2 rounded-full bg-green-500/20 text-green-600 px-2 py-0.5 text-xs">
+                        <TabsTrigger value="completed" className="text-xs sm:text-sm">
+                            <span className="hidden sm:inline">Finalizados</span>
+                            <span className="sm:hidden">Cerrados</span>
+                            <span className="ml-1 sm:ml-2 rounded-full bg-green-500/20 text-green-600 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs">
                                 {cases.filter((c) => c.status === "finalizado").length}
                             </span>
                         </TabsTrigger>
                     </TabsList>
+                    </div>
 
                     <TabsContent value={filter} className="mt-4">
                         <CasesTable

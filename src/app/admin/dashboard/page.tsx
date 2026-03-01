@@ -74,8 +74,8 @@ export default function AdminDashboard() {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-petroleo">Dashboard</h1>
-                        <p className="text-muted-foreground text-sm">
+                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-petroleo">Dashboard</h1>
+                        <p className="text-muted-foreground text-xs sm:text-sm">
                             Bienvenido al panel de administración de LegalContigo
                         </p>
                     </div>
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <Tabs value={filter} onValueChange={setFilter}>
-                        <TabsList className="h-9">
+                        <TabsList className="h-9 w-full sm:w-auto overflow-x-auto">
                             <TabsTrigger value="pending" className="text-xs">
                                 Sin Asignar
                                 {pendingCount > 0 && (

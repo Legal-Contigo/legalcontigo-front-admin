@@ -119,35 +119,35 @@ export default function LawyerCaseManagementPage() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4">
                 <Button variant="ghost" size="icon" asChild>
                     <Link href="/lawyer/dashboard">
                         <IconArrowLeft className="h-5 w-5" />
                     </Link>
                 </Button>
-                <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold">{caseData.clientName}</h1>
+                <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <h1 className="text-xl sm:text-2xl font-bold">{caseData.clientName}</h1>
                         <StatusBadge status={caseData.status} />
                         <PriorityBadge priority={caseData.priority} />
                     </div>
-                    <p className="text-muted-foreground font-mono text-sm">{caseData.id}</p>
+                    <p className="text-muted-foreground font-mono text-xs sm:text-sm truncate">{caseData.id}</p>
                 </div>
             </div>
 
             {/* Mark as Received Banner */}
             {isNew && (
                 <Card className="border-blue-500 bg-blue-50 dark:bg-blue-950/30">
-                    <CardContent className="flex items-center justify-between p-6">
+                    <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6">
                         <div>
                             <h3 className="font-semibold text-blue-700 dark:text-blue-400">
                                 ¡Nuevo caso asignado!
                             </h3>
-                            <p className="text-sm text-blue-600 dark:text-blue-300">
-                                Debes marcar este caso como recibido para comenzar a trabajar en él.
+                            <p className="text-xs sm:text-sm text-blue-600 dark:text-blue-300">
+                                Debes marcar este caso como recibido para comenzar.
                             </p>
                         </div>
-                        <Button size="lg" onClick={handleMarkAsReceived} className="bg-blue-600 hover:bg-blue-700">
+                        <Button size="default" onClick={handleMarkAsReceived} className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto sm:size-lg">
                             MARCAR COMO RECIBIDO
                         </Button>
                     </CardContent>
@@ -271,7 +271,7 @@ export default function LawyerCaseManagementPage() {
                                     <CardDescription>Registra el resultado de la llamada</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
-                                    <div className="flex gap-3">
+                                    <div className="flex flex-col sm:flex-row gap-3">
                                         <Button
                                             variant={callCompleted ? "default" : "outline"}
                                             className={cn("flex-1 gap-2", callCompleted && "bg-green-600 hover:bg-green-700")}
