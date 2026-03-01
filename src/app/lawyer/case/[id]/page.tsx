@@ -6,9 +6,8 @@ import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { StatusBadge, PriorityBadge } from "@/features/shared/components";
-import { mockCases } from "@/shared/lib/mock-data";
+import { useCaseDetail } from "@/shared/hooks/use-cases";
 import { IconArrowLeft } from "@tabler/icons-react";
-import type { Case } from "@/shared/lib/types";
 import { toast } from "sonner";
 import {
     CaseClientInfoCard,
@@ -24,13 +23,21 @@ export default function LawyerCaseManagementPage() {
     const router = useRouter();
     const caseId = params.id as string;
 
-    const initialCase = mockCases.find((c) => c.id === caseId);
-    const [caseData, setCaseData] = React.useState<Case | null>(initialCase || null);
+    const {
+        caseData,
+        markAsReceived,
+        scheduleCall,
+        markCallCompleted: storeMarkCallCompleted,
+        markCallMissed,
+        requestHelp,
+        finalizeCase,
+    } = useCaseDetail(caseId);
+
     const [report, setReport] = React.useState("");
     const [scheduledDate, setScheduledDate] = React.useState<Date | undefined>(
-        initialCase?.scheduledCallAt || undefined
+        caseData?.scheduledCallAt || undefined
     );
-    const [callCompleted, setCallCompleted] = React.useState(initialCase?.callCompleted || false);
+    const [callCompleted, setCallCompleted] = React.useState(caseData?.callCompleted || false);
     const [missedReason, setMissedReason] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
 
@@ -47,23 +54,22 @@ export default function LawyerCaseManagementPage() {
     const canFinalize = report.trim().length > 0 && callCompleted;
 
     const handleMarkAsReceived = () => {
-        setCaseData((prev) =>
-            prev ? { ...prev, receivedAt: new Date(), status: "recibido" } : null
-        );
+        markAsReceived(caseId);
         toast.success("Caso marcado como recibido");
     };
 
     const handleScheduleCall = () => {
         if (scheduledDate) {
-            setCaseData((prev) =>
-                prev ? { ...prev, scheduledCallAt: scheduledDate, status: "en_llamada" } : null
-            );
+            scheduleCall(caseId, scheduledDate);
             toast.success("Llamada agendada exitosamente");
         }
     };
 
     const handleCallToggle = (completed: boolean) => {
         setCallCompleted(completed);
+        if (completed) {
+            storeMarkCallCompleted(caseId);
+        }
         if (!completed) setReport("");
     };
 
@@ -71,25 +77,22 @@ export default function LawyerCaseManagementPage() {
         if (missedReason.trim()) {
             setCallCompleted(false);
             setScheduledDate(undefined);
-            setCaseData((prev) =>
-                prev ? { ...prev, callMissedReason: missedReason, scheduledCallAt: null, status: "recibido" } : null
-            );
+            markCallMissed(caseId, missedReason);
             setMissedReason("");
             toast.info("Caso marcado para re-agendar");
         }
     };
 
     const handleNeedHelp = () => {
-        setCaseData((prev) => (prev ? { ...prev, needsHelp: true } : null));
+        requestHelp(caseId);
         toast.warning("Solicitud de ayuda enviada al Master");
     };
 
     const handleFinalize = async () => {
         setIsLoading(true);
+        // Simular delay de red
         await new Promise((resolve) => setTimeout(resolve, 1000));
-        setCaseData((prev) =>
-            prev ? { ...prev, report, closedAt: new Date(), status: "finalizado", callCompleted: true } : null
-        );
+        finalizeCase(caseId, report);
         setIsLoading(false);
         toast.success("Caso finalizado exitosamente");
     };

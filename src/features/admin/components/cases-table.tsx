@@ -19,14 +19,16 @@ import {
 } from "@/shared/components/ui/select";
 import { Button } from "@/shared/components/ui/button";
 import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
-import { Eye, AlertTriangle, Shield } from "lucide-react";
-import type { Case, User, Priority, CaseSubject } from "@/shared/lib/types";
+import { Eye, AlertTriangle, Shield, Loader2 } from "lucide-react";
+import type { Case, Priority, CaseSubject } from "@/shared/lib/types";
+import type { LawyerOption } from "@/shared/hooks/use-api-lawyer-options";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
 interface CasesTableProps {
     cases: Case[];
-    lawyers: User[];
+    lawyers: LawyerOption[];
+    lawyersLoading?: boolean;
     onAssignLawyer: (caseId: string, lawyerId: string) => void;
     onChangePriority: (caseId: string, priority: Priority) => void;
     onChangeSubject?: (caseId: string, subject: CaseSubject) => void;
@@ -44,12 +46,14 @@ const subjectOptions: { value: CaseSubject; label: string }[] = [
 export function CasesTable({
     cases,
     lawyers,
+    lawyersLoading,
     onAssignLawyer,
     onChangePriority,
     onChangeSubject,
 }: CasesTableProps) {
-    // Filtrar solo abogados en guardia para la asignación
-    const onDutyLawyers = lawyers.filter((l) => l.onDuty);
+    // Separar abogados en guardia y no disponibles
+    const onDutyLawyers = lawyers.filter((l) => l.isOnDuty);
+    const offDutyLawyers = lawyers.filter((l) => !l.isOnDuty);
 
     return (
         <div className="rounded-lg border bg-card overflow-x-auto -mx-3 sm:mx-0">
@@ -159,6 +163,12 @@ export function CasesTable({
                                         </Select>
                                     </TableCell>
                                     <TableCell className="hidden lg:table-cell">
+                                        {lawyersLoading ? (
+                                            <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                                Cargando...
+                                            </div>
+                                        ) : (
                                         <Select
                                             value={caseItem.assigneeId || "unassigned"}
                                             onValueChange={(value) => onAssignLawyer(caseItem.id, value === "unassigned" ? "" : value)}
@@ -184,12 +194,12 @@ export function CasesTable({
                                                         ))}
                                                     </>
                                                 )}
-                                                {lawyers.filter((l) => !l.onDuty).length > 0 && (
+                                                {offDutyLawyers.length > 0 && (
                                                     <>
                                                         <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">
-                                                            No disponibles
+                                                            Sin guardia
                                                         </div>
-                                                        {lawyers.filter((l) => !l.onDuty).map((lawyer) => (
+                                                        {offDutyLawyers.map((lawyer) => (
                                                             <SelectItem key={lawyer.id} value={lawyer.id}>
                                                                 <span className="flex items-center gap-2">
                                                                     <span className="h-2 w-2 rounded-full bg-gray-400" />
@@ -201,6 +211,7 @@ export function CasesTable({
                                                 )}
                                             </SelectContent>
                                         </Select>
+                                        )}
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <Button variant="ghost" size="sm" asChild>

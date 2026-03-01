@@ -4,8 +4,9 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { StatsCards } from "@/features/admin/components";
-import { mockCases, getLawyers } from "@/shared/lib/mock-data";
-import type { Case, Priority, CaseSubject } from "@/shared/lib/types";
+import { useCases } from "@/shared/hooks/use-cases";
+import { useApiLawyerOptions } from "@/shared/hooks/use-api-lawyer-options";
+import type { Priority, CaseSubject } from "@/shared/lib/types";
 
 const CasesTable = dynamic(
     () => import("@/features/admin/components/cases-table").then((mod) => mod.CasesTable),
@@ -13,9 +14,9 @@ const CasesTable = dynamic(
 );
 
 export default function AdminAllCasesPage() {
-    const [cases, setCases] = React.useState<Case[]>(mockCases);
+    const { cases, assignLawyer, unassignLawyer, changePriority, changeSubject } = useCases();
+    const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
     const [filter, setFilter] = React.useState("all");
-    const lawyers = getLawyers();
 
     const filteredCases = React.useMemo(() => {
         switch (filter) {
@@ -33,29 +34,19 @@ export default function AdminAllCasesPage() {
     }, [cases, filter]);
 
     const handleAssignLawyer = (caseId: string, lawyerId: string) => {
-        setCases((prev) =>
-            prev.map((c) =>
-                c.id === caseId
-                    ? {
-                        ...c,
-                        assigneeId: lawyerId || null,
-                        status: lawyerId ? "asignado" : "por_asignar",
-                    }
-                    : c
-            )
-        );
+        if (lawyerId) {
+            assignLawyer(caseId, lawyerId);
+        } else {
+            unassignLawyer(caseId);
+        }
     };
 
     const handleChangePriority = (caseId: string, priority: Priority) => {
-        setCases((prev) =>
-            prev.map((c) => (c.id === caseId ? { ...c, priority } : c))
-        );
+        changePriority(caseId, priority);
     };
 
     const handleChangeSubject = (caseId: string, subject: CaseSubject) => {
-        setCases((prev) =>
-            prev.map((c) => (c.id === caseId ? { ...c, subject } : c))
-        );
+        changeSubject(caseId, subject);
     };
 
     return (
@@ -110,6 +101,7 @@ export default function AdminAllCasesPage() {
                         <CasesTable
                             cases={filteredCases}
                             lawyers={lawyers}
+                            lawyersLoading={lawyersLoading}
                             onAssignLawyer={handleAssignLawyer}
                             onChangePriority={handleChangePriority}
                             onChangeSubject={handleChangeSubject}

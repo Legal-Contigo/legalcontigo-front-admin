@@ -7,7 +7,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Separator } from "@/shared/components/ui/separator";
 import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
-import { mockCases, getActivitiesForCase, getLawyerById } from "@/shared/lib/mock-data";
+import { useCaseDetail } from "@/shared/hooks/use-cases";
+import { useApiLawyerOptions } from "@/shared/hooks/use-api-lawyer-options";
 import {
     IconArrowLeft,
     IconPhone,
@@ -24,9 +25,9 @@ export default function AdminCaseDetailPage() {
     const router = useRouter();
     const caseId = params.id as string;
 
-    const caseData = mockCases.find((c) => c.id === caseId);
-    const activities = getActivitiesForCase(caseId);
-    const assignedLawyer = caseData?.assigneeId ? getLawyerById(caseData.assigneeId) : null;
+    const { caseData, activities } = useCaseDetail(caseId);
+    const { getLawyerById } = useApiLawyerOptions();
+    const assignedLawyer = caseData?.assigneeId ? getLawyerById(caseData.assigneeId) : undefined;
 
     if (!caseData) {
         return (

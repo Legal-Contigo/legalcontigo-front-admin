@@ -15,23 +15,17 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases } from "@/shared/lib/mock-data";
+import { useLawyerCases } from "@/shared/hooks/use-cases";
 import { Eye, Briefcase } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import type { Case } from "@/shared/lib/types";
 
 export default function LawyerCasesPage() {
     const { data: session } = useSession();
     const userId = session?.user?.id;
 
-    const [cases, setCases] = React.useState<Case[]>([]);
+    const { cases } = useLawyerCases(userId);
     const [filter, setFilter] = React.useState("active");
-
-    React.useEffect(() => {
-        const myCases = mockCases.filter((c) => c.assigneeId === userId);
-        setCases(myCases);
-    }, [userId]);
 
     const filteredCases = React.useMemo(() => {
         switch (filter) {

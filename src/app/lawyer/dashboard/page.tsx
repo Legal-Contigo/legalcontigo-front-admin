@@ -14,23 +14,16 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
-import { mockCases } from "@/shared/lib/mock-data";
+import { useLawyerCases } from "@/shared/hooks/use-cases";
 import { Clock, ArrowRight, CheckCircle2, Briefcase } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import type { Case } from "@/shared/lib/types";
 
 export default function LawyerDashboard() {
     const { data: session } = useSession();
     const userId = session?.user?.id;
 
-    const [cases, setCases] = React.useState<Case[]>([]);
-
-    React.useEffect(() => {
-        // Filter cases assigned to this lawyer
-        const myCases = mockCases.filter((c) => c.assigneeId === userId);
-        setCases(myCases);
-    }, [userId]);
+    const { cases } = useLawyerCases(userId);
 
     const pendingCases = cases.filter((c) => c.status !== "finalizado");
     const completedCases = cases.filter((c) => c.status === "finalizado");
