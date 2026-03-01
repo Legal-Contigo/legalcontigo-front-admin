@@ -34,7 +34,19 @@ export function setApiToken(token: string | null) {
 export function getApiToken(): string | null {
   return _token;
 }
+// ─── Unauthorized Handler (401) ─────────────────────────────────────────────────
+// Callback que se registra desde el lado React (useAuthSync) para manejar
+// respuestas 401 con signOut de NextAuth. Esto evita que un simple
+// window.location.href deje la cookie de sesión activa y cause un
+// redirect loop (middleware ve cookie → dashboard → 401 → login → loop).
 
+type UnauthorizedHandler = () => void;
+let _onUnauthorized: UnauthorizedHandler | null = null;
+let _isHandling401 = false;
+
+export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  _onUnauthorized = handler;
+}
 // ─── Interceptors ─────────────────────────────────────────────────────────────
 
 const requestInterceptors: RequestInterceptor[] = [
@@ -63,17 +75,27 @@ const requestInterceptors: RequestInterceptor[] = [
 const responseInterceptors: ResponseInterceptor[] = [];
 
 const errorInterceptors: ErrorInterceptor[] = [
-  // Interceptor: Redirect a login en 401
+  // Interceptor: Manejar 401 (sesión expirada / token inválido)
   (error) => {
     if (error.status === 401 && typeof window !== "undefined") {
       const token = getApiToken();
-      // Solo redirigir si teníamos un token (sesión expiró).
-      // Si no hay token, es una race condition de carga — no redirigir.
-      if (token) {
+      // Solo actuar si teníamos un token (sesión expiró).
+      // Si no hay token, es una race condition de carga — no actuar.
+      if (token && !_isHandling401) {
+        _isHandling401 = true;
         setApiToken(null);
-        if (!window.location.pathname.includes("/login")) {
+
+        if (_onUnauthorized) {
+          // Usar el handler registrado (signOut de NextAuth) para limpiar
+          // tanto el token como la cookie de sesión, evitando redirect loops.
+          _onUnauthorized();
+        } else if (!window.location.pathname.includes("/login")) {
+          // Fallback: si no hay handler registrado, redirigir directamente
           window.location.href = "/login";
         }
+
+        // Reset flag después de un tiempo para permitir re-manejo si es necesario
+        setTimeout(() => { _isHandling401 = false; }, 5000);
       }
     }
   },

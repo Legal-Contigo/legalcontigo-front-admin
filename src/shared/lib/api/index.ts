@@ -1,7 +1,7 @@
 // Barrel export — API Layer
 // Todas las funciones de acceso a datos del backend
 
-export { apiClient, setApiToken, getApiToken, ApiError } from "./client";
+export { apiClient, setApiToken, getApiToken, ApiError, registerUnauthorizedHandler } from "./client";
 export type { ApiError as ApiErrorType } from "./client";
 
 // Auth

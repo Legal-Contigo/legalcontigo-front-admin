@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
+import { ApiError } from "@/shared/lib/api/client";
 
 function makeQueryClient() {
   return new QueryClient({
@@ -9,8 +10,13 @@ function makeQueryClient() {
       queries: {
         // No refetch en window focus para evitar llamadas excesivas
         refetchOnWindowFocus: false,
-        // Reintentar una vez en caso de error
-        retry: 1,
+        // No reintentar en 401/403 — la sesión expiró o no tiene permisos
+        retry: (failureCount, error) => {
+          if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+            return false;
+          }
+          return failureCount < 1;
+        },
         // Datos se consideran frescos por 30 segundos
         staleTime: 30 * 1000,
         // Cache se mantiene 5 minutos después de que el componente desmonta

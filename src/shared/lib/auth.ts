@@ -7,6 +7,7 @@ declare module "next-auth" {
   interface Session {
     user: User;
     apiToken?: string;
+    error?: "TokenExpired";
   }
 }
 
@@ -62,7 +63,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           }
 
           const json = await res.json();
-          const { token, user } = json.data;
+          const { token, user, expires_at } = json.data;
 
           if (!token || !user) return null;
 
@@ -119,6 +120,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             name: fullName || user.name || email,
             role,
             apiToken: token,
+            apiTokenExpiresAt: expires_at ?? null,
           };
         } catch (error) {
           console.error("[Auth] Login failed:", error);
@@ -133,7 +135,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id;
         token.role = (user as User & { apiToken?: string }).role;
         token.apiToken = (user as User & { apiToken?: string }).apiToken;
+        token.apiTokenExpiresAt = (user as Record<string, unknown>).apiTokenExpiresAt as string | null;
+        token.tokenSetAt = Date.now();
+        delete token.error;
       }
+
+      // Verificar si el token del backend ha expirado basándose en expires_at
+      if (token.apiToken && token.apiTokenExpiresAt) {
+        const expiresAt = new Date(token.apiTokenExpiresAt as string).getTime();
+        const tokenSetAt = (token.tokenSetAt as number) || 0;
+        // Solo usar expires_at si es al menos 5 min después de la creación (sanity check)
+        const minLifetime = 5 * 60 * 1000;
+        if (expiresAt - tokenSetAt > minLifetime && Date.now() >= expiresAt) {
+          console.warn("[Auth] Backend API token ha expirado (expires_at)");
+          token.apiToken = null;
+          token.error = "TokenExpired";
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
@@ -143,6 +162,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       }
       // Exponer el apiToken en la sesión para uso en el cliente
       (session as { apiToken?: string }).apiToken = token.apiToken as string;
+      // Propagar error de token expirado al cliente
+      if (token.error) {
+        session.error = token.error as "TokenExpired";
+      }
       return session;
     },
   },
@@ -151,5 +174,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   session: {
     strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 24 horas — se alinea con el tiempo de vida del token del backend
   },
 });

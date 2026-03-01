@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
 import {
     IconLoader2,
     IconMail,
@@ -22,6 +23,8 @@ export function LoginForm() {
     const [isLoading, setIsLoading] = React.useState(false);
     const [showPassword, setShowPassword] = React.useState(false);
     const formRef = React.useRef<HTMLFormElement>(null);
+    const searchParams = useSearchParams();
+    const sessionExpired = searchParams.get("reason") === "session_expired";
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -148,6 +151,24 @@ export function LoginForm() {
 
                     {/* Form */}
                     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+                        {sessionExpired && !error && (
+                            <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-sm text-amber-800 dark:bg-amber-950/30 dark:border-amber-800 dark:text-amber-200">
+                                <svg
+                                    className="h-4 w-4 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={2}
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                    />
+                                </svg>
+                                Tu sesión ha expirado. Por favor, inicia sesión nuevamente.
+                            </div>
+                        )}
                         <div className="space-y-1.5">
                             <Label htmlFor="email" className="text-foreground/80 text-sm font-medium">
                                 Correo electrónico

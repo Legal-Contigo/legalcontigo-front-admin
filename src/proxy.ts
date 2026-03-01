@@ -11,8 +11,14 @@ const hasNoRole = (role?: string): boolean =>
 
 export default auth((req) => {
     const { nextUrl } = req;
-    const isLoggedIn = !!req.auth;
-    const userRole = req.auth?.user?.role;
+    const session = req.auth;
+    const userRole = session?.user?.role;
+
+    // Verificar si la sesión existe Y el token del backend es válido.
+    // Si el JWT callback detectó que el token expiró, session.error será "TokenExpired".
+    const hasSession = !!session;
+    const isTokenExpired = !!(session as Record<string, unknown> | null)?.error;
+    const isLoggedIn = hasSession && !isTokenExpired;
 
     // Public routes
     const publicRoutes = ["/login"];
@@ -21,6 +27,13 @@ export default auth((req) => {
     // API routes — allow all
     if (nextUrl.pathname.startsWith("/api")) {
         return NextResponse.next();
+    }
+
+    // Token del backend expirado → forzar login para re-autenticar
+    if (hasSession && isTokenExpired && !isPublicRoute) {
+        const loginUrl = new URL("/login", nextUrl);
+        loginUrl.searchParams.set("reason", "session_expired");
+        return NextResponse.redirect(loginUrl);
     }
 
     // Not logged in → send to login

@@ -14,10 +14,17 @@ interface AuthSyncWrapperProps {
  * Debe colocarse dentro de <SessionProvider>.
  */
 export function AuthSyncWrapper({ children }: AuthSyncWrapperProps) {
-  const { isReady } = useAuthSync();
+  const { isReady, status } = useAuthSync();
 
-  // Mientras no esté listo, no renderizar los hijos que podrían hacer fetch
+  // Mientras no esté listo, mostrar un indicador mínimo de carga
   if (!isReady) {
+    if (status === "loading") {
+      return (
+        <div className="flex h-screen w-full items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary" />
+        </div>
+      );
+    }
     return null;
   }
 
