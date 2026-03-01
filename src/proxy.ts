@@ -30,29 +30,31 @@ export default auth((req) => {
 
     // Logged in on login page → redirect to dashboard
     if (isLoggedIn && isPublicRoute) {
-        if (userRole === "abogado") {
-            return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
-        }
-        // Admin, master, o sin rol → admin dashboard por defecto
+        // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
+        // if (userRole === "abogado") {
+        //     return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+        // }
         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }
 
-    // Role-based route protection (SOLO cuando el backend asigna roles reales)
-    if (isLoggedIn && !hasNoRole(userRole)) {
-        if (isAdminRole(userRole) && nextUrl.pathname.startsWith("/lawyer")) {
-            return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
-        }
-        if (userRole === "abogado" && nextUrl.pathname.startsWith("/admin")) {
-            return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
-        }
-    }
-    // Si hasNoRole → permitimos acceso a /admin/* y /lawyer/* sin restricción
+    // Role-based route protection — DESHABILITADO temporalmente
+    // El backend de prueba no devuelve roles, así que desactivamos para evitar
+    // redirect loops. Restaurar cuando roles estén disponibles.
+    // if (isLoggedIn && !hasNoRole(userRole)) {
+    //     if (isAdminRole(userRole) && nextUrl.pathname.startsWith("/lawyer")) {
+    //         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
+    //     }
+    //     if (userRole === "abogado" && nextUrl.pathname.startsWith("/admin")) {
+    //         return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+    //     }
+    // }
 
     // Redirect root
     if (isLoggedIn && nextUrl.pathname === "/") {
-        if (userRole === "abogado") {
-            return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
-        }
+        // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
+        // if (userRole === "abogado") {
+        //     return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+        // }
         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }
 

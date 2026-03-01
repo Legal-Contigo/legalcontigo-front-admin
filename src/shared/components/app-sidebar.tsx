@@ -25,43 +25,30 @@ import type { User } from "@/shared/lib/types"
 
 export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user: User }) {
   const pathname = usePathname()
-  const isMaster = user.role === "master"
+  // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
+  // const isMaster = user.role === "master"
 
-  const navItems = isMaster
-    ? [
-      {
-        title: "Dashboard",
-        url: "/admin/dashboard",
-        icon: Home,
-        isActive: pathname === "/admin/dashboard",
-      },
-      {
-        title: "Todos los Casos",
-        url: "/admin/cases",
-        icon: Briefcase,
-        isActive: pathname.startsWith("/admin/cases"),
-      },
-      {
-        title: "Abogados",
-        url: "/admin/lawyers",
-        icon: Users,
-        isActive: pathname.startsWith("/admin/lawyers"),
-      },
-    ]
-    : [
-      {
-        title: "Mi Bandeja",
-        url: "/lawyer/dashboard",
-        icon: Home,
-        isActive: pathname === "/lawyer/dashboard",
-      },
-      {
-        title: "Mis Casos",
-        url: "/lawyer/cases",
-        icon: Briefcase,
-        isActive: pathname.startsWith("/lawyer/cases"),
-      },
-    ]
+  // Mientras el backend no devuelva roles, mostramos siempre las rutas de admin
+  const navItems = [
+    {
+      title: "Dashboard",
+      url: "/admin/dashboard",
+      icon: Home,
+      isActive: pathname === "/admin/dashboard",
+    },
+    {
+      title: "Todos los Casos",
+      url: "/admin/cases",
+      icon: Briefcase,
+      isActive: pathname.startsWith("/admin/cases"),
+    },
+    {
+      title: "Abogados",
+      url: "/admin/lawyers",
+      icon: Users,
+      isActive: pathname.startsWith("/admin/lawyers"),
+    },
+  ]
 
   return (
     <Sidebar collapsible="icon" {...props}>

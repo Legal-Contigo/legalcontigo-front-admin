@@ -8,10 +8,9 @@ export default async function Home() {
     redirect("/login");
   }
 
-  // Redirect based on role
-  if (session.user.role === "abogado") {
-    redirect("/lawyer/dashboard");
-  }
-  // Admin, master, o sin_rol → admin dashboard
+  // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
+  // if (session.user.role === "abogado") {
+  //   redirect("/lawyer/dashboard");
+  // }
   redirect("/admin/dashboard");
 }
