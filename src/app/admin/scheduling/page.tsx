@@ -12,6 +12,7 @@ import { getGuardColumns } from "@/features/admin/components/guards-table";
 import { getAvailabilityColumns } from "@/features/admin/components/availabilities-table";
 import { CreateGuardDialog } from "@/features/admin/components/create-guard-dialog";
 import { CreateAvailabilityDialog } from "@/features/admin/components/create-availability-dialog";
+import { DeleteConfirmDialog } from "@/features/admin/components/delete-confirm-dialog";
 import {
   useGuards,
   useCreateGuard,
@@ -28,14 +29,6 @@ import type {
   ApiGuard,
   ApiAvailability,
 } from "@/shared/lib/api/types";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
 
 type TabValue = "calendar" | "guards" | "availabilities";
 
@@ -297,73 +290,30 @@ export default function SchedulingPage() {
       />
 
       {/* Delete Guard Confirm */}
-      <Dialog
+      <DeleteConfirmDialog
         open={!!deleteGuardTarget}
         onOpenChange={(open) => !open && setDeleteGuardTarget(null)}
+        title="¿Eliminar guardia?"
+        onConfirm={handleDeleteGuard}
+        isPending={deleteGuardMutation.isPending}
+        warning="Esta funcionalidad usa datos mock — el backend aún no implementa DELETE /guards/:id"
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¿Eliminar guardia?</DialogTitle>
-            <DialogDescription>
-              Se eliminará la guardia #{deleteGuardTarget?.id} del abogado{" "}
-              <strong>
-                {deleteGuardTarget?.lawyer_name ?? `#${deleteGuardTarget?.lawyer_id}`}
-              </strong>
-              .
-              <br />
-              <span className="text-amber-600 text-xs mt-2 block">
-                ⚠ Esta funcionalidad usa datos mock — el backend aún no
-                implementa DELETE /guards/:id
-              </span>
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteGuardTarget(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteGuard}
-              disabled={deleteGuardMutation.isPending}
-            >
-              Eliminar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        Se eliminará la guardia #{deleteGuardTarget?.id} del abogado{" "}
+        <strong>{deleteGuardTarget?.lawyer_name ?? `#${deleteGuardTarget?.lawyer_id}`}</strong>.
+      </DeleteConfirmDialog>
 
       {/* Delete Availability Confirm */}
-      <Dialog
+      <DeleteConfirmDialog
         open={!!deleteAvailTarget}
         onOpenChange={(open) => !open && setDeleteAvailTarget(null)}
+        title="¿Eliminar disponibilidad?"
+        onConfirm={handleDeleteAvail}
+        isPending={deleteAvailMutation.isPending}
+        warning="Esta funcionalidad usa datos mock — el backend aún no implementa DELETE /availabilities/:id"
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¿Eliminar disponibilidad?</DialogTitle>
-            <DialogDescription>
-              Se eliminará la disponibilidad{" "}
-              <strong>{deleteAvailTarget?.name}</strong> ({deleteAvailTarget?.since} - {deleteAvailTarget?.until}).
-              <br />
-              <span className="text-amber-600 text-xs mt-2 block">
-                ⚠ Esta funcionalidad usa datos mock — el backend aún no
-                implementa DELETE /availabilities/:id
-              </span>
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteAvailTarget(null)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDeleteAvail}
-              disabled={deleteAvailMutation.isPending}
-            >
-              Eliminar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        Se eliminará la disponibilidad{" "}
+        <strong>{deleteAvailTarget?.name}</strong> ({deleteAvailTarget?.since} - {deleteAvailTarget?.until}).
+      </DeleteConfirmDialog>
     </div>
   );
 }

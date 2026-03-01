@@ -215,16 +215,41 @@ LegalContigo es un panel administrativo web para un bufete legal digital. Constr
 54. **camelCase** para funciones y variables: `handleAssignLawyer`, `filteredCases`.
 55. **Barrel exports** (`index.ts`) en cada carpeta de componentes de feature.
 
+### Mantenibilidad (DRY, KISS, SOLID)
+
+56. **Máximo 300 líneas por archivo.** Si un archivo supera las 300 líneas, debe refactorizarse extrayendo sub-componentes, hooks, utilidades o tipos a archivos separados. Archivos de más de 400 líneas son **inaceptables** y deben dividirse antes de hacer merge.
+57. **Excepciones permitidas (máximo ~400 líneas):**
+    - Archivos generados por `shadcn/ui` en `shared/components/ui/` (no editar directamente).
+    - Archivos de tipos/interfaces puros (`types.ts`) si contienen solo definiciones de tipo.
+    - Archivos de datos mock (`mock-data.ts`) usados solo en desarrollo.
+58. **DRY (Don't Repeat Yourself):**
+    - Extraer lógica duplicada a hooks (`useX`) o funciones utilitarias.
+    - Componentes similares deben compartir un componente base con props de configuración.
+    - Schemas de Zod reutilizables deben ir en archivos `schema.ts` separados.
+59. **KISS (Keep It Simple, Stupid):**
+    - Un componente = una responsabilidad. Si el nombre necesita "and" o "or", divídelo.
+    - Evitar abstracciones prematuras — extraer solo cuando haya duplicación real (regla de 3).
+    - Preferir composición sobre herencia/props complejas.
+60. **SOLID aplicado a React:**
+    - **S (Single Responsibility):** Cada archivo tiene una sola razón para cambiar. Separar lógica de presentación (hooks vs componentes).
+    - **O (Open/Closed):** Componentes extensibles vía props/children, no modificando el componente base.
+    - **D (Dependency Inversion):** Inyectar dependencias (API clients, configs) como props o contexto, no importar directamente en componentes hoja.
+61. **Estrategia de descomposición cuando un archivo crece:**
+    - **Componente grande →** Extraer sub-componentes a archivos hermanos: `calendar-header.tsx`, `calendar-day-view.tsx`, `calendar-week-view.tsx`.
+    - **Diálogo/formulario grande →** Separar schema (`schema.ts`), hook de formulario (`use-form.ts`), y UI del diálogo.
+    - **Muchas funciones helper →** Mover a `lib/` o `utils/` del feature correspondiente.
+    - **Componente con mucho estado →** Extraer lógica a un custom hook.
+
 ### Git
 
-56. **Commits en español** con prefijos:
+62. **Commits en español** con prefijos:
     - `feat:` nueva funcionalidad
     - `fix:` corrección de bug
     - `refactor:` reestructuración sin cambio funcional
     - `style:` cambios de estilos/formato
     - `docs:` documentación
     - `chore:` tareas de mantenimiento
-57. **Branch naming:** `feature/admin-lawyers-crud`, `fix/auth-redirect`, `refactor/api-layer`.
+63. **Branch naming:** `feature/admin-lawyers-crud`, `fix/auth-redirect`, `refactor/api-layer`.
 
 ---
 
