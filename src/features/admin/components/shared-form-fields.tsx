@@ -1,6 +1,8 @@
 "use client";
 
+import * as React from "react";
 import type { UseFormReturn, FieldValues, Path } from "react-hook-form";
+import { format } from "date-fns";
 import {
   FormControl,
   FormField,
@@ -9,6 +11,8 @@ import {
   FormMessage,
 } from "@/shared/components/ui/form";
 import { Input } from "@/shared/components/ui/input";
+import { PasswordInput } from "@/shared/components/ui/password-input";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 import {
   Select,
   SelectContent,
@@ -16,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
+import { User, FileText, Phone, CalendarDays, Mail, Lock } from "lucide-react";
 
 // ─── Generic form constraint ─────────────────────────────────────────────────
 
@@ -37,6 +42,30 @@ interface BasePersonFields {
 
 type PersonForm<T extends FieldValues & BasePersonFields> = UseFormReturn<T>;
 
+// ─── Section wrapper ─────────────────────────────────────────────────────────
+
+function FormSection({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: React.ElementType;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+        <Icon className="h-4 w-4" />
+        {title}
+      </div>
+      <div className="space-y-3 rounded-lg border border-border/60 bg-muted/30 p-3">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 // ─── Name fields (nombre, segundo nombre, apellido, segundo apellido) ────────
 
 interface NameFieldsProps<T extends FieldValues & BasePersonFields> {
@@ -55,8 +84,8 @@ export function NameFieldsGroup<T extends FieldValues & BasePersonFields>({
   secondLastNamePlaceholder = "López",
 }: NameFieldsProps<T>) {
   return (
-    <>
-      <div className="grid grid-cols-2 gap-4">
+    <FormSection icon={User} title="Información personal">
+      <div className="grid grid-cols-2 gap-3">
         <FormField
           control={form.control}
           name={"name" as Path<T>}
@@ -88,7 +117,7 @@ export function NameFieldsGroup<T extends FieldValues & BasePersonFields>({
           )}
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <FormField
           control={form.control}
           name={"last_name" as Path<T>}
@@ -120,7 +149,7 @@ export function NameFieldsGroup<T extends FieldValues & BasePersonFields>({
           )}
         />
       </div>
-    </>
+    </FormSection>
   );
 }
 
@@ -130,45 +159,47 @@ export function DocumentFieldsGroup<T extends FieldValues & BasePersonFields>({
   form,
 }: { form: PersonForm<T> }) {
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <FormField
-        control={form.control}
-        name={"type" as Path<T>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Tipo Doc. *</FormLabel>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+    <FormSection icon={FileText} title="Documento de identidad">
+      <div className="grid grid-cols-3 gap-3">
+        <FormField
+          control={form.control}
+          name={"type" as Path<T>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Tipo *</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Tipo" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="V">V — Venezolano</SelectItem>
+                  <SelectItem value="E">E — Extranjero</SelectItem>
+                  <SelectItem value="J">J — Jurídico</SelectItem>
+                  <SelectItem value="G">G — Gobierno</SelectItem>
+                  <SelectItem value="P">P — Pasaporte</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"identification" as Path<T>}
+          render={({ field }) => (
+            <FormItem className="col-span-2">
+              <FormLabel>Cédula / RIF *</FormLabel>
               <FormControl>
-                <SelectTrigger>
-                  <SelectValue placeholder="Tipo" />
-                </SelectTrigger>
+                <Input placeholder="12345678" {...field} />
               </FormControl>
-              <SelectContent>
-                <SelectItem value="V">V</SelectItem>
-                <SelectItem value="E">E</SelectItem>
-                <SelectItem value="J">J</SelectItem>
-                <SelectItem value="G">G</SelectItem>
-                <SelectItem value="P">P</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name={"identification" as Path<T>}
-        render={({ field }) => (
-          <FormItem className="col-span-2">
-            <FormLabel>Cédula / RIF *</FormLabel>
-            <FormControl>
-              <Input placeholder="12345678" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+    </FormSection>
   );
 }
 
@@ -187,48 +218,50 @@ export function PhoneFieldsGroup<T extends FieldValues & BasePersonFields>({
   children,
   cols = 3,
 }: PhoneFieldsProps<T>) {
-  const gridClass = cols === 4 ? "grid grid-cols-4 gap-4" : "grid grid-cols-3 gap-4";
+  const gridClass = cols === 4 ? "grid grid-cols-4 gap-3" : "grid grid-cols-3 gap-3";
   return (
-    <div className={gridClass}>
-      <FormField
-        control={form.control}
-        name={"code" as Path<T>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Código *</FormLabel>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+    <FormSection icon={Phone} title="Contacto">
+      <div className={gridClass}>
+        <FormField
+          control={form.control}
+          name={"code" as Path<T>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Código *</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="0412">0412</SelectItem>
+                  <SelectItem value="0414">0414</SelectItem>
+                  <SelectItem value="0416">0416</SelectItem>
+                  <SelectItem value="0424">0424</SelectItem>
+                  <SelectItem value="0426">0426</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"phone" as Path<T>}
+          render={({ field }) => (
+            <FormItem className={children ? undefined : "col-span-2"}>
+              <FormLabel>Teléfono *</FormLabel>
               <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+                <Input placeholder="1234567" {...field} />
               </FormControl>
-              <SelectContent>
-                <SelectItem value="0412">0412</SelectItem>
-                <SelectItem value="0414">0414</SelectItem>
-                <SelectItem value="0416">0416</SelectItem>
-                <SelectItem value="0424">0424</SelectItem>
-                <SelectItem value="0426">0426</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name={"phone" as Path<T>}
-        render={({ field }) => (
-          <FormItem className={children ? undefined : "col-span-2"}>
-            <FormLabel>Teléfono *</FormLabel>
-            <FormControl>
-              <Input placeholder="1234567" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      {children}
-    </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {children}
+      </div>
+    </FormSection>
   );
 }
 
@@ -238,43 +271,51 @@ export function PersonalDataFieldsGroup<T extends FieldValues & BasePersonFields
   form,
 }: { form: PersonForm<T> }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
-      <FormField
-        control={form.control}
-        name={"year_of_birth" as Path<T>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Fecha de Nac. *</FormLabel>
-            <FormControl>
-              <Input type="date" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={form.control}
-        name={"gender" as Path<T>}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Género *</FormLabel>
-            <Select onValueChange={field.onChange} defaultValue={field.value}>
+    <FormSection icon={CalendarDays} title="Datos personales">
+      <div className="grid grid-cols-2 gap-3">
+        <FormField
+          control={form.control}
+          name={"year_of_birth" as Path<T>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Fecha de Nac. *</FormLabel>
               <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+                <DatePicker
+                  value={field.value ? new Date(field.value + "T12:00:00") : undefined}
+                  onChange={(date) => {
+                    field.onChange(date ? format(date, "yyyy-MM-dd") : "");
+                  }}
+                  placeholder="Seleccionar fecha"
+                />
               </FormControl>
-              <SelectContent>
-                <SelectItem value="M">Masculino</SelectItem>
-                <SelectItem value="F">Femenino</SelectItem>
-                <SelectItem value="O">Otro</SelectItem>
-              </SelectContent>
-            </Select>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-    </div>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name={"gender" as Path<T>}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Género *</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccionar" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="M">Masculino</SelectItem>
+                  <SelectItem value="F">Femenino</SelectItem>
+                  <SelectItem value="O">Otro</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </div>
+    </FormSection>
   );
 }
 
@@ -285,13 +326,18 @@ export function CredentialsFieldsGroup<T extends FieldValues & BasePersonFields>
   emailPlaceholder = "usuario@email.com",
 }: { form: PersonForm<T>; emailPlaceholder?: string }) {
   return (
-    <>
+    <FormSection icon={Lock} title="Credenciales de acceso">
       <FormField
         control={form.control}
         name={"email" as Path<T>}
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Email *</FormLabel>
+            <FormLabel>
+              <div className="flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5" />
+                Email *
+              </div>
+            </FormLabel>
             <FormControl>
               <Input type="email" placeholder={emailPlaceholder} {...field} />
             </FormControl>
@@ -299,7 +345,7 @@ export function CredentialsFieldsGroup<T extends FieldValues & BasePersonFields>
           </FormItem>
         )}
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <FormField
           control={form.control}
           name={"password" as Path<T>}
@@ -307,7 +353,7 @@ export function CredentialsFieldsGroup<T extends FieldValues & BasePersonFields>
             <FormItem>
               <FormLabel>Contraseña *</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <PasswordInput placeholder="••••••••" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -318,15 +364,15 @@ export function CredentialsFieldsGroup<T extends FieldValues & BasePersonFields>
           name={"password_confirmation" as Path<T>}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirmar Contraseña *</FormLabel>
+              <FormLabel>Confirmar *</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <PasswordInput placeholder="••••••••" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
       </div>
-    </>
+    </FormSection>
   );
 }

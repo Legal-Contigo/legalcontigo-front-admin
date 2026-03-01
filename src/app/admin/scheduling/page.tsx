@@ -147,32 +147,6 @@ export default function SchedulingPage() {
     });
   }
 
-  // Quick-create button based on active tab
-  const createButton = (
-    <div className="flex flex-wrap items-center gap-2">
-      {activeTab !== "availabilities" && (
-        <Button
-          onClick={() => setCreateGuardOpen(true)}
-          className="bg-petroleo hover:bg-petroleo/90"
-          size="sm"
-        >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Nueva Guardia
-        </Button>
-      )}
-      {activeTab !== "guards" && (
-        <Button
-          onClick={() => setCreateAvailOpen(true)}
-          variant="outline"
-          size="sm"
-        >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Nueva Disponibilidad
-        </Button>
-      )}
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       {/* ── Header ── */}
@@ -190,7 +164,26 @@ export default function SchedulingPage() {
             </p>
           </div>
         </div>
-        {createButton}
+        {activeTab === "calendar" && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              onClick={() => setCreateGuardOpen(true)}
+              className="bg-petroleo hover:bg-petroleo/90"
+              size="sm"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Nueva Guardia
+            </Button>
+            <Button
+              onClick={() => setCreateAvailOpen(true)}
+              variant="outline"
+              size="sm"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Nueva Disponibilidad
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* ── Tabs ── */}

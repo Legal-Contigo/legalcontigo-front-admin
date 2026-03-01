@@ -8,13 +8,13 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Form } from "@/shared/components/ui/form";
 import { Button } from "@/shared/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Separator } from "@/shared/components/ui/separator";
+import { Loader2, UserPlus } from "lucide-react";
 import {
   basePersonFormSchema,
   passwordConfirmationRefinement,
@@ -64,33 +64,55 @@ export function CreateClientDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Nuevo Cliente</DialogTitle>
-          <DialogDescription>
-            Complete los datos del nuevo cliente. Todos los campos marcados son
-            obligatorios.
-          </DialogDescription>
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] flex flex-col p-0">
+        <DialogHeader className="px-6 pt-6 pb-0">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
+              <UserPlus className="h-5 w-5 text-petroleo" />
+            </div>
+            <div>
+              <DialogTitle className="text-lg">Nuevo Cliente</DialogTitle>
+              <DialogDescription className="text-xs">
+                Complete los datos del nuevo cliente
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <NameFieldsGroup form={form} />
-            <DocumentFieldsGroup form={form} />
-            <PhoneFieldsGroup form={form} />
-            <PersonalDataFieldsGroup form={form} />
-            <CredentialsFieldsGroup form={form} emailPlaceholder="juan@email.com" />
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isLoading} className="bg-petroleo hover:bg-petroleo/90">
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Crear Cliente
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+        <Separator />
+
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <Form {...form}>
+            <form
+              id="create-client-form"
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="space-y-5"
+            >
+              <NameFieldsGroup form={form} />
+              <DocumentFieldsGroup form={form} />
+              <PhoneFieldsGroup form={form} />
+              <PersonalDataFieldsGroup form={form} />
+              <CredentialsFieldsGroup form={form} emailPlaceholder="juan@email.com" />
+            </form>
+          </Form>
+        </div>
+
+        <Separator />
+
+        <div className="flex items-center justify-end gap-2 px-6 py-4">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            form="create-client-form"
+            disabled={isLoading}
+            className="bg-petroleo hover:bg-petroleo/90"
+          >
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Crear Cliente
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
