@@ -6,6 +6,8 @@ import {
     IconLoader2,
     IconMail,
     IconLock,
+    IconEye,
+    IconEyeOff,
     IconShieldCheck,
     IconScale,
     IconGavel,
@@ -18,6 +20,7 @@ import Image from "next/image";
 export function LoginForm() {
     const [error, setError] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
+    const [showPassword, setShowPassword] = React.useState(false);
     const formRef = React.useRef<HTMLFormElement>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -181,13 +184,26 @@ export function LoginForm() {
                                 <Input
                                     id="password"
                                     name="password"
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     placeholder="••••••••"
                                     autoComplete="current-password"
                                     required
                                     disabled={isLoading}
-                                    className="h-12 pl-11 bg-muted/40 border-border/80 rounded-xl text-sm placeholder:text-muted-foreground/60 focus:border-gold-dark focus:ring-2 focus:ring-gold-dark/20 transition-all"
+                                    className="h-12 pl-11 pr-11 bg-muted/40 border-border/80 rounded-xl text-sm placeholder:text-muted-foreground/60 focus:border-gold-dark focus:ring-2 focus:ring-gold-dark/20 transition-all"
                                 />
+                                <button
+                                    type="button"
+                                    tabIndex={-1}
+                                    onClick={() => setShowPassword((v) => !v)}
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                                >
+                                    {showPassword ? (
+                                        <IconEyeOff className="h-4.5 w-4.5" />
+                                    ) : (
+                                        <IconEye className="h-4.5 w-4.5" />
+                                    )}
+                                </button>
                             </div>
                         </div>
 
@@ -225,28 +241,6 @@ export function LoginForm() {
                             )}
                         </Button>
                     </form>
-
-                    {/* Separador */}
-                    <div className="relative my-8">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-border/60" />
-                        </div>
-                        <div className="relative flex justify-center text-xs">
-                            <span className="bg-background px-3 text-muted-foreground/60 uppercase tracking-widest text-[10px]">
-                                Credenciales de prueba
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Demo credentials */}
-                    <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
-                        <div className="flex items-center gap-2 font-mono text-xs text-foreground/70">
-                            <span className="inline-flex items-center rounded-md bg-petroleo/10 px-2 py-0.5 text-[10px] font-semibold text-petroleo uppercase tracking-wider">
-                                Admin
-                            </span>
-                            <span className="text-muted-foreground">admin@legalcontigo.com / password</span>
-                        </div>
-                    </div>
 
                     {/* Footer mobile */}
                     <p className="mt-8 text-center text-[11px] text-muted-foreground/50 lg:hidden">
