@@ -47,6 +47,7 @@
   /* Colores de marca extendidos */
   --color-petroleo: var(--petroleo);
   --color-gold: var(--gold);
+  --color-gold-dark: var(--gold-dark);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -62,6 +63,7 @@
   /* === Identidad de Marca (Base del Imagotipo) === */
   --petroleo: #003839;              /* Petróleo Profundo */
   --gold: #D0BA93;                  /* Dorado Arena */
+  --gold-dark: #A68A3E;             /* Dorado Oscuro — CTA buttons */
 
   /* === Colores Primarios de UI === */
   --background: #F4F7F6;            /* Gris Nube Sutil — fondo general */
@@ -165,4 +167,44 @@
     radial-gradient(ellipse at 80% 20%, rgba(208, 186, 147, 0.04) 0%, transparent 50%),
     radial-gradient(ellipse at 50% 80%, rgba(0, 56, 57, 0.3) 0%, transparent 50%),
     url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d0ba93' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Animaciones para login */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.8s ease-out both;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.6s ease-out both;
 }

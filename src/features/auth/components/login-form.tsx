@@ -1,17 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { IconScale, IconLoader2, IconMail, IconLock } from "@tabler/icons-react";
+import {
+    IconLoader2,
+    IconMail,
+    IconLock,
+    IconShieldCheck,
+    IconScale,
+    IconGavel,
+} from "@tabler/icons-react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import Image from "next/image";
 
 export function LoginForm() {
-    const router = useRouter();
     const [error, setError] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
     const formRef = React.useRef<HTMLFormElement>(null);
@@ -21,7 +25,6 @@ export function LoginForm() {
         setError("");
         setIsLoading(true);
 
-        // Read directly from form to handle browser autofill correctly
         const formData = new FormData(formRef.current!);
         const email = (formData.get("email") as string) ?? "";
         const password = (formData.get("password") as string) ?? "";
@@ -42,9 +45,6 @@ export function LoginForm() {
             if (result?.error) {
                 setError("Credenciales inválidas. Intenta de nuevo.");
             } else {
-                // Redirect: proxy.ts se encarga de enrutar según rol
-                // Usar window.location para forzar fullpage reload y que
-                // el middleware lea la sesión fresca
                 window.location.href = "/";
             }
         } catch {
@@ -55,29 +55,102 @@ export function LoginForm() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-petroleo-texture p-4">
-            <Card className="w-full max-w-md border-0 shadow-2xl">
-                <CardHeader className="text-center space-y-4 pb-2">
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                        <IconScale className="h-9 w-9 text-petroleo" />
+        <div className="min-h-screen flex">
+            {/* ── Panel izquierdo: Branding ── */}
+            <div className="hidden lg:flex lg:w-[52%] bg-petroleo-texture relative flex-col items-center justify-center overflow-hidden">
+                {/* Ornamentos decorativos */}
+                <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+                    <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-gold/5 blur-3xl" />
+                    <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-gold/3 blur-3xl" />
+                    <div className="absolute top-1/4 right-0 w-px h-32 bg-linear-to-b from-transparent via-gold/20 to-transparent" />
+                    <div className="absolute bottom-1/4 left-12 w-px h-24 bg-linear-to-b from-transparent via-gold/15 to-transparent" />
+                </div>
+
+                {/* Contenido del branding */}
+                <div className="relative z-10 flex flex-col items-center text-center px-12 max-w-lg animate-fade-in">
+                    <Image
+                        src="/isotipo-textured.png"
+                        alt="Legal Contigo"
+                        width={96}
+                        height={96}
+                        className="mb-8 drop-shadow-2xl"
+                        priority
+                    />
+                    <h1 className="text-4xl font-bold text-white tracking-tight leading-tight">
+                        Legal
+                        <span className="text-gold"> Contigo</span>
+                    </h1>
+                    <p className="mt-4 text-white/60 text-base leading-relaxed max-w-sm">
+                        Plataforma integral de gestión legal.
+                        <br />
+                        Administra casos, clientes y equipo en un solo lugar.
+                    </p>
+
+                    {/* Feature highlights */}
+                    <div className="mt-12 space-y-4 w-full max-w-xs">
+                        {[
+                            { icon: IconShieldCheck, text: "Gestión segura de casos" },
+                            { icon: IconScale, text: "Control total del equipo legal" },
+                            { icon: IconGavel, text: "Seguimiento en tiempo real" },
+                        ].map(({ icon: Icon, text }) => (
+                            <div
+                                key={text}
+                                className="flex items-center gap-3 text-left animate-slide-in-left"
+                            >
+                                <div className="shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-gold/10 border border-gold/20">
+                                    <Icon className="w-4.5 h-4.5 text-gold" />
+                                </div>
+                                <span className="text-sm text-white/75">{text}</span>
+                            </div>
+                        ))}
                     </div>
-                    <div>
-                        <CardTitle className="text-2xl font-bold tracking-tight text-petroleo">
-                            Legal Contigo
-                        </CardTitle>
-                        <CardDescription className="mt-1 text-muted-foreground">
-                            Ingresa tus credenciales para acceder al sistema
-                        </CardDescription>
+                </div>
+
+                {/* Footer branding panel */}
+                <p className="absolute bottom-8 text-xs text-white/30 tracking-wider">
+                    &copy; {new Date().getFullYear()} Legal Contigo — Todos los derechos reservados
+                </p>
+            </div>
+
+            {/* ── Panel derecho: Formulario ── */}
+            <div className="w-full lg:w-[48%] flex flex-col items-center justify-center bg-background relative p-6 sm:p-10">
+                {/* Línea decorativa superior */}
+                <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-petroleo via-gold-dark to-gold" />
+
+                <div className="w-full max-w-100 animate-fade-in-up">
+                    {/* Logo mobile */}
+                    <div className="lg:hidden flex flex-col items-center mb-10">
+                        <Image
+                            src="/isotipo-textured.png"
+                            alt="Legal Contigo"
+                            width={64}
+                            height={64}
+                            className="mb-4"
+                            priority
+                        />
+                        <h1 className="text-2xl font-bold text-petroleo tracking-tight">
+                            Legal <span className="text-gold-dark">Contigo</span>
+                        </h1>
                     </div>
-                </CardHeader>
-                <CardContent>
+
+                    {/* Header */}
+                    <div className="mb-8">
+                        <h2 className="text-2xl font-bold text-foreground tracking-tight">
+                            Iniciar Sesión
+                        </h2>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Ingresa tus credenciales para acceder al panel
+                        </p>
+                    </div>
+
+                    {/* Form */}
                     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
-                        <div className="space-y-2">
-                            <Label htmlFor="email" className="text-foreground font-medium">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="email" className="text-foreground/80 text-sm font-medium">
                                 Correo electrónico
                             </Label>
-                            <div className="relative">
-                                <IconMail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <div className="relative group">
+                                <IconMail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground transition-colors group-focus-within:text-gold-dark" />
                                 <Input
                                     id="email"
                                     name="email"
@@ -86,16 +159,25 @@ export function LoginForm() {
                                     autoComplete="email"
                                     required
                                     disabled={isLoading}
-                                    className="h-11 pl-10 bg-muted/50 border-border focus:border-gold focus:ring-gold/30"
+                                    className="h-12 pl-11 bg-muted/40 border-border/80 rounded-xl text-sm placeholder:text-muted-foreground/60 focus:border-gold-dark focus:ring-2 focus:ring-gold-dark/20 transition-all"
                                 />
                             </div>
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="password" className="text-foreground font-medium">
-                                Contraseña
-                            </Label>
-                            <div className="relative">
-                                <IconLock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                                <Label htmlFor="password" className="text-foreground/80 text-sm font-medium">
+                                    Contraseña
+                                </Label>
+                                <a
+                                    href="#"
+                                    className="text-xs text-gold-dark hover:text-gold-dark/80 font-medium transition-colors"
+                                >
+                                    ¿Olvidaste tu contraseña?
+                                </a>
+                            </div>
+                            <div className="relative group">
+                                <IconLock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground transition-colors group-focus-within:text-gold-dark" />
                                 <Input
                                     id="password"
                                     name="password"
@@ -104,25 +186,33 @@ export function LoginForm() {
                                     autoComplete="current-password"
                                     required
                                     disabled={isLoading}
-                                    className="h-11 pl-10 bg-muted/50 border-border focus:border-gold focus:ring-gold/30"
+                                    className="h-12 pl-11 bg-muted/40 border-border/80 rounded-xl text-sm placeholder:text-muted-foreground/60 focus:border-gold-dark focus:ring-2 focus:ring-gold-dark/20 transition-all"
                                 />
-                            </div>
-                            <div className="flex justify-end">
-                                <a href="#" className="text-xs text-gold hover:text-gold/80 transition-colors">
-                                    ¿Olvidaste tu contraseña?
-                                </a>
                             </div>
                         </div>
 
                         {error && (
-                            <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
+                            <div className="flex items-center gap-2 rounded-xl bg-destructive/10 border border-destructive/20 p-3.5 text-sm text-destructive">
+                                <svg
+                                    className="h-4 w-4 shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    strokeWidth={2}
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                                    />
+                                </svg>
                                 {error}
                             </div>
                         )}
 
                         <Button
                             type="submit"
-                            className="w-full h-11 bg-gold hover:bg-gold/90 text-white font-semibold shadow-md transition-all"
+                            className="w-full h-12 bg-gold-dark hover:bg-gold-dark/85 text-white font-semibold text-sm rounded-xl shadow-lg shadow-gold-dark/25 transition-all active:scale-[0.98] cursor-pointer"
                             disabled={isLoading}
                         >
                             {isLoading ? (
@@ -136,20 +226,34 @@ export function LoginForm() {
                         </Button>
                     </form>
 
-                    {/* Demo credentials */}
-                    <div className="mt-6 rounded-lg border border-border bg-muted/30 p-4">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-                            Credenciales de prueba
-                        </p>
-                        <div className="space-y-1.5 font-mono text-xs text-foreground/80">
-                            <p>
-                                <span className="font-semibold text-petroleo">Admin:</span>{" "}
-                                admin@legalcontigo.com / password
-                            </p>
+                    {/* Separador */}
+                    <div className="relative my-8">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-border/60" />
+                        </div>
+                        <div className="relative flex justify-center text-xs">
+                            <span className="bg-background px-3 text-muted-foreground/60 uppercase tracking-widest text-[10px]">
+                                Credenciales de prueba
+                            </span>
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+
+                    {/* Demo credentials */}
+                    <div className="rounded-xl border border-border/60 bg-muted/20 p-4 space-y-2">
+                        <div className="flex items-center gap-2 font-mono text-xs text-foreground/70">
+                            <span className="inline-flex items-center rounded-md bg-petroleo/10 px-2 py-0.5 text-[10px] font-semibold text-petroleo uppercase tracking-wider">
+                                Admin
+                            </span>
+                            <span className="text-muted-foreground">admin@legalcontigo.com / password</span>
+                        </div>
+                    </div>
+
+                    {/* Footer mobile */}
+                    <p className="mt-8 text-center text-[11px] text-muted-foreground/50 lg:hidden">
+                        &copy; {new Date().getFullYear()} Legal Contigo
+                    </p>
+                </div>
+            </div>
         </div>
     );
 }
