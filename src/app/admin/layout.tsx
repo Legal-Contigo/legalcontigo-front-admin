@@ -7,7 +7,8 @@ import { AuthSyncWrapper } from "@/shared/components/auth-sync-wrapper";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar";
 import { Separator } from "@/shared/components/ui/separator";
 import { Button } from "@/shared/components/ui/button";
-import { Plus, Bell } from "lucide-react";
+import { Bell } from "lucide-react";
+import { NewCaseButton } from "@/shared/components/new-case-button";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -68,11 +69,7 @@ export default async function AdminLayout({
                                 <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 text-muted-foreground hover:text-petroleo">
                                     <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </Button>
-                                <Button size="sm" className="bg-petroleo hover:bg-petroleo/90 text-white shadow-sm h-8 sm:h-9 text-xs sm:text-sm">
-                                    <Plus className="mr-1 h-4 w-4" />
-                                    <span className="hidden sm:inline">Nuevo Caso</span>
-                                    <span className="sm:hidden">Nuevo</span>
-                                </Button>
+                                <NewCaseButton />
                             </div>
                         </div>
                     </header>
