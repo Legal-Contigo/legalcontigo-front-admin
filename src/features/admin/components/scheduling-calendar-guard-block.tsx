@@ -103,15 +103,15 @@ export function GuardEventBlock({
         className="p-0 overflow-hidden rounded-lg shadow-xl border-0 w-56"
       >
         {/* Tooltip header */}
-        <div className="px-3 py-2" style={{ backgroundColor: color.bg }}>
+        <div className="px-3 py-2.5" style={{ backgroundColor: color.border }}>
           <div className="flex items-center gap-2">
             <div
               className="w-7 h-7 rounded-md flex items-center justify-center"
-              style={{ backgroundColor: color.border + "30" }}
+              style={{ backgroundColor: "rgba(255,255,255,0.2)" }}
             >
-              <User className="h-3.5 w-3.5" style={{ color: color.text }} />
+              <User className="h-3.5 w-3.5 text-white" />
             </div>
-            <span className="font-bold text-sm" style={{ color: color.text }}>
+            <span className="font-bold text-sm text-white">
               {guard.lawyer_name ?? `Abogado #${guard.lawyer_id}`}
             </span>
           </div>
