@@ -74,7 +74,7 @@ export default function SchedulingPage() {
       getGuardColumns({
         onEdit: (guard) => {
           toast.info(
-            `Edición de guardia: funcionalidad mock — El backend aún no implementa PUT /guards/${guard.id}`,
+            `Edición de guardia #${guard.id}: próximamente disponible`,
           );
         },
         onDelete: (guard) => setDeleteGuardTarget(guard),
@@ -88,7 +88,7 @@ export default function SchedulingPage() {
       getAvailabilityColumns({
         onEdit: (avail) => {
           toast.info(
-            `Edición de disponibilidad: funcionalidad mock — El backend aún no implementa PUT /availabilities/${avail.id}`,
+            `Edición de disponibilidad "${avail.name}": el backend no soporta actualización. Elimine y cree una nueva.`,
           );
         },
         onDelete: (avail) => setDeleteAvailTarget(avail),

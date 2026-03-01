@@ -40,7 +40,7 @@ export default function GuardsPage() {
       getGuardColumns({
         onEdit: (guard) => {
           toast.info(
-            `Edición de guardia: funcionalidad mock — El backend aún no implementa PUT /guards/${guard.id}`,
+            `Edición de guardia #${guard.id}: próximamente disponible`,
           );
         },
         onDelete: (guard) => setDeleteTarget(guard),
@@ -68,7 +68,7 @@ export default function GuardsPage() {
     if (!deleteTarget) return;
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
-        toast.success("Guardia eliminada (mock)");
+        toast.success("Guardia eliminada exitosamente");
         setDeleteTarget(null);
       },
       onError: () => {
@@ -122,7 +122,7 @@ export default function GuardsPage() {
         isLoading={createMutation.isPending}
       />
 
-      {/* Diálogo: Confirmar eliminación (mock) */}
+      {/* Diálogo: Confirmar eliminación */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
@@ -135,12 +135,7 @@ export default function GuardsPage() {
               <strong>
                 {deleteTarget?.lawyer_name ?? `#${deleteTarget?.lawyer_id}`}
               </strong>
-              .
-              <br />
-              <span className="text-amber-600 text-xs mt-2 block">
-                ⚠ Esta funcionalidad usa datos mock — el backend aún no
-                implementa DELETE /guards/:id
-              </span>
+              . Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

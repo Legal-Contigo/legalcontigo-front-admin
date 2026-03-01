@@ -75,7 +75,7 @@ export default function AdminLawyersPage() {
     if (!deleteTarget) return;
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
-        toast.success("Abogado eliminado (mock)");
+        toast.success("Abogado eliminado exitosamente");
         setDeleteTarget(null);
       },
       onError: () => {
@@ -164,7 +164,7 @@ export default function AdminLawyersPage() {
         isLoading={createMutation.isPending}
       />
 
-      {/* Diálogo: Confirmar eliminación (mock) */}
+      {/* Diálogo: Confirmar eliminación */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
@@ -178,11 +178,6 @@ export default function AdminLawyersPage() {
                 {deleteTarget?.name} {deleteTarget?.last_name}
               </strong>{" "}
               del sistema.
-              <br />
-              <span className="text-amber-600 text-xs mt-2 block">
-                ⚠ Esta funcionalidad usa datos mock — el backend aún no
-                implementa DELETE /lawyers/:id
-              </span>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

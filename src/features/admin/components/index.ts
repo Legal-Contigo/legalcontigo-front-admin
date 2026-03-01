@@ -3,7 +3,7 @@ export { StatsCards } from "./stats-cards";
 export { ChartsSection } from "./charts-section";
 
 // Clients
-export { clientColumns } from "./clients-table";
+export { getClientColumns } from "./clients-table";
 export { CreateClientDialog } from "./create-client-dialog";
 export { ClientDirectory } from "./client-directory";
 

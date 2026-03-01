@@ -38,7 +38,8 @@ export function useCreateAvailability() {
 }
 
 /**
- * MOCK — El backend aún no implementa PUT /availabilities/:id
+ * NOTA: El backend NO soporta PUT /availabilities/:id.
+ * Se mantiene como mock hasta que se implemente.
  */
 export function useUpdateAvailability() {
   const queryClient = useQueryClient();
@@ -59,9 +60,6 @@ export function useUpdateAvailability() {
   });
 }
 
-/**
- * MOCK — El backend aún no implementa DELETE /availabilities/:id
- */
 export function useDeleteAvailability() {
   const queryClient = useQueryClient();
 

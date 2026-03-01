@@ -44,7 +44,7 @@ export default function AvailabilitiesPage() {
       getAvailabilityColumns({
         onEdit: (avail) => {
           toast.info(
-            `Edición de disponibilidad: funcionalidad mock — El backend aún no implementa PUT /availabilities/${avail.id}`,
+            `Edición de disponibilidad "${avail.name}": el backend no soporta actualización. Elimine y cree una nueva.`,
           );
         },
         onDelete: (avail) => setDeleteTarget(avail),
@@ -72,7 +72,7 @@ export default function AvailabilitiesPage() {
     if (!deleteTarget) return;
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
-        toast.success("Disponibilidad eliminada (mock)");
+        toast.success("Disponibilidad eliminada exitosamente");
         setDeleteTarget(null);
       },
       onError: () => {
@@ -127,7 +127,7 @@ export default function AvailabilitiesPage() {
         isLoading={createMutation.isPending}
       />
 
-      {/* Diálogo: Confirmar eliminación (mock) */}
+      {/* Diálogo: Confirmar eliminación */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
@@ -138,12 +138,7 @@ export default function AvailabilitiesPage() {
             <DialogDescription>
               Se eliminará la disponibilidad{" "}
               <strong>{deleteTarget?.name}</strong> ({deleteTarget?.since} -{" "}
-              {deleteTarget?.until}).
-              <br />
-              <span className="text-amber-600 text-xs mt-2 block">
-                ⚠ Esta funcionalidad usa datos mock — el backend aún no
-                implementa DELETE /availabilities/:id
-              </span>
+              {deleteTarget?.until}). Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

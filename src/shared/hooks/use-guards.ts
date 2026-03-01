@@ -32,9 +32,6 @@ export function useCreateGuard() {
   });
 }
 
-/**
- * MOCK — El backend aún no implementa PUT /guards/:id
- */
 export function useUpdateGuard() {
   const queryClient = useQueryClient();
 
@@ -52,9 +49,6 @@ export function useUpdateGuard() {
   });
 }
 
-/**
- * MOCK — El backend aún no implementa DELETE /guards/:id
- */
 export function useDeleteGuard() {
   const queryClient = useQueryClient();
 

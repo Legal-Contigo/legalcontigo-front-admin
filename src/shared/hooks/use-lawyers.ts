@@ -36,8 +36,7 @@ export function useCreateLawyer() {
 }
 
 /**
- * MOCK — El backend aún no implementa PUT /lawyers/:id
- * Este hook usa la función mock de updateLawyer.
+ * NOTA: PUT /lawyers/{id} devuelve 403 en el backend (no autorizado aún).
  */
 export function useUpdateLawyer() {
   const queryClient = useQueryClient();
@@ -56,10 +55,6 @@ export function useUpdateLawyer() {
   });
 }
 
-/**
- * MOCK — El backend aún no implementa DELETE /lawyers/:id
- * Este hook usa la función mock de deleteLawyer.
- */
 export function useDeleteLawyer() {
   const queryClient = useQueryClient();
 
