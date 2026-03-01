@@ -11,6 +11,19 @@ declare module "next-auth" {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  logger: {
+    error(code, ...message) {
+      // CredentialsSignin es un error esperado (credenciales incorrectas), no ensuciar la consola
+      if (code instanceof Error && code.name === "CredentialsSignin") return;
+      console.error(`[Auth] Error (${typeof code === 'string' ? code : code?.name ?? 'unknown'}):`, ...message);
+    },
+    warn(code) {
+      console.warn(`[Auth] Advertencia: ${code}`);
+    },
+    debug(code, ...message) {
+      // Descomentar para debug: console.debug(`[Auth] Debug (${code}):`, ...message);
+    },
+  },
   providers: [
     Credentials({
       name: "credentials",
@@ -35,7 +48,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             body: JSON.stringify({ email, password }),
           });
 
-          if (!res.ok) return null;
+          if (!res.ok) {
+            const errorBody = await res.text();
+            let detail = errorBody;
+            try {
+              const parsed = JSON.parse(errorBody);
+              detail = parsed.message || parsed.error || errorBody;
+            } catch { /* no es JSON, usar texto crudo */ }
+            console.warn(
+              `[Auth] Login fallido para ${email} — HTTP ${res.status}: ${detail}`
+            );
+            return null;
+          }
 
           const json = await res.json();
           const { token, user } = json.data;
