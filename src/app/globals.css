@@ -208,3 +208,9 @@
 .animate-slide-in-left {
   animation: slideInLeft 0.6s ease-out both;
 }
+
+/* Hide native password reveal button in Edge / Chromium */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
