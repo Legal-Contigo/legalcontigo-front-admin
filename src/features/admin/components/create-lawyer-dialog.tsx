@@ -29,11 +29,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { Loader2, Scale, MapPin, UserSearch } from "lucide-react";
+import { Loader2, Scale, MapPin /*, UserSearch */ } from "lucide-react";
 import { useSubjects, useCodePhones } from "@/shared/hooks/use-catalogs";
 import { useAvailabilities } from "@/shared/hooks/use-availabilities";
-import { useUsers } from "@/shared/hooks/use-users";
-import type { ApiAdminUser } from "@/shared/lib/api/types";
+// import { useUsers } from "@/shared/hooks/use-users";
+// import type { ApiAdminUser } from "@/shared/lib/api/types";
 import {
   basePersonFormSchema,
   passwordConfirmationRefinement,
@@ -82,13 +82,13 @@ export function CreateLawyerDialog({
 }: CreateLawyerDialogProps) {
   const { data: subjectsData } = useSubjects();
   const { data: availabilitiesData } = useAvailabilities();
-  const { data: usersData, isLoading: usersLoading } = useUsers({ per_page: 100 });
+  // const { data: usersData, isLoading: usersLoading } = useUsers({ per_page: 100 });
 
   const subjects = Array.isArray(subjectsData)
     ? subjectsData
     : subjectsData?.data ?? [];
   const availabilities = availabilitiesData?.data ?? [];
-  const users = usersData?.data ?? [];
+  // const users = usersData?.data ?? [];
 
   const form = useForm<LawyerFormValues>({
     resolver: zodResolver(lawyerFormSchema),
@@ -105,31 +105,31 @@ export function CreateLawyerDialog({
     if (!open) form.reset();
   }, [open, form]);
 
-  function handleUserSelect(userId: string) {
-    if (userId === "__none__") {
-      form.reset({
-        ...BASE_PERSON_DEFAULTS,
-        code_inpre: "",
-        address: "",
-        availabilities: [],
-        subjects: [],
-      });
-      return;
-    }
-    const user = users.find((u) => String(u.id) === userId) as ApiAdminUser | undefined;
-    if (!user) return;
-
-    form.setValue("name", user.name ?? "");
-    form.setValue("second_name", user.second_name ?? "");
-    form.setValue("last_name", user.last_name ?? "");
-    form.setValue("second_last_name", user.second_last_name ?? "");
-    form.setValue("type", (user.type as "V" | "E" | "J" | "G" | "P") ?? "V");
-    form.setValue("identification", user.identification ?? "");
-    form.setValue("year_of_birth", user.year_of_birth ?? "");
-    form.setValue("gender", (user.gender as "M" | "F" | "O") ?? "M");
-    form.setValue("email", user.email ?? "");
-    form.setValue("address", user.address ?? "");
-  }
+  // function handleUserSelect(userId: string) {
+  //   if (userId === "__none__") {
+  //     form.reset({
+  //       ...BASE_PERSON_DEFAULTS,
+  //       code_inpre: "",
+  //       address: "",
+  //       availabilities: [],
+  //       subjects: [],
+  //     });
+  //     return;
+  //   }
+  //   const user = users.find((u) => String(u.id) === userId) as ApiAdminUser | undefined;
+  //   if (!user) return;
+  //
+  //   form.setValue("name", user.name ?? "");
+  //   form.setValue("second_name", user.second_name ?? "");
+  //   form.setValue("last_name", user.last_name ?? "");
+  //   form.setValue("second_last_name", user.second_last_name ?? "");
+  //   form.setValue("type", (user.type as "V" | "E" | "J" | "G" | "P") ?? "V");
+  //   form.setValue("identification", user.identification ?? "");
+  //   form.setValue("year_of_birth", user.year_of_birth ?? "");
+  //   form.setValue("gender", (user.gender as "M" | "F" | "O") ?? "M");
+  //   form.setValue("email", user.email ?? "");
+  //   form.setValue("address", user.address ?? "");
+  // }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -151,7 +151,7 @@ export function CreateLawyerDialog({
         <Separator />
 
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          {/* ── Importar desde usuario existente ── */}
+          {/* ── Importar desde usuario existente (deshabilitado temporalmente) ──
           <div className="mb-5 space-y-3">
             <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <UserSearch className="h-4 w-4" />
@@ -177,6 +177,7 @@ export function CreateLawyerDialog({
               </p>
             </div>
           </div>
+          */}
 
           <Form {...form}>
             <form
