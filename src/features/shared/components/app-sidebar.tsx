@@ -10,6 +10,9 @@ import {
     Settings2,
     FileText,
     Settings,
+    UserCheck,
+    Shield,
+    Clock,
 } from "lucide-react"
 
 import {
@@ -51,7 +54,13 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             title: "Todos los Casos",
             url: "/admin/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/admin/cases"),
+            isActive: pathname.startsWith("/admin/cases") || pathname.startsWith("/admin/case/"),
+        },
+        {
+            title: "Clientes",
+            url: "/admin/clients",
+            icon: UserCheck,
+            isActive: pathname.startsWith("/admin/clients"),
         },
         {
             title: "Abogados",
@@ -60,10 +69,16 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             isActive: pathname.startsWith("/admin/lawyers"),
         },
         {
-            title: "Documentos",
-            url: "#",
-            icon: FileText,
-            isActive: false,
+            title: "Guardias",
+            url: "/admin/guards",
+            icon: Shield,
+            isActive: pathname.startsWith("/admin/guards"),
+        },
+        {
+            title: "Disponibilidades",
+            url: "/admin/availabilities",
+            icon: Clock,
+            isActive: pathname.startsWith("/admin/availabilities"),
         },
     ]
 

@@ -1,0 +1,240 @@
+// API Types — Respuestas del backend Laravel
+// https://backend.legalcontigo.com/docs/api
+
+// ─── Respuesta paginada estándar de Laravel ───────────────────────────────────
+export interface PaginatedResponse<T> {
+  current_page: number;
+  data: T[];
+  first_page_url: string | null;
+  from: number | null;
+  last_page: number;
+  last_page_url: string | null;
+  links: PaginationLink[];
+  next_page_url: string | null;
+  path: string | null;
+  per_page: number;
+  prev_page_url: string | null;
+  to: number | null;
+  total: number;
+}
+
+export interface PaginationLink {
+  url: string | null;
+  label: string;
+  active: boolean;
+}
+
+// ─── Respuesta genérica de mutación ───────────────────────────────────────────
+export interface MutationResponse {
+  data: string;
+  message: string | null;
+}
+
+// ─── Auth ─────────────────────────────────────────────────────────────────────
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  data: {
+    token: string;
+    user: ApiUser;
+  };
+  message: string;
+}
+
+export interface VerifyResponse {
+  data: ApiUser;
+  message: string;
+}
+
+export interface ApiUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  [key: string]: unknown;
+}
+
+// ─── Clients ──────────────────────────────────────────────────────────────────
+export interface ApiClient {
+  id: string;
+  name: string;
+  second_name: string;
+  last_name: string;
+  second_last_name: string;
+  type: "V" | "E" | "J" | "G" | "P";
+  identification: string;
+  year_of_birth: string;
+  gender: "M" | "F" | "O";
+  email: string;
+  subscription_id: string;
+  last_login: string;
+  created_at: string;
+}
+
+export interface CreateClientRequest {
+  name: string;
+  second_name?: string | null;
+  last_name: string;
+  second_last_name?: string | null;
+  type: "V" | "E" | "J" | "G" | "P";
+  identification: string;
+  code: string;
+  phone: string;
+  year_of_birth: string; // datetime string
+  gender: "M" | "F" | "O";
+  email: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface UpdateClientRequest {
+  name: string;
+  second_name?: string | null;
+  last_name: string;
+  second_last_name?: string | null;
+  year_of_birth: string;
+  code: string;
+  phone: string;
+  gender: "M" | "F" | "O";
+  email: string;
+}
+
+// ─── Lawyers ──────────────────────────────────────────────────────────────────
+export interface ApiLawyer {
+  id: number;
+  name: string;
+  second_name: string | null;
+  last_name: string;
+  second_last_name: string | null;
+  type: string;
+  identification: string;
+  year_of_birth: string;
+  gender: string;
+  email: string;
+  address: string | null;
+  is_active: string;
+  last_login: string | null;
+  created_at: string | null;
+  code_inpre: string;
+}
+
+export interface CreateLawyerRequest {
+  name: string;
+  second_name?: string | null;
+  last_name: string;
+  second_last_name?: string | null;
+  type: "V" | "E" | "J" | "G" | "P";
+  identification: string;
+  code: string;
+  phone: string;
+  year_of_birth: string;
+  code_inpre: string;
+  gender: "M" | "F" | "O";
+  email: string;
+  password: string;
+  address?: string | null;
+  password_confirmation: string;
+  availabilities: number[];
+  subjects: number[];
+}
+
+// ─── Guards ───────────────────────────────────────────────────────────────────
+export interface ApiGuard {
+  id: number;
+  lawyer_id: number;
+  lawyer_name?: string;
+  since: string;
+  until: string;
+  [key: string]: unknown;
+}
+
+export interface CreateGuardRequest {
+  lawyer_id: number;
+  since: string; // datetime
+  until: string; // datetime
+}
+
+// ─── Availabilities ───────────────────────────────────────────────────────────
+export interface ApiAvailability {
+  id: string;
+  name: string;
+  since: string;
+  until: string;
+  description: string;
+}
+
+export interface CreateAvailabilityRequest {
+  name: string;
+  since: string; // "HH:mm"
+  until: string; // "HH:mm"
+  description?: string | null;
+}
+
+// ─── Subjects ─────────────────────────────────────────────────────────────────
+export interface ApiSubject {
+  id: string;
+  name: string;
+}
+
+// ─── Plans ────────────────────────────────────────────────────────────────────
+export interface ApiPlan {
+  id: string;
+  name: string;
+  price: string;
+  duration: string;
+}
+
+// ─── Subscriptions ────────────────────────────────────────────────────────────
+export interface ApiSubscription {
+  id: string | null;
+  client: string | null;
+  plan: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  status: string | null;
+}
+
+// ─── Subscription History ─────────────────────────────────────────────────────
+export interface ApiSubscriptionHistory {
+  id: number | null;
+  client: string | null;
+  subscription_id: number | null;
+  plan: string | null;
+  invoice_id: number | null;
+  type_change: string | null;
+  amount: string | null;
+  change_date: string | null;
+  since_date: string | null;
+  until_date: string | null;
+}
+
+// ─── Code Phone ───────────────────────────────────────────────────────────────
+export interface CodePhoneResponse {
+  data: {
+    movistar: string[];
+    digitel: string[];
+    movilnet: string[];
+  };
+  message: string;
+}
+
+// ─── Query params ─────────────────────────────────────────────────────────────
+export interface PaginationParams {
+  page?: number;
+  per_page?: number;
+}
+
+export interface ClientsParams extends PaginationParams {
+  search?: string;
+}
+
+export interface GuardsParams extends PaginationParams {
+  all?: boolean;
+}
+
+export interface SubjectsParams {
+  remove_pagination?: boolean;
+}

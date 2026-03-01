@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { AppSidebar } from "@/features/shared/components";
 import { SessionProvider } from "next-auth/react";
+import { AuthSyncWrapper } from "@/shared/components/auth-sync-wrapper";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/components/ui/sidebar";
 import { Separator } from "@/shared/components/ui/separator";
 import {
@@ -33,6 +34,7 @@ export default async function LawyerLayout({
 
     return (
         <SessionProvider session={session}>
+            <AuthSyncWrapper>
             <SidebarProvider
                 defaultOpen={defaultOpen}
                 style={
@@ -65,6 +67,7 @@ export default async function LawyerLayout({
                     </main>
                 </SidebarInset>
             </SidebarProvider>
+            </AuthSyncWrapper>
         </SessionProvider>
     );
 }

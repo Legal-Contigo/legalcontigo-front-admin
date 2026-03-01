@@ -1,0 +1,258 @@
+"use client";
+
+import * as React from "react";
+import {
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type ColumnFiltersState,
+  type SortingState,
+} from "@tanstack/react-table";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
+import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Search,
+} from "lucide-react";
+
+// ─── Tipos ────────────────────────────────────────────────────────────────────
+
+interface DataTableProps<TData, TValue> {
+  columns: ColumnDef<TData, TValue>[];
+  data: TData[];
+  isLoading?: boolean;
+  searchPlaceholder?: string;
+  searchColumn?: string;
+  // Paginación del servidor (manual)
+  pageCount?: number;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
+  // Slot para acciones en el header (ej: botón "Nuevo")
+  headerActions?: React.ReactNode;
+}
+
+// ─── Skeleton de tabla ────────────────────────────────────────────────────────
+
+function TableSkeleton({ columns, rows = 5 }: { columns: number; rows?: number }) {
+  return (
+    <>
+      {Array.from({ length: rows }).map((_, i) => (
+        <TableRow key={i}>
+          {Array.from({ length: columns }).map((_, j) => (
+            <TableCell key={j}>
+              <Skeleton className="h-4 w-full" />
+            </TableCell>
+          ))}
+        </TableRow>
+      ))}
+    </>
+  );
+}
+
+// ─── Componente principal ─────────────────────────────────────────────────────
+
+export function GenericDataTable<TData, TValue>({
+  columns,
+  data,
+  isLoading = false,
+  searchPlaceholder = "Buscar...",
+  searchColumn,
+  pageCount,
+  currentPage,
+  onPageChange,
+  headerActions,
+}: DataTableProps<TData, TValue>) {
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
+    [],
+  );
+  const [globalFilter, setGlobalFilter] = React.useState("");
+
+  const isServerPagination = pageCount !== undefined && onPageChange !== undefined;
+
+  const table = useReactTable({
+    data,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: isServerPagination ? undefined : getFilteredRowModel(),
+    getPaginationRowModel: isServerPagination ? undefined : getPaginationRowModel(),
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: setGlobalFilter,
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter,
+    },
+    manualPagination: isServerPagination,
+    pageCount: isServerPagination ? pageCount : undefined,
+  });
+
+  return (
+    <div className="space-y-4">
+      {/* Header: búsqueda + acciones */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder={searchPlaceholder}
+            value={
+              searchColumn
+                ? (table.getColumn(searchColumn)?.getFilterValue() as string) ?? ""
+                : globalFilter
+            }
+            onChange={(e) => {
+              if (searchColumn) {
+                table.getColumn(searchColumn)?.setFilterValue(e.target.value);
+              } else {
+                setGlobalFilter(e.target.value);
+              }
+            }}
+            className="pl-9"
+          />
+        </div>
+        {headerActions && <div className="flex items-center gap-2">{headerActions}</div>}
+      </div>
+
+      {/* Tabla */}
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {isLoading ? (
+              <TableSkeleton columns={columns.length} />
+            ) : table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                  No se encontraron resultados.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Paginación */}
+      <div className="flex items-center justify-between px-2">
+        <p className="text-sm text-muted-foreground">
+          {isServerPagination
+            ? `Página ${currentPage ?? 1} de ${pageCount}`
+            : `${table.getFilteredRowModel().rows.length} resultado(s)`}
+        </p>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() =>
+              isServerPagination
+                ? onPageChange?.(1)
+                : table.setPageIndex(0)
+            }
+            disabled={
+              isServerPagination
+                ? (currentPage ?? 1) <= 1
+                : !table.getCanPreviousPage()
+            }
+          >
+            <ChevronsLeft className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() =>
+              isServerPagination
+                ? onPageChange?.((currentPage ?? 1) - 1)
+                : table.previousPage()
+            }
+            disabled={
+              isServerPagination
+                ? (currentPage ?? 1) <= 1
+                : !table.getCanPreviousPage()
+            }
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() =>
+              isServerPagination
+                ? onPageChange?.((currentPage ?? 1) + 1)
+                : table.nextPage()
+            }
+            disabled={
+              isServerPagination
+                ? (currentPage ?? 1) >= (pageCount ?? 1)
+                : !table.getCanNextPage()
+            }
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8"
+            onClick={() =>
+              isServerPagination
+                ? onPageChange?.(pageCount ?? 1)
+                : table.setPageIndex(table.getPageCount() - 1)
+            }
+            disabled={
+              isServerPagination
+                ? (currentPage ?? 1) >= (pageCount ?? 1)
+                : !table.getCanNextPage()
+            }
+          >
+            <ChevronsRight className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}

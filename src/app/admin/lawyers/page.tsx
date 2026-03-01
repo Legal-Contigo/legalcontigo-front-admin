@@ -1,145 +1,204 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/ui/avatar";
-import { Badge } from "@/shared/components/ui/badge";
-import { getLawyers, mockCases } from "@/shared/lib/mock-data";
-import { Mail, Briefcase, CheckCircle2, Clock, Shield, ShieldOff } from "lucide-react";
+import { Plus, Users } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/shared/components/ui/button";
+import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { getLawyerColumns } from "@/features/admin/components/lawyers-table";
+import { CreateLawyerDialog } from "@/features/admin/components/create-lawyer-dialog";
+import {
+  useLawyers,
+  useCreateLawyer,
+  useDeleteLawyer,
+} from "@/shared/hooks/use-lawyers";
+import type { CreateLawyerRequest, ApiLawyer } from "@/shared/lib/api/types";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 
 export default function AdminLawyersPage() {
-    const lawyers = getLawyers();
+  const [page, setPage] = React.useState(1);
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [deleteTarget, setDeleteTarget] = React.useState<ApiLawyer | null>(null);
 
-    const getLawyerStats = (lawyerId: string) => {
-        const assignedCases = mockCases.filter((c) => c.assigneeId === lawyerId);
-        const activeCases = assignedCases.filter((c) => c.status !== "finalizado");
-        const completedCases = assignedCases.filter((c) => c.status === "finalizado");
-        const escalated = assignedCases.filter((c) => c.needsHelp);
-        return { total: assignedCases.length, active: activeCases.length, completed: completedCases.length, escalated: escalated.length };
-    };
+  const { data, isLoading } = useLawyers({ page, per_page: 15 });
+  const createMutation = useCreateLawyer();
+  const deleteMutation = useDeleteLawyer();
 
-    return (
-        <div className="space-y-6">
-            {/* Header */}
-            <div>
-                <h1 className="text-3xl font-bold tracking-tight">Abogados Asociados</h1>
-                <p className="text-muted-foreground">
-                    Gestiona el equipo de abogados y monitorea su disponibilidad de guardia
-                </p>
-            </div>
+  const lawyers = data?.data ?? [];
+  const pageCount = data?.last_page ?? 1;
+  const total = data?.total ?? 0;
 
-            {/* Stats Overview */}
-            <div className="grid gap-4 md:grid-cols-3">
-                <Card className="hover:shadow-md transition-shadow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Abogados</CardTitle>
-                        <Briefcase className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{lawyers.length}</div>
-                    </CardContent>
-                </Card>
-                <Card className="hover:shadow-md transition-shadow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">En Guardia</CardTitle>
-                        <Shield className="h-4 w-4 text-green-500" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-green-600">
-                            {lawyers.filter((l) => l.onDuty).length}
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card className="hover:shadow-md transition-shadow">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Casos Activos Total</CardTitle>
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">
-                            {mockCases.filter((c) => c.assigneeId && c.status !== "finalizado").length}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+  const columns = React.useMemo(
+    () =>
+      getLawyerColumns({
+        onEdit: (lawyer) => {
+          toast.info(
+            `Edición de abogado: funcionalidad mock — El backend aún no implementa PUT /lawyers/${lawyer.id}`,
+          );
+        },
+        onDelete: (lawyer) => setDeleteTarget(lawyer),
+      }),
+    [],
+  );
 
-            {/* Lawyers Grid */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {lawyers.map((lawyer) => {
-                    const stats = getLawyerStats(lawyer.id);
-                    return (
-                        <Card key={lawyer.id} className={`hover:shadow-lg transition-shadow ${lawyer.onDuty ? "border-green-500/30" : "opacity-75"}`}>
-                            <CardHeader>
-                                <div className="flex items-center gap-4">
-                                    <div className="relative">
-                                        <Avatar className="h-14 w-14">
-                                            <AvatarImage src={lawyer.avatar} alt={lawyer.name} />
-                                            <AvatarFallback className="text-lg">
-                                                {lawyer.name
-                                                    .split(" ")
-                                                    .map((n) => n[0])
-                                                    .join("")
-                                                    .slice(0, 2)
-                                                    .toUpperCase()}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        {lawyer.onDuty && (
-                                            <span className="absolute -bottom-0.5 -right-0.5 h-4 w-4 rounded-full bg-green-500 border-2 border-background" />
-                                        )}
-                                    </div>
-                                    <div className="grid gap-1">
-                                        <div className="flex items-center gap-2">
-                                            <CardTitle className="text-lg">{lawyer.name}</CardTitle>
-                                            {lawyer.onDuty ? (
-                                                <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/30 text-xs">
-                                                    <Shield className="mr-1 h-3 w-3" />
-                                                    En Guardia
-                                                </Badge>
-                                            ) : (
-                                                <Badge variant="outline" className="text-gray-400 border-gray-300 text-xs">
-                                                    <ShieldOff className="mr-1 h-3 w-3" />
-                                                    No disponible
-                                                </Badge>
-                                            )}
-                                        </div>
-                                        <CardDescription className="flex items-center gap-1 text-sm">
-                                            <Mail className="h-3 w-3" />
-                                            {lawyer.email}
-                                        </CardDescription>
-                                    </div>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                                {lawyer.specialties && lawyer.specialties.length > 0 && (
-                                    <div className="flex flex-wrap gap-1">
-                                        {lawyer.specialties.map((s) => (
-                                            <Badge key={s} variant="secondary" className="text-xs capitalize">
-                                                {s}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                )}
-                                <div className="flex flex-wrap gap-2">
-                                    <Badge variant="secondary" className="bg-blue-100 text-blue-700 hover:bg-blue-100/80 dark:bg-blue-900/30 dark:text-blue-400">
-                                        {stats.active} activos
-                                    </Badge>
-                                    <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100/80 dark:bg-green-900/30 dark:text-green-400">
-                                        {stats.completed} cerrados
-                                    </Badge>
-                                    {stats.escalated > 0 && (
-                                        <Badge variant="destructive" className="text-xs">
-                                            {stats.escalated} escalados
-                                        </Badge>
-                                    )}
-                                    <Badge variant="outline">
-                                        {stats.total} total
-                                    </Badge>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </div>
+  function handleCreate(values: CreateLawyerRequest) {
+    createMutation.mutate(values, {
+      onSuccess: () => {
+        toast.success("Abogado registrado exitosamente");
+        setCreateOpen(false);
+      },
+      onError: (error) => {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Error al registrar el abogado",
+        );
+      },
+    });
+  }
+
+  function handleDelete() {
+    if (!deleteTarget) return;
+    deleteMutation.mutate(deleteTarget.id, {
+      onSuccess: () => {
+        toast.success("Abogado eliminado (mock)");
+        setDeleteTarget(null);
+      },
+      onError: () => {
+        toast.error("Error al eliminar el abogado");
+      },
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petroleo/10">
+          <Users className="h-5 w-5 text-petroleo" />
         </div>
-    );
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-petroleo">
+            Abogados Asociados
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Gestión del equipo de abogados registrados en la plataforma
+          </p>
+        </div>
+      </div>
+
+      {/* Stats rápidos */}
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Total Abogados
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{total}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Activos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">
+              {lawyers.filter((l) => l.is_active === "1").length}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Inactivos</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-muted-foreground">
+              {lawyers.filter((l) => l.is_active !== "1").length}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabla */}
+      <GenericDataTable
+        columns={columns}
+        data={lawyers}
+        isLoading={isLoading}
+        searchPlaceholder="Buscar abogado..."
+        searchColumn="name"
+        pageCount={pageCount}
+        currentPage={page}
+        onPageChange={setPage}
+        headerActions={
+          <Button
+            onClick={() => setCreateOpen(true)}
+            className="bg-petroleo hover:bg-petroleo/90"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Nuevo Abogado
+          </Button>
+        }
+      />
+
+      {/* Diálogo: Crear */}
+      <CreateLawyerDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onSubmit={handleCreate}
+        isLoading={createMutation.isPending}
+      />
+
+      {/* Diálogo: Confirmar eliminación (mock) */}
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Eliminar abogado?</DialogTitle>
+            <DialogDescription>
+              Esta acción es irreversible. Se eliminará al abogado{" "}
+              <strong>
+                {deleteTarget?.name} {deleteTarget?.last_name}
+              </strong>{" "}
+              del sistema.
+              <br />
+              <span className="text-amber-600 text-xs mt-2 block">
+                ⚠ Esta funcionalidad usa datos mock — el backend aún no
+                implementa DELETE /lawyers/:id
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={deleteMutation.isPending}
+            >
+              Eliminar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }

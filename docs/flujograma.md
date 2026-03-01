@@ -320,17 +320,131 @@ src/
 
 ---
 
-## 8. Próximos Pasos (TODO)
+## 8. Mapa de Módulos — Estado Backend vs Frontend
 
-- [ ] Integrar autenticación real con backend (`POST /api/login` → token → NextAuth Credentials)
-- [ ] Reemplazar mock-data por llamadas reales a la API
-- [ ] Implementar capa de servicios (`src/shared/lib/api/`) para fetch al backend
-- [ ] Agregar `loading.tsx` y `error.tsx` en cada segmento de ruta
-- [ ] Implementar gestión de abogados real (CRUD `/api/lawyers`)
-- [ ] Implementar gestión de guardias (CRUD `/api/guards`)
-- [ ] Agregar gestión de clientes (CRUD `/api/clients`)
-- [ ] Implementar gestión de materias y disponibilidades
-- [ ] Agregar gestión de suscripciones y planes
-- [ ] Notificaciones push (cuando abogado escala caso)
-- [ ] Estado "En Guardia" toggle para abogados
+> Última revisión: 2025-02-28
+
+### Leyenda
+- ✅ **Listo** — Backend y frontend alineados, se puede construir completo
+- ⚠️ **Parcial** — Backend tiene algunos endpoints, se puede empezar con lo disponible
+- ❌ **Sin backend** — No hay endpoints, requiere desarrollo backend primero o mock completo
+- 🔨 **Frontend existe** — Ya hay UI construida (con mocks)
+
+---
+
+### Inventario de Endpoints del Backend
+
+| Grupo | GET (listar) | POST (crear) | PUT (editar) | DELETE | Notas |
+|-------|:---:|:---:|:---:|:---:|-------|
+| **Auth** | `GET /verify` | `POST /login`, `POST /logout` | — | — | Completo para auth |
+| **Clients** | `GET /clients` (?search=) | `POST /clients` | `PUT /clients/{id}` | — | CRUD casi completo |
+| **Lawyers** | `GET /lawyers` | `POST /lawyers` | — | — | Falta update/delete |
+| **Guards** | `GET /guards` (?all=true) | `POST /guards` | — | — | Falta update/delete |
+| **Availabilities** | `GET /availabilities` | `POST /availabilities` | — | — | Falta update/delete |
+| **Subjects** | `GET /subjects` (?remove_pagination) | — | — | — | Solo lectura |
+| **Plans** | `GET /plans` | — | — | — | Solo lectura |
+| **Subscriptions** | `GET /subscriptions` | — | — | — | Solo lectura |
+| **SubscriptionHistory** | `GET /subscriptionHistory` | — | — | — | Solo lectura |
+| **CodePhone** | `GET /code_phone` | — | — | — | Utilidad (prefijos telefónicos VE) |
+| **User** | `GET /user` | — | — | — | Usuario autenticado |
+| **Cases/Consultas** | — | — | — | — | ❌ **NO EXISTE** — Es el core del flujo |
+
+---
+
+### MÓDULOS POR CONSTRUIR (Panel Administrativo)
+
+#### PRIORIDAD 1 — Fundación (se puede empezar YA)
+
+| # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
+|---|--------|------|:-:|:-:|-------------|
+| 1 | **Auth Real** | `/login` | ✅ Completo | 🔨 UI existe (mock) | Integrar `POST /login` → token → NextAuth. Reemplazar credenciales hardcodeadas por llamadas reales. Crear capa `src/shared/lib/api/client.ts` con Bearer token. |
+| 2 | **Capa de API** | (infraestructura) | ✅ | ❌ No existe | Crear `src/shared/lib/api/` — fetch wrapper autenticado, funciones tipadas por recurso, manejo de errores/paginación. Base para todos los módulos. |
+| 3 | **Gestión de Abogados** | `/admin/lawyers` | ⚠️ GET + POST | 🔨 Página existe (mock) | Listar abogados reales, crear nuevo abogado con form (datos + availabilities[] + subjects[]). Falta: PUT update y DELETE en backend. |
+| 4 | **Gestión de Clientes** | `/admin/clients` | ✅ GET + POST + PUT | ❌ No existe | **Módulo nuevo completo.** Tabla paginada con búsqueda, crear cliente, editar cliente. El backend está más avanzado aquí. |
+
+#### PRIORIDAD 2 — Operaciones (requieren Prioridad 1)
+
+| # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
+|---|--------|------|:-:|:-:|-------------|
+| 5 | **Gestión de Guardias** | `/admin/guards` | ⚠️ GET + POST | ❌ No existe | Calendario/tabla de guardias. Crear guardia (lawyer_id + since/until). Necesita lista de abogados (Módulo 3). |
+| 6 | **Disponibilidades** | `/admin/availabilities` | ⚠️ GET + POST | ❌ No existe | ABM de franjas horarias (nombre + hora inicio/fin + descripción). Se usa al crear abogados. |
+| 7 | **Materias (Subjects)** | (select dentro de otros módulos) | ⚠️ Solo GET | ❌ No existe | No necesita pantalla propia — se consume como dropdown en el form de creación de abogados y en la asignación de casos. Función: `getSubjects()`. |
+| 8 | **Planes y Suscripciones** | `/admin/subscriptions` | ⚠️ Solo GET ambos | ❌ No existe | Vista de solo lectura: tabla de planes, tabla de suscripciones activas, historial de cambios. No hay mutaciones en el backend. |
+
+#### PRIORIDAD 3 — Core del Negocio (⚠️ REQUIERE BACKEND NUEVO)
+
+| # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
+|---|--------|------|:-:|:-:|-------------|
+| 9 | **Dashboard — Bandeja de Casos** | `/admin/dashboard` | ❌ Sin endpoints | 🔨 UI existe (mock) | **ES EL MÓDULO PRINCIPAL.** Necesita endpoints de backend que aún NO existen: listar casos, filtrar por estado, asignar abogado, cambiar prioridad/materia. Mientras tanto: mantener mock-data como referencia de la UI deseada. |
+| 10 | **Detalle del Caso (Admin)** | `/admin/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Ver caso completo, historial de actividades, reasignar abogado/materia, flag needsHelp. Requiere backend de cases. |
+| 11 | **Todos los Casos** | `/admin/cases` | ❌ Sin endpoints | 🔨 Página existe (mock) | Vista filtrada de todos los casos con tabs. Requiere backend de cases. |
+
+#### PRIORIDAD 4 — Portal del Abogado (⚠️ REQUIERE BACKEND NUEVO)
+
+| # | Módulo | Ruta | Estado Backend | Estado Frontend | Descripción |
+|---|--------|------|:-:|:-:|-------------|
+| 12 | **Bandeja del Abogado** | `/lawyer/dashboard` | ❌ Sin endpoints | 🔨 Página existe (mock) | Casos del abogado logueado. "Marcar como recibido". Requiere endpoint de cases filtrado por abogado. |
+| 13 | **Workspace del Caso** | `/lawyer/case/[id]` | ❌ Sin endpoints | 🔨 Página existe (mock) | Agendar llamada, marcar como completada, redactar reporte, botón "Necesito Ayuda". Requiere varios endpoints de mutación de cases. |
+
+---
+
+### Endpoints que el Backend NECESITA crear (para Prioridad 3 y 4)
+
+```
+# Cases / Consultas (CORE)
+GET    /api/cases                  → Listar casos (paginado, filtros: status, priority, lawyer_id, subject_id)
+GET    /api/cases/{id}             → Detalle del caso (con cliente, abogado, actividades)
+POST   /api/cases                  → Crear caso (desde app móvil, pero admin podría necesitarlo)
+PUT    /api/cases/{id}             → Actualizar caso (prioridad, materia, status)
+PUT    /api/cases/{id}/assign      → Asignar abogado a un caso
+PUT    /api/cases/{id}/receive     → Abogado marca como recibido
+PUT    /api/cases/{id}/schedule    → Agendar llamada (scheduledCallAt)
+PUT    /api/cases/{id}/complete    → Marcar llamada completada + reporte
+PUT    /api/cases/{id}/help        → Escalar al master (needsHelp flag)
+PUT    /api/cases/{id}/close       → Finalizar caso (requiere reporte)
+
+# Actividades / Timeline
+GET    /api/cases/{id}/activities  → Historial de eventos del caso
+
+# Lawyers (completar CRUD)
+PUT    /api/lawyers/{id}           → Actualizar abogado
+DELETE /api/lawyers/{id}           → Eliminar/desactivar abogado
+
+# Guards (completar CRUD)
+PUT    /api/guards/{id}            → Actualizar guardia
+DELETE /api/guards/{id}            → Eliminar guardia
+```
+
+---
+
+### Orden de Implementación Recomendado (Frontend)
+
+```
+Semana 1-2: Módulos 1-2 (Auth real + Capa API)
+   └─ Esto desbloquea TODO lo demás
+
+Semana 2-3: Módulos 3-4 (Abogados + Clientes)
+   └─ Primeros CRUDs reales con datos del backend
+
+Semana 3-4: Módulos 5-8 (Guardias, Disponibilidades, Materias, Suscripciones)
+   └─ Completa la gestión administrativa auxiliar
+
+Semana 4+:  Módulos 9-13 (Casos — requiere backend nuevo)
+   └─ Se puede iniciar UI con mocks, conectar cuando backend esté listo
+```
+
+---
+
+### Notas Importantes
+
+1. **No existe endpoint de "Cases/Consultas"** — Es el vacío más crítico. Todo el flujo operativo (triaje → asignación → asesoría → cierre) depende de estos endpoints. Comunicar al equipo backend como prioridad.
+
+2. **El frontend ya tiene UI con mocks para**: Dashboard, Cases, Case Detail (admin y lawyer). Cuando el backend cree los endpoints de cases, solo hay que reemplazar `mock-data.ts` por llamadas reales.
+
+3. **Módulos que se pueden construir 100% hoy**: Auth real (1), Capa API (2), Clientes (4). Parcialmente: Abogados (3), Guardias (5), Disponibilidades (6).
+
+4. **Testing:** Vitest instalado y configurado. Cada módulo nuevo debe incluir tests desde el inicio:
+   - Tests unitarios para funciones de API (`src/shared/lib/api/*.test.ts`)
+   - Tests de componentes con Testing Library
+   - Scripts: `npm test` (watch), `npm run test:run` (CI), `npm run test:coverage`
 

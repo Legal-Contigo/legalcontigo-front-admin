@@ -1,74 +1,93 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { mockUsers } from "./mock-data";
 import type { User } from "./types";
 
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "https://backend.legalcontigo.com/api";
+
 declare module "next-auth" {
-    interface Session {
-        user: User;
-    }
+  interface Session {
+    user: User;
+    apiToken?: string;
+  }
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-    providers: [
-        Credentials({
-            name: "credentials",
-            credentials: {
-                email: { label: "Email", type: "email" },
-                password: { label: "Password", type: "password" },
+  providers: [
+    Credentials({
+      name: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const email = credentials?.email as string;
+        const password = credentials?.password as string;
+
+        if (!email || !password) return null;
+
+        try {
+          const res = await fetch(`${API_BASE_URL}/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
             },
-            async authorize(credentials) {
-                const email = credentials?.email as string;
-                const password = credentials?.password as string;
+            body: JSON.stringify({ email, password }),
+          });
 
-                // Mock authentication - in production, verify against database
-                const validPasswords: Record<string, string> = {
-                    "admin@legalcontigo.com": "admin123",
-                    "master@legalcontigo.com": "master123",
-                    "abogado1@legalcontigo.com": "abogado123",
-                    "abogado2@legalcontigo.com": "abogado123",
-                    "abogado3@legalcontigo.com": "abogado123",
-                };
+          if (!res.ok) return null;
 
-                if (validPasswords[email] === password) {
-                    const user = mockUsers.find((u) => u.email === email);
-                    if (user) {
-                        return {
-                            id: user.id,
-                            email: user.email,
-                            name: user.name,
-                            role: user.role,
-                            avatar: user.avatar,
-                        };
-                    }
-                }
+          const json = await res.json();
+          const { token, user } = json.data;
 
-                return null;
-            },
-        }),
-    ],
-    callbacks: {
-        async jwt({ token, user }) {
-            if (user) {
-                token.id = user.id;
-                token.role = (user as User).role;
-                token.avatar = (user as User).avatar;
-            }
-            return token;
-        },
-        async session({ session, token }) {
-            if (session.user) {
-                session.user.id = token.id as string;
-                session.user.role = token.role as User["role"];
-                session.user.avatar = token.avatar as string;
-            }
-            return session;
-        },
+          if (!token || !user) return null;
+
+          // Mapear rol del backend a nuestro tipo UserRole
+          const roleMap: Record<string, string> = {
+            admin: "admin",
+            master: "master",
+            abogado: "abogado",
+            lawyer: "abogado",
+          };
+
+          return {
+            id: String(user.id),
+            email: user.email,
+            name: user.name,
+            role: roleMap[user.role] ?? user.role,
+            apiToken: token,
+          };
+        } catch (error) {
+          console.error("[Auth] Login failed:", error);
+          return null;
+        }
+      },
+    }),
+  ],
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id;
+        token.role = (user as User & { apiToken?: string }).role;
+        token.apiToken = (user as User & { apiToken?: string }).apiToken;
+      }
+      return token;
     },
-    pages: {
-        signIn: "/login",
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as User["role"];
+      }
+      // Exponer el apiToken en la sesión para uso en el cliente
+      (session as { apiToken?: string }).apiToken = token.apiToken as string;
+      return session;
     },
-    session: {
-        strategy: "jwt",
-    },
+  },
+  pages: {
+    signIn: "/login",
+  },
+  session: {
+    strategy: "jwt",
+  },
 });
