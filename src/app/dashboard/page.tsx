@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/shared/components/app-sidebar"
+import { AppSidebar } from "@/features/shared/components"
 import { ChartAreaInteractive } from "@/shared/components/chart-area-interactive"
 import { DataTable } from "@/shared/components/data-table"
 import { SectionCards } from "@/shared/components/section-cards"

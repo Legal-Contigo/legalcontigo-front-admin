@@ -138,7 +138,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <a href={showAdmin ? "/admin/dashboard" : "/lawyer/dashboard"}>
-                                <div className="flex aspect-square size-8 items-center justify-center rounded-lg overflow-hidden">
+                                <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg overflow-hidden">
                                     <Image
                                         src="/isotipo.png"
                                         alt="Legal Contigo"
