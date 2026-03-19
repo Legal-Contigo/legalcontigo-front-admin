@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getPlanColumns } from "@/features/admin/components/plans-table";
-import { CreatePlanDialog } from "@/features/admin/components/create-plan-dialog";
+import { getPlanColumns } from "@/features/admin/plans/components/plans-table";
+import { CreatePlanDialog } from "@/features/admin/plans/components/create-plan-dialog";
 import { usePlans, useCreatePlan, useDeletePlan } from "@/shared/hooks/use-plans";
 import type { CreatePlanRequest, ApiPlan } from "@/shared/lib/api/types";
 import {

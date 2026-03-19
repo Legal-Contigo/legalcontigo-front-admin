@@ -3,18 +3,18 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
-import { StatsCards } from "@/features/admin/components";
+import { StatsCards } from "@/features/admin/dashboard/components";
 import { useCases } from "@/shared/hooks/use-cases";
 import { useApiLawyerOptions } from "@/shared/hooks/use-api-lawyer-options";
 import type { Priority, CaseSubject } from "@/shared/lib/types";
 
 const CasesTable = dynamic(
-    () => import("@/features/admin/components/cases-table").then((mod) => mod.CasesTable),
+    () => import("@/features/admin/cases/components/cases-table").then((mod) => mod.CasesTable),
     { ssr: false }
 );
 
 const ChartsSection = dynamic(
-    () => import("@/features/admin/components/charts-section").then((mod) => mod.ChartsSection),
+    () => import("@/features/admin/dashboard/components/charts-section").then((mod) => mod.ChartsSection),
     { ssr: false }
 );
 

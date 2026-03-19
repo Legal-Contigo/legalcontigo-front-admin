@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getGuardColumns } from "@/features/admin/components/guards-table";
-import { CreateGuardDialog } from "@/features/admin/components/create-guard-dialog";
+import { getGuardColumns } from "@/features/admin/guards/components/guards-table";
+import { CreateGuardDialog } from "@/features/admin/guards/components/create-guard-dialog";
 import {
   useGuards,
   useCreateGuard,

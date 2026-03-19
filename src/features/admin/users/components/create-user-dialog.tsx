@@ -19,14 +19,14 @@ import {
   basePersonFormSchema,
   passwordConfirmationRefinement,
   BASE_PERSON_DEFAULTS,
-} from "./shared-form-schema";
+} from "@/features/admin/shared/components/shared-form-schema";
 import {
   NameFieldsGroup,
   DocumentFieldsGroup,
   PhoneFieldsGroup,
   PersonalDataFieldsGroup,
   CredentialsFieldsGroup,
-} from "./shared-form-fields";
+} from "@/features/admin/shared/components/shared-form-fields";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 

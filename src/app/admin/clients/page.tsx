@@ -4,8 +4,8 @@ import * as React from "react";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
 
-import { ClientDirectory } from "@/features/admin/components/client-directory";
-import { CreateClientDialog } from "@/features/admin/components/create-client-dialog";
+import { ClientDirectory } from "@/features/admin/clients/components/client-directory";
+import { CreateClientDialog } from "@/features/admin/clients/components/create-client-dialog";
 import { useClients, useCreateClient } from "@/shared/hooks/use-clients";
 import type { CreateClientRequest } from "@/shared/lib/api/types";
 

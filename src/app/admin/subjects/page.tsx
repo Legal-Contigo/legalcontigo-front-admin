@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getSubjectColumns } from "@/features/admin/components/subjects-table";
-import { CreateSubjectDialog } from "@/features/admin/components/create-subject-dialog";
+import { getSubjectColumns } from "@/features/admin/subjects/components/subjects-table";
+import { CreateSubjectDialog } from "@/features/admin/subjects/components/create-subject-dialog";
 import {
   useSubjectsList,
   useCreateSubject,

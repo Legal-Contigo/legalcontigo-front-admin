@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getLawyerColumns } from "@/features/admin/components/lawyers-table";
-import { CreateLawyerDialog } from "@/features/admin/components/create-lawyer-dialog";
+import { getLawyerColumns } from "@/features/admin/lawyers/components/lawyers-table";
+import { CreateLawyerDialog } from "@/features/admin/lawyers/components/create-lawyer-dialog";
 import {
   useLawyers,
   useCreateLawyer,

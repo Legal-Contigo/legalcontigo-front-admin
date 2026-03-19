@@ -6,13 +6,13 @@ import { toast } from "sonner";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { Button } from "@/shared/components/ui/button";
-import { SchedulingCalendar } from "@/features/admin/components/scheduling-calendar";
+import { SchedulingCalendar } from "@/features/admin/scheduling/components/scheduling-calendar";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getGuardColumns } from "@/features/admin/components/guards-table";
-import { getAvailabilityColumns } from "@/features/admin/components/availabilities-table";
-import { CreateGuardDialog } from "@/features/admin/components/create-guard-dialog";
-import { CreateAvailabilityDialog } from "@/features/admin/components/create-availability-dialog";
-import { DeleteConfirmDialog } from "@/features/admin/components/delete-confirm-dialog";
+import { getGuardColumns } from "@/features/admin/guards/components/guards-table";
+import { getAvailabilityColumns } from "@/features/admin/availabilities/components/availabilities-table";
+import { CreateGuardDialog } from "@/features/admin/guards/components/create-guard-dialog";
+import { CreateAvailabilityDialog } from "@/features/admin/availabilities/components/create-availability-dialog";
+import { DeleteConfirmDialog } from "@/features/admin/shared/components/delete-confirm-dialog";
 import {
   useGuards,
   useCreateGuard,

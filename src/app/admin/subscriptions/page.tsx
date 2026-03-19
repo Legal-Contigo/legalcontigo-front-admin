@@ -4,8 +4,8 @@ import * as React from "react";
 import { Receipt, History } from "lucide-react";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getSubscriptionColumns } from "@/features/admin/components/subscriptions-table";
-import { getSubscriptionHistoryColumns } from "@/features/admin/components/subscription-history-table";
+import { getSubscriptionColumns } from "@/features/admin/subscriptions/components/subscriptions-table";
+import { getSubscriptionHistoryColumns } from "@/features/admin/subscriptions/components/subscription-history-table";
 import {
   useSubscriptions,
   useSubscriptionHistory,

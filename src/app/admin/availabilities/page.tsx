@@ -6,8 +6,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
-import { getAvailabilityColumns } from "@/features/admin/components/availabilities-table";
-import { CreateAvailabilityDialog } from "@/features/admin/components/create-availability-dialog";
+import { getAvailabilityColumns } from "@/features/admin/availabilities/components/availabilities-table";
+import { CreateAvailabilityDialog } from "@/features/admin/availabilities/components/create-availability-dialog";
 import {
   useAvailabilities,
   useCreateAvailability,
