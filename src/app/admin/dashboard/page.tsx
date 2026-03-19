@@ -85,7 +85,7 @@ export default function AdminDashboard() {
                     </div>
 
                     <Tabs value={filter} onValueChange={setFilter}>
-                        <TabsList className="h-9 w-full sm:w-auto overflow-x-auto">
+                        <TabsList className="h-9 w-full sm:w-auto bg-white">
                             <TabsTrigger value="pending" className="text-xs">
                                 Sin Asignar
                                 {pendingCount > 0 && (
