@@ -1,17 +1,8 @@
 "use client";
 
-import * as React from "react";
 import dynamic from "next/dynamic";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { StatsCards } from "@/features/admin/dashboard/components";
 import { useCases } from "@/shared/hooks/use-cases";
-import { useApiLawyerOptions } from "@/shared/hooks/use-api-lawyer-options";
-import type { Priority, CaseSubject } from "@/shared/lib/types";
-
-const CasesTable = dynamic(
-    () => import("@/features/admin/cases/components/cases-table").then((mod) => mod.CasesTable),
-    { ssr: false }
-);
 
 const ChartsSection = dynamic(
     () => import("@/features/admin/dashboard/components/charts-section").then((mod) => mod.ChartsSection),
@@ -19,45 +10,7 @@ const ChartsSection = dynamic(
 );
 
 export default function AdminDashboard() {
-    const { cases, assignLawyer, unassignLawyer, changePriority, changeSubject } = useCases();
-    const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
-    const [filter, setFilter] = React.useState("pending");
-
-    const filteredCases = React.useMemo(() => {
-        switch (filter) {
-            case "pending":
-                return cases.filter((c) => c.status === "por_asignar");
-            case "active":
-                return cases.filter(
-                    (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada"
-                );
-            case "urgent":
-                return cases.filter((c) => c.priority === "alta" && c.status !== "finalizado");
-            case "help":
-                return cases.filter((c) => c.needsHelp);
-            default:
-                return cases;
-        }
-    }, [cases, filter]);
-
-    const handleAssignLawyer = (caseId: string, lawyerId: string) => {
-        if (lawyerId) {
-            assignLawyer(caseId, lawyerId);
-        } else {
-            unassignLawyer(caseId);
-        }
-    };
-
-    const handleChangePriority = (caseId: string, priority: Priority) => {
-        changePriority(caseId, priority);
-    };
-
-    const handleChangeSubject = (caseId: string, subject: CaseSubject) => {
-        changeSubject(caseId, subject);
-    };
-
-    const helpCount = cases.filter((c) => c.needsHelp).length;
-    const pendingCount = cases.filter((c) => c.status === "por_asignar").length;
+    const { cases } = useCases();
 
     return (
         <div className="flex flex-1 flex-col gap-4">
@@ -77,64 +30,6 @@ export default function AdminDashboard() {
 
                 {/* Charts */}
                 <ChartsSection />
-
-                {/* Cases Table - Bandeja General */}
-                <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-lg font-semibold text-petroleo">Casos Recientes</h2>
-                    </div>
-
-                    <Tabs value={filter} onValueChange={setFilter}>
-                        <TabsList className="h-9 w-full sm:w-auto bg-white">
-                            <TabsTrigger value="pending" className="text-xs">
-                                Sin Asignar
-                                {pendingCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-warning/20 text-warning px-2 py-0.5 text-xs font-normal">
-                                        {pendingCount}
-                                    </span>
-                                )}
-                            </TabsTrigger>
-                            <TabsTrigger value="all" className="text-xs">Todos</TabsTrigger>
-                            <TabsTrigger value="help" className="text-xs">
-                                Necesitan Ayuda
-                                {helpCount > 0 && (
-                                    <span className="ml-2 rounded-full bg-destructive/15 text-destructive px-2 py-0.5 text-xs font-normal">
-                                        {helpCount}
-                                    </span>
-                                )}
-                            </TabsTrigger>
-                        </TabsList>
-
-                        <TabsContent value="pending" className="mt-4">
-                            <CasesTable
-                                cases={filteredCases}
-                                lawyers={lawyers}
-                                lawyersLoading={lawyersLoading}
-                                onAssignLawyer={handleAssignLawyer}
-                                onChangePriority={handleChangePriority}
-                                onChangeSubject={handleChangeSubject}
-                            />
-                        </TabsContent>
-                        <TabsContent value="all" className="mt-4">
-                            <CasesTable
-                                cases={filteredCases}
-                                lawyers={lawyers}
-                                lawyersLoading={lawyersLoading}
-                                onAssignLawyer={handleAssignLawyer}
-                                onChangePriority={handleChangePriority}
-                            />
-                        </TabsContent>
-                        <TabsContent value="help" className="mt-4">
-                            <CasesTable
-                                cases={filteredCases}
-                                lawyers={lawyers}
-                                lawyersLoading={lawyersLoading}
-                                onAssignLawyer={handleAssignLawyer}
-                                onChangePriority={handleChangePriority}
-                            />
-                        </TabsContent>
-                    </Tabs>
-                </div>
             </div>
         </div>
     );
