@@ -64,7 +64,7 @@ export default function LawyerCasesPage() {
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <Button variant="ghost" size="icon" asChild className="h-8 w-8">
-                        <Link href="/lawyer/dashboard">
+                        <Link href="/lawyer/cases">
                             <ArrowLeft className="h-4 w-4" />
                         </Link>
                     </Button>

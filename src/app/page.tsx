@@ -10,7 +10,7 @@ export default async function Home() {
 
   // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
   // if (session.user.role === "abogado") {
-  //   redirect("/lawyer/dashboard");
+  //   redirect("/lawyer/cases");
   // }
   redirect("/admin/dashboard");
 }

@@ -45,7 +45,7 @@ export default auth((req) => {
     if (isLoggedIn && isPublicRoute) {
         // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
         // if (userRole === "abogado") {
-        //     return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+        //     return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
         // }
         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }
@@ -58,7 +58,7 @@ export default auth((req) => {
     //         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     //     }
     //     if (userRole === "abogado" && nextUrl.pathname.startsWith("/admin")) {
-    //         return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+    //         return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
     //     }
     // }
 
@@ -66,7 +66,7 @@ export default auth((req) => {
     if (isLoggedIn && nextUrl.pathname === "/") {
         // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
         // if (userRole === "abogado") {
-        //     return NextResponse.redirect(new URL("/lawyer/dashboard", nextUrl));
+        //     return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
         // }
         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
     }

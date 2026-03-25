@@ -109,16 +109,10 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
     const lawyerNavItems = [
         {
-            title: "Mi Bandeja",
-            url: "/lawyer/dashboard",
-            icon: Home,
-            isActive: pathname === "/lawyer/dashboard",
-        },
-        {
             title: "Mis Casos",
             url: "/lawyer/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/lawyer/cases"),
+            isActive: pathname.startsWith("/lawyer/cases") || pathname.startsWith("/lawyer/case/") || pathname === "/lawyer/dashboard",
         },
     ]
 
@@ -137,7 +131,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <a href={showAdmin ? "/admin/dashboard" : "/lawyer/dashboard"}>
+                            <a href={showAdmin ? "/admin/dashboard" : "/lawyer/cases"}>
                                 <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg overflow-hidden">
                                     <Image
                                         src="/isotipo.png"
@@ -209,7 +203,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     </SidebarGroup>
                 )}
 
-                <SidebarGroup>
+                {/* <SidebarGroup>
                     <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
                         Configuración
                     </SidebarGroupLabel>
@@ -231,7 +225,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                             ))}
                         </SidebarMenu>
                     </SidebarGroupContent>
-                </SidebarGroup>
+                </SidebarGroup> */}
             </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>
