@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getClients,
+  getClient,
   createClient,
   updateClient,
 } from "@/shared/lib/api/clients";
@@ -19,6 +20,14 @@ export function useClients(params?: ClientsParams) {
   return useQuery({
     queryKey: queryKeys.clients.list(params),
     queryFn: () => getClients(params),
+  });
+}
+
+export function useClientDetail(id: string) {
+  return useQuery({
+    queryKey: queryKeys.clients.detail(id),
+    queryFn: () => getClient(id),
+    enabled: Boolean(id),
   });
 }
 

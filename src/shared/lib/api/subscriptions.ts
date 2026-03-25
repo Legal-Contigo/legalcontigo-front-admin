@@ -4,6 +4,7 @@ import type {
   ApiSubscription,
   ApiSubscriptionHistory,
   PaginationParams,
+  SubscriptionHistoryParams,
 } from "./types";
 
 export async function getSubscriptions(
@@ -24,7 +25,7 @@ export async function getSubscription(
 }
 
 export async function getSubscriptionHistory(
-  params?: PaginationParams,
+  params?: SubscriptionHistoryParams,
 ): Promise<PaginatedResponse<ApiSubscriptionHistory>> {
   return apiClient.get<PaginatedResponse<ApiSubscriptionHistory>>(
     "/subscriptionHistory",

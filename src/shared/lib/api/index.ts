@@ -8,7 +8,7 @@ export type { ApiError as ApiErrorType } from "./client";
 export { login, verify, logout } from "./auth";
 
 // Clients
-export { getClients, createClient, updateClient } from "./clients";
+export { getClients, getClient, createClient, updateClient } from "./clients";
 
 // Lawyers
 export {

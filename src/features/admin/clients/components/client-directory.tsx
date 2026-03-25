@@ -31,6 +31,8 @@ import {
   getAvatarColor,
   groupByAlphabet,
   getAlphabetLetters,
+  sortClients,
+  type ClientSortMode,
 } from "./client-directory-helpers";
 import { DirectorySkeleton, ClientDetailPanel } from "./client-detail-panel";
 
@@ -62,6 +64,7 @@ export function ClientDirectory({
   const [searchQuery, setSearchQuery] = React.useState("");
   const [selectedClient, setSelectedClient] = React.useState<ApiClient | null>(null);
   const [viewMode, setViewMode] = React.useState<ViewMode>("list");
+  const [sortMode, setSortMode] = React.useState<ClientSortMode>("first-name");
   const sectionRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
 
   const filteredClients = React.useMemo(() => {
@@ -75,7 +78,15 @@ export function ClientDirectory({
     });
   }, [clients, searchQuery]);
 
-  const groups = React.useMemo(() => groupByAlphabet(filteredClients), [filteredClients]);
+  const orderedClients = React.useMemo(
+    () => sortClients(filteredClients, sortMode),
+    [filteredClients, sortMode],
+  );
+
+  const groups = React.useMemo(
+    () => groupByAlphabet(orderedClients, sortMode),
+    [orderedClients, sortMode],
+  );
   const alphabetLetters = React.useMemo(() => getAlphabetLetters(groups), [groups]);
   const scrollToLetter = (letter: string) => {
     sectionRefs.current.get(letter)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -86,7 +97,7 @@ export function ClientDirectory({
       <div className="flex flex-col h-full">
         {/* Search header */}
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm pb-2">
-          <div className="relative flex items-center gap-2 mx-auto max-w-2xl">
+          <div className="relative flex flex-wrap items-center gap-2 mx-auto max-w-2xl">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground pointer-events-none" />
               <Input placeholder="Buscar clientes..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 pr-10 h-11 rounded-full border-border/60 bg-muted/40 focus:bg-background shadow-sm text-sm" />
@@ -96,14 +107,18 @@ export function ClientDirectory({
                 </button>
               )}
             </div>
+            <SortModeToggle sortMode={sortMode} setSortMode={setSortMode} />
             <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
-          <div className="flex items-center justify-between mt-2 px-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 mt-2 px-1">
             <p className="text-xs text-muted-foreground">
               {filteredClients.length} contacto{filteredClients.length !== 1 ? "s" : ""}
               {total != null && filteredClients.length !== total && <span> de {total} total</span>}
             </p>
-            {searchQuery && <p className="text-xs text-muted-foreground">Filtrando por &quot;{searchQuery}&quot;</p>}
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span>Orden: {sortMode === "first-name" ? "primer nombre" : "apellido"}</span>
+              {searchQuery && <p>Filtrando por &quot;{searchQuery}&quot;</p>}
+            </div>
           </div>
         </div>
 
@@ -128,7 +143,7 @@ export function ClientDirectory({
               ) : viewMode === "list" ? (
                 <ListView groups={groups} selectedClient={selectedClient} setSelectedClient={setSelectedClient} sectionRefs={sectionRefs} />
               ) : (
-                <GridView clients={filteredClients} selectedClient={selectedClient} setSelectedClient={setSelectedClient} />
+                <GridView clients={orderedClients} selectedClient={selectedClient} setSelectedClient={setSelectedClient} />
               )}
             </div>
             {selectedClient && <ClientDetailPanel client={selectedClient} onClose={() => setSelectedClient(null)} />}
@@ -163,6 +178,15 @@ export function ClientDirectory({
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
+
+function SortModeToggle({ sortMode, setSortMode }: { sortMode: ClientSortMode; setSortMode: (v: ClientSortMode) => void }) {
+  return (
+    <div className="flex items-center rounded-lg border border-border/60 bg-background p-0.5 shadow-sm">
+      <button onClick={() => setSortMode("first-name")} className={cn("px-2.5 py-1.5 text-xs rounded-md transition-all", sortMode === "first-name" ? "bg-petroleo text-white shadow-sm" : "text-muted-foreground hover:text-foreground")}>Nombre</button>
+      <button onClick={() => setSortMode("last-name")} className={cn("px-2.5 py-1.5 text-xs rounded-md transition-all", sortMode === "last-name" ? "bg-petroleo text-white shadow-sm" : "text-muted-foreground hover:text-foreground")}>Apellido</button>
+    </div>
+  );
+}
 
 function ViewModeToggle({ viewMode, setViewMode }: { viewMode: ViewMode; setViewMode: (v: ViewMode) => void }) {
   return (
@@ -236,9 +260,7 @@ function GridView({ clients, selectedClient, setSelectedClient }: {
 }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4">
-      {clients
-        .sort((a, b) => (a.last_name ?? a.name).localeCompare(b.last_name ?? b.name))
-        .map((client) => {
+      {clients.map((client) => {
           const fullName = getFullName(client);
           const initials = getInitials(client);
           const color = getAvatarColor(fullName);

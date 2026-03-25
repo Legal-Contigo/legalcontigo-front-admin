@@ -1,5 +1,7 @@
 import type { ApiClient } from "@/shared/lib/api/types";
 
+export type ClientSortMode = "first-name" | "last-name";
+
 // ─── Avatar colours ───────────────────────────────────────────────────────────
 
 export const AVATAR_COLORS = [
@@ -37,6 +39,28 @@ export function getFullName(client: ApiClient) {
     .join(" ");
 }
 
+function getPrimarySortValue(client: ApiClient, sortMode: ClientSortMode) {
+  return sortMode === "last-name"
+    ? (client.last_name ?? client.name ?? "")
+    : (client.name ?? client.last_name ?? "");
+}
+
+export function sortClients(clients: ApiClient[], sortMode: ClientSortMode) {
+  return [...clients].sort((clientA, clientB) => {
+    const primaryCompare = getPrimarySortValue(clientA, sortMode).localeCompare(
+      getPrimarySortValue(clientB, sortMode),
+      "es",
+      { sensitivity: "base" },
+    );
+
+    if (primaryCompare !== 0) return primaryCompare;
+
+    return getFullName(clientA).localeCompare(getFullName(clientB), "es", {
+      sensitivity: "base",
+    });
+  });
+}
+
 export function getGenderLabel(g: string) {
   const map: Record<string, string> = { M: "Masculino", F: "Femenino", O: "Otro" };
   return map[g] ?? g;
@@ -53,11 +77,12 @@ export function getDocTypeLabel(t: string) {
   return map[t] ?? t;
 }
 
-/** Group clients alphabetically by last_name first letter */
-export function groupByAlphabet(clients: ApiClient[]) {
+/** Group clients alphabetically by first or last name first letter */
+export function groupByAlphabet(clients: ApiClient[], sortMode: ClientSortMode) {
   const groups = new Map<string, ApiClient[]>();
   for (const c of clients) {
-    const letter = (c.last_name?.[0] ?? c.name?.[0] ?? "#").toUpperCase();
+    const firstLetter = getPrimarySortValue(c, sortMode)?.[0] ?? "#";
+    const letter = firstLetter.toUpperCase();
     if (!groups.has(letter)) groups.set(letter, []);
     groups.get(letter)!.push(c);
   }
@@ -66,9 +91,7 @@ export function groupByAlphabet(clients: ApiClient[]) {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([letter, items]) => [
         letter,
-        items.sort((a, b) =>
-          (a.last_name ?? a.name).localeCompare(b.last_name ?? b.name),
-        ),
+        sortClients(items, sortMode),
       ]),
   );
   return sorted;

@@ -6,7 +6,7 @@ import {
   getSubscriptions,
   getSubscriptionHistory,
 } from "@/shared/lib/api/subscriptions";
-import type { PaginationParams } from "@/shared/lib/api/types";
+import type { PaginationParams, SubscriptionHistoryParams } from "@/shared/lib/api/types";
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
 
@@ -17,7 +17,7 @@ export function useSubscriptions(params?: PaginationParams) {
   });
 }
 
-export function useSubscriptionHistory(params?: PaginationParams) {
+export function useSubscriptionHistory(params?: SubscriptionHistoryParams) {
   return useQuery({
     queryKey: queryKeys.subscriptionHistory.list(params),
     queryFn: () => getSubscriptionHistory(params),

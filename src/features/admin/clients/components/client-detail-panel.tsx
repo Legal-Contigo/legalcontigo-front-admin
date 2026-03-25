@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Mail, Calendar, IdCard, User, X } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { ApiClient } from "@/shared/lib/api/types";
 import {
@@ -155,6 +157,14 @@ export function ClientDetailPanel({ client, onClose }: ClientDetailPanelProps) {
           </div>
         </div>
       )}
+
+      <div className="px-5 pb-6">
+        <Button asChild className="w-full bg-petroleo hover:bg-petroleo/90">
+          <Link href={`/admin/clients/${client.id}`}>
+            Ver detalles
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

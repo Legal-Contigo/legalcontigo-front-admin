@@ -68,9 +68,16 @@ export interface ApiClient {
   year_of_birth: string;
   gender: "M" | "F" | "O";
   email: string;
-  subscription_id: string;
-  last_login: string;
+  subscription_id: string | number | null;
+  last_login: string | null;
   created_at: string;
+}
+
+export interface ApiClientDetail extends ApiClient {
+  code?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  lawyer_id?: number | null;
 }
 
 export interface CreateClientRequest {
@@ -297,6 +304,10 @@ export interface PaginationParams {
 
 export interface ClientsParams extends PaginationParams {
   search?: string;
+}
+
+export interface SubscriptionHistoryParams extends PaginationParams {
+  client?: string | number;
 }
 
 export interface GuardsParams extends PaginationParams {

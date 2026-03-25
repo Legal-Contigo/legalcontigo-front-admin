@@ -14,7 +14,6 @@ import {
     CalendarDays,
     CreditCard,
     BookOpen,
-    Receipt,
     UserCog,
 } from "lucide-react"
 
@@ -92,12 +91,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             url: "/admin/plans",
             icon: CreditCard,
             isActive: pathname.startsWith("/admin/plans"),
-        },
-        {
-            title: "Suscripciones",
-            url: "/admin/subscriptions",
-            icon: Receipt,
-            isActive: pathname.startsWith("/admin/subscriptions"),
         },
         {
             title: "Usuarios",
