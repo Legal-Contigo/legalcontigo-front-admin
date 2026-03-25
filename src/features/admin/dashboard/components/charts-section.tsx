@@ -27,7 +27,7 @@ import {
     ToggleGroup,
     ToggleGroupItem,
 } from "@/shared/components/ui/toggle-group"
-import { useIsMobile } from "@/shared/hooks/use-mobile"
+import { mapCaseActivityToChartData, useCasesActivity } from "@/shared/hooks/use-cases"
 
 // Mock chart data: casos nuevos vs finalizados por día
 const chartData = [
@@ -130,12 +130,36 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function ChartsSection() {
-    const isMobile = useIsMobile()
     const [timeRange, setTimeRange] = React.useState("90d")
 
-    const filteredData = chartData.filter((item) => {
+    const rangeParams = React.useMemo(() => {
+        const until = new Date()
+        const since = new Date(until)
+
+        if (timeRange === "30d") {
+            since.setDate(since.getDate() - 30)
+        } else if (timeRange === "7d") {
+            since.setDate(since.getDate() - 7)
+        } else {
+            since.setDate(since.getDate() - 90)
+        }
+
+        return {
+            since: since.toISOString().slice(0, 10),
+            until: until.toISOString().slice(0, 10),
+        }
+    }, [timeRange])
+
+    const { data, isError } = useCasesActivity(rangeParams)
+
+    const apiChartData = React.useMemo(
+        () => mapCaseActivityToChartData(data?.data ?? []),
+        [data?.data],
+    )
+
+    const fallbackData = chartData.filter((item) => {
         const date = new Date(item.date)
-        const referenceDate = new Date("2026-02-20")
+        const referenceDate = new Date()
         let daysToSubtract = 90
         if (timeRange === "30d") {
             daysToSubtract = 30
@@ -147,13 +171,16 @@ export function ChartsSection() {
         return date >= startDate
     })
 
+    const filteredData = apiChartData.length > 0 ? apiChartData : fallbackData
+    const isUsingFallback = isError || apiChartData.length === 0
+
     return (
         <Card className="@container/card">
             <CardHeader>
                 <CardTitle className="text-petroleo">Actividad de Casos</CardTitle>
                 <CardDescription>
                     <span className="hidden @[540px]/card:block">
-                        Total de interacciones en los últimos 3 meses
+                        {isUsingFallback ? "Mock temporal mientras activity termina de estabilizarse" : "Actividad diaria obtenida del backend"}
                     </span>
                     <span className="@[540px]/card:hidden">Nuevos vs Finalizados</span>
                 </CardDescription>
@@ -161,7 +188,7 @@ export function ChartsSection() {
                     <ToggleGroup
                         type="single"
                         value={timeRange}
-                        onValueChange={setTimeRange}
+                        onValueChange={(value) => value && setTimeRange(value)}
                         variant="outline"
                         className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
                     >
@@ -194,7 +221,7 @@ export function ChartsSection() {
             <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
                 <ChartContainer
                     config={chartConfig}
-                    className="aspect-auto h-[250px] w-full"
+                    className="aspect-auto h-62.5 w-full"
                 >
                     <AreaChart data={filteredData}>
                         <defs>

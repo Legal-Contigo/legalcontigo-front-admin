@@ -56,6 +56,20 @@ export interface ApiUser {
   [key: string]: unknown;
 }
 
+// ─── Cases ───────────────────────────────────────────────────────────────────
+export interface ApiCasesStats {
+  total_cases: number;
+  total_no_assigned: number;
+  finished_cases: number;
+  pending_cases: number;
+}
+
+export interface ApiCaseActivity {
+  date: string | null;
+  finished: number;
+  new: number;
+}
+
 // ─── Clients ──────────────────────────────────────────────────────────────────
 export interface ApiClient {
   id: string;
@@ -300,6 +314,11 @@ export interface CodePhoneResponse {
 export interface PaginationParams {
   page?: number;
   per_page?: number;
+}
+
+export interface CaseActivityParams {
+  since?: string;
+  until?: string;
 }
 
 export interface ClientsParams extends PaginationParams {

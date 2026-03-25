@@ -3,6 +3,7 @@
 // https://tanstack.com/query/latest/docs/framework/react/guides/query-keys
 
 import type {
+  CaseActivityParams,
   ClientsParams,
   GuardsParams,
   PaginationParams,
@@ -15,6 +16,14 @@ export const queryKeys = {
   auth: {
     all: ["auth"] as const,
     verify: () => [...queryKeys.auth.all, "verify"] as const,
+  },
+
+  // ─── Cases ────────────────────────────────────────────────
+  cases: {
+    all: ["cases"] as const,
+    stats: () => [...queryKeys.cases.all, "stats"] as const,
+    activity: (params?: CaseActivityParams) =>
+      [...queryKeys.cases.all, "activity", params ?? {}] as const,
   },
 
   // ─── Clients ──────────────────────────────────────────────

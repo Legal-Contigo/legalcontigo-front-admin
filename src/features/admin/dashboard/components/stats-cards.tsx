@@ -11,24 +11,15 @@ import {
     CardTitle,
 } from "@/shared/components/ui/card";
 import { Briefcase, CheckCircle2, Clock, Shield } from "lucide-react";
+import { useCasesStats } from "@/shared/hooks/use-cases";
 import type { Case } from "@/shared/lib/types";
 
 interface StatsCardsProps {
-    cases: Case[];
+    cases?: Case[];
 }
 
-export function StatsCards({ cases }: StatsCardsProps) {
-    const stats = React.useMemo(() => {
-        const total = cases.length;
-        const pending = cases.filter((c) => c.status === "por_asignar").length;
-        const inProgress = cases.filter(
-            (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada"
-        ).length;
-        const completed = cases.filter((c) => c.status === "finalizado").length;
-        const escalated = cases.filter((c) => c.needsHelp).length;
-
-        return { total, pending, inProgress, completed, escalated };
-    }, [cases]);
+export function StatsCards({ cases = [] }: StatsCardsProps) {
+    const { stats } = useCasesStats(cases);
 
     return (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -47,7 +38,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        Casos registrados en la plataforma
+                        {stats.source === "api" ? "Datos sincronizados con backend" : "Casos registrados en la plataforma"}
                     </div>
                 </CardFooter>
             </Card>
@@ -67,7 +58,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        Requieren asignación inmediata
+                        {stats.source === "api" ? "Casos pendientes segun estadisticas del backend" : "Requieren asignación inmediata"}
                     </div>
                 </CardFooter>
             </Card>
@@ -87,7 +78,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        Casos siendo atendidos
+                        {stats.source === "api" ? "En progreso con ajuste local del frontend" : "Casos siendo atendidos"}
                     </div>
                 </CardFooter>
             </Card>
@@ -107,7 +98,7 @@ export function StatsCards({ cases }: StatsCardsProps) {
                 </CardHeader>
                 <CardFooter>
                     <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        Casos completados con éxito
+                        {stats.source === "api" ? "Casos finalizados reportados por backend" : "Casos completados con éxito"}
                     </div>
                 </CardFooter>
             </Card>
