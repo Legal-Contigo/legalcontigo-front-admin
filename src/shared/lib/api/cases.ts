@@ -4,6 +4,7 @@ import type {
   ApiCaseDetail,
   ApiCaseListItem,
   ApiCasesStats,
+  ApiCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
   ChangeCaseStatusRequestApi,
@@ -25,6 +26,12 @@ export async function getCase(
   id: string | number,
 ): Promise<{ data: ApiCaseDetail; message: string }> {
   return apiClient.get<{ data: ApiCaseDetail; message: string }>(`/cases/${id}`);
+}
+
+export async function getCaseTimeline(
+  id: string | number,
+): Promise<{ data: ApiCaseTimelineItem[]; message: string }> {
+  return apiClient.get<{ data: ApiCaseTimelineItem[]; message: string }>(`/timeline-status-case/${id}`);
 }
 
 export async function updateCase(

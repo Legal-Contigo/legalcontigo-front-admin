@@ -20,6 +20,7 @@ import {
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Textarea } from "@/shared/components/ui/textarea";
@@ -28,8 +29,10 @@ import { useSubjects } from "@/shared/hooks/use-catalogs";
 import {
   useAssignCaseLawyerMutation,
   useCaseApiDetail,
+  useCaseTimeline,
   useChangeCaseStatusMutation,
   useUpdateCaseMutation,
+  mapCaseTimelineToFeedItems,
 } from "@/shared/hooks/use-cases";
 import { ApiError } from "@/shared/lib/api/client";
 import type { ApiSubject } from "@/shared/lib/api/types";
@@ -68,6 +71,7 @@ function getLawyerOptionValue(
 
 export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const { data, isLoading, error } = useCaseApiDetail(caseId);
+  const { data: timelineResponse, isLoading: timelineLoading } = useCaseTimeline(caseId);
   const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
   const { data: subjectsResponse } = useSubjects({ remove_pagination: 1 });
   const updateMutation = useUpdateCaseMutation(caseId);
@@ -144,10 +148,17 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
       : undefined;
   }, [caseDetail?.lawyer, lawyers, mockOverrides.lawyerId]);
 
-  const timeline = React.useMemo(
-    () => (caseDetail ? buildCaseActivityFeed(caseDetail, localEvents) : localEvents),
-    [caseDetail, localEvents],
-  );
+  const timeline = React.useMemo(() => {
+    const apiTimeline = timelineResponse?.data ?? [];
+
+    if (apiTimeline.length > 0) {
+      return [...localEvents, ...mapCaseTimelineToFeedItems(apiTimeline)].sort(
+        (eventA, eventB) => new Date(eventB.timestamp).getTime() - new Date(eventA.timestamp).getTime(),
+      );
+    }
+
+    return caseDetail ? buildCaseActivityFeed(caseDetail, localEvents) : localEvents;
+  }, [caseDetail, localEvents, timelineResponse?.data]);
 
   async function handleSaveCase() {
     if (!caseDetail) return;
@@ -254,6 +265,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const subjectBadge = mapApiSubjectToUi(displayedSubjectName);
   const statusBadge = mapApiStatusToUi(displayedStatus);
   const clientName = getCaseClientFullName(caseDetail);
+  const latestTimelineItem = timeline[0];
 
   return (
     <div className="space-y-6">
@@ -474,22 +486,68 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Actividad</CardTitle>
-              <CardDescription>Timeline mock mientras el historial completo aún no se expone desde backend.</CardDescription>
+              <CardDescription>Historial del caso desde timeline-status-case con fallback local si aún no hay registros.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {timeline.map((item) => (
-                <div key={item.id} className="relative pl-4">
-                  <div className="absolute left-0 top-2 h-2.5 w-2.5 rounded-full bg-petroleo" />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium">{item.title}</p>
-                      {item.isMock ? <Badge variant="outline">Mock</Badge> : null}
-                    </div>
-                    <p className="text-sm text-muted-foreground">{item.description}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{formatDateTime(item.timestamp)}</p>
-                  </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-border/50 bg-muted/30 p-3">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Eventos</p>
+                  <p className="mt-1 text-2xl font-semibold text-foreground">{timeline.length}</p>
+                  <p className="text-xs text-muted-foreground">Historial cargado para este caso</p>
                 </div>
-              ))}
+                <div className="rounded-xl border border-border/50 bg-muted/30 p-3">
+                  <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">Último movimiento</p>
+                  <p className="mt-1 line-clamp-1 text-sm font-semibold text-foreground">
+                    {latestTimelineItem?.title ?? "Sin actividad"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {latestTimelineItem ? formatDateTime(latestTimelineItem.timestamp) : "Aún no hay registros"}
+                  </p>
+                </div>
+              </div>
+              {timelineLoading && timeline.length === 0 ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
+              ) : null}
+              {timeline.length > 0 ? (
+                <div className="overflow-hidden rounded-2xl border border-border/50 bg-muted/15">
+                  <div className="flex items-center justify-between gap-3 border-b border-border/50 px-4 py-3">
+                    <p className="text-sm font-medium text-foreground">Línea de tiempo</p>
+                    <p className="text-xs text-muted-foreground">Scroll interno para mantener estable la vista</p>
+                  </div>
+                  <ScrollArea className="h-105">
+                    <div className="space-y-3 p-4">
+                      {timeline.map((item, index) => (
+                        <div key={item.id} className="relative rounded-xl border border-border/50 bg-background px-4 py-3 pl-8 shadow-sm">
+                          {index !== timeline.length - 1 ? (
+                            <div className="absolute left-3.25 top-8 h-[calc(100%-1rem)] w-px bg-border/80" />
+                          ) : null}
+                          <div className="absolute left-2 top-4 h-3 w-3 rounded-full border-2 border-background bg-petroleo" />
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                                {item.isMock ? <Badge variant="outline">Mock</Badge> : null}
+                              </div>
+                              <p className="text-sm leading-5 text-muted-foreground">{item.description}</p>
+                            </div>
+                            <p className="shrink-0 text-[11px] text-muted-foreground">{formatDateTime(item.timestamp)}</p>
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            {item.createdBy ? <span>Registrado por {item.createdBy}</span> : null}
+                            {!item.createdBy ? <span>Sin usuario registrado</span> : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </div>
+              ) : null}
+              {!timelineLoading && timeline.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Este caso aún no tiene movimientos registrados.</p>
+              ) : null}
             </CardContent>
           </Card>
         </div>

@@ -6,6 +6,7 @@ export interface CaseActivityItem {
   title: string;
   description: string;
   timestamp: string;
+  createdBy?: string | null;
   isMock?: boolean;
 }
 

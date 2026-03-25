@@ -11,6 +11,7 @@ export { login, verify, logout } from "./auth";
 export {
   getCases,
   getCase,
+  getCaseTimeline,
   updateCase,
   changeCaseStatus,
   assignCaseLawyer,

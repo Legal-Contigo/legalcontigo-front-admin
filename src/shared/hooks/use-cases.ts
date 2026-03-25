@@ -6,6 +6,7 @@ import {
   assignCaseLawyer,
   changeCaseStatus,
   getCase,
+  getCaseTimeline,
   getCases,
   getCasesActivity,
   getCasesStats,
@@ -15,6 +16,7 @@ import { queryKeys } from "@/shared/lib/query-keys";
 import { useCasesStore } from "@/shared/stores/cases-store";
 import type {
   ApiCaseActivity,
+  ApiCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
   CasesListParams,
@@ -97,11 +99,30 @@ export function useCasesActivity(params?: CaseActivityParams) {
   });
 }
 
+export function useCaseTimeline(caseId: string) {
+  return useQuery({
+    queryKey: queryKeys.cases.timeline(caseId),
+    queryFn: () => getCaseTimeline(caseId),
+    enabled: Boolean(caseId),
+  });
+}
+
 export function mapCaseActivityToChartData(activity: ApiCaseActivity[]) {
   return activity.map((item) => ({
     date: item.date ?? "",
     nuevos: item.new,
     finalizados: item.finished,
+  }));
+}
+
+export function mapCaseTimelineToFeedItems(items: ApiCaseTimelineItem[]) {
+  return items.map((item) => ({
+    id: String(item.id),
+    title: item.status ?? "Movimiento de caso",
+    description: item.observations ?? item.case ?? "Sin observaciones",
+    timestamp: item.created_at ?? new Date().toISOString(),
+    createdBy: item.created_by,
+    isMock: false,
   }));
 }
 
@@ -114,6 +135,7 @@ export function useUpdateCaseMutation(caseId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.detail(caseId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.timeline(caseId) });
     },
   });
 }
@@ -128,6 +150,7 @@ export function useChangeCaseStatusMutation(caseId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.activity() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.timeline(caseId) });
     },
   });
 }
@@ -141,6 +164,7 @@ export function useAssignCaseLawyerMutation(caseId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.detail(caseId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.timeline(caseId) });
     },
   });
 }

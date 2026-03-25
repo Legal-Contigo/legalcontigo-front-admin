@@ -70,6 +70,15 @@ export interface ApiCaseActivity {
   new: number;
 }
 
+export interface ApiCaseTimelineItem {
+  id: number | string;
+  case: string | null;
+  status: string | null;
+  observations: string | null;
+  created_by: string | null;
+  created_at: string | null;
+}
+
 export interface ApiCaseListClient {
   id: number;
   name: string | null;
