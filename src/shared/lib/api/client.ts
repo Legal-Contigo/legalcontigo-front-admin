@@ -39,6 +39,15 @@ export class ApiError extends Error {
         if (firstErrors.length > 0) return firstErrors.join(". ");
       }
 
+      // Errores de validación Laravel más comunes: { errors: { campo: [...] } }
+      if (d.errors && typeof d.errors === "object") {
+        const msgs = d.errors as Record<string, string[]>;
+        const firstErrors = Object.values(msgs)
+          .flat()
+          .slice(0, 3);
+        if (firstErrors.length > 0) return firstErrors.join(". ");
+      }
+
       // Mensaje directo: { message: "..." }
       if (typeof d.message === "string" && d.message) return d.message;
 

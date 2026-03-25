@@ -42,7 +42,6 @@ export default function AdminAllCasesPage() {
             <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Todos los Casos</h1>
                 <p className="text-muted-foreground text-sm">
-                    Casos principales paginados desde backend. Los cambios operativos se mueven al detalle del caso y los subcasos se abren sin empujar la tabla.
                 </p>
             </div>
 

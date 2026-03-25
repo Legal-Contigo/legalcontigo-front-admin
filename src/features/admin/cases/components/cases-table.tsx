@@ -120,6 +120,7 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                                     <TableHead>Codigo</TableHead>
                                     <TableHead>Estado</TableHead>
                                     <TableHead>Prioridad</TableHead>
+                                    <TableHead className="text-right">Detalle</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -145,6 +146,13 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                                                 ) : (
                                                     <Badge variant="outline">{subCase.priority ?? "Sin prioridad"}</Badge>
                                                 )}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button variant="ghost" size="sm" asChild>
+                                                    <Link href={`/admin/case/${subCase.id}`}>
+                                                        <Eye className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
                                             </TableCell>
                                         </TableRow>
                                     );

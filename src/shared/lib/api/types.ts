@@ -194,6 +194,8 @@ export interface UpdateClientRequest {
 // ─── Lawyers ──────────────────────────────────────────────────────────────────
 export interface ApiLawyer {
   id: number;
+  lawyer_id?: number | null;
+  lawyers_id?: number | null;
   name: string;
   second_name: string | null;
   last_name: string;
@@ -409,7 +411,7 @@ export interface GuardsParams extends PaginationParams {
 }
 
 export interface SubjectsParams {
-  remove_pagination?: boolean;
+  remove_pagination?: 0 | 1;
 }
 
 export interface UsersParams extends PaginationParams {

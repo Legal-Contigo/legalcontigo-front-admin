@@ -16,8 +16,11 @@ import type { ApiLawyer, ApiGuard } from "@/shared/lib/api/types";
 
 export interface LawyerOption {
   id: string;
+  userId?: string;
+  backendLawyerId?: string;
   name: string;
   email: string;
+  identification: string;
   isOnDuty: boolean;
   /** Guardia activa (si aplica) */
   activeGuard?: { since: string; until: string };
@@ -72,11 +75,17 @@ export function useApiLawyerOptions() {
     }
 
     return lawyersResponse.data.map((lawyer) => {
-      const activeGuard = activeGuardsMap.get(lawyer.id);
+      const backendLawyerId = lawyer.lawyers_id ?? lawyer.lawyer_id ?? undefined;
+      const canonicalLawyerId = backendLawyerId ? String(backendLawyerId) : String(lawyer.id);
+      const activeGuard = activeGuardsMap.get(Number(canonicalLawyerId));
+
       return {
-        id: String(lawyer.id),
+        id: canonicalLawyerId,
+        userId: String(lawyer.id),
+        backendLawyerId: backendLawyerId ? String(backendLawyerId) : undefined,
         name: buildFullName(lawyer),
         email: lawyer.email,
+        identification: lawyer.identification,
         isOnDuty: !!activeGuard,
         activeGuard: activeGuard
           ? { since: activeGuard.since, until: activeGuard.until }
@@ -102,6 +111,6 @@ export function useApiLawyerOptions() {
     isLoading: lawyersLoading || guardsLoading,
     error: lawyersError || guardsError,
     /** Buscar abogado por ID */
-    getLawyerById: (id: string) => lawyers.find((l) => l.id === id),
+    getLawyerById: (id: string) => lawyers.find((l) => l.id === id || l.userId === id || l.backendLawyerId === id),
   };
 }
