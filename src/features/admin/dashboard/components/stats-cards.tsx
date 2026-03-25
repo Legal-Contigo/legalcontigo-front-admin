@@ -37,9 +37,9 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
+                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         {stats.source === "api" ? "Datos sincronizados con backend" : "Casos registrados en la plataforma"}
-                    </div>
+                    </div> */}
                 </CardFooter>
             </Card>
 
@@ -57,9 +57,9 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
+                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         {stats.source === "api" ? "Casos pendientes segun estadisticas del backend" : "Requieren asignación inmediata"}
-                    </div>
+                    </div> */}
                 </CardFooter>
             </Card>
 
@@ -77,9 +77,9 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
+                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         {stats.source === "api" ? "En progreso con ajuste local del frontend" : "Casos siendo atendidos"}
-                    </div>
+                    </div> */}
                 </CardFooter>
             </Card>
 
@@ -97,9 +97,9 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                     </CardAction>
                 </CardHeader>
                 <CardFooter>
-                    <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
+                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
                         {stats.source === "api" ? "Casos finalizados reportados por backend" : "Casos completados con éxito"}
-                    </div>
+                    </div> */}
                 </CardFooter>
             </Card>
         </div>

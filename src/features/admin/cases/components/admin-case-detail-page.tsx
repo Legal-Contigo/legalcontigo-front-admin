@@ -138,14 +138,20 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
       );
     }
 
-    return caseDetail?.lawyer
-      ? lawyers.find(
-          (lawyer) =>
-            lawyer.id === String(caseDetail.lawyer.id) ||
-            lawyer.userId === String(caseDetail.lawyer.id) ||
-            lawyer.backendLawyerId === String(caseDetail.lawyer.id),
-        )
-      : undefined;
+    const caseLawyerId = caseDetail?.lawyer?.id;
+
+    if (!caseLawyerId) {
+      return undefined;
+    }
+
+    const normalizedCaseLawyerId = String(caseLawyerId);
+
+    return lawyers.find(
+      (lawyer) =>
+        lawyer.id === normalizedCaseLawyerId ||
+        lawyer.userId === normalizedCaseLawyerId ||
+        lawyer.backendLawyerId === normalizedCaseLawyerId,
+    );
   }, [caseDetail?.lawyer, lawyers, mockOverrides.lawyerId]);
 
   const timeline = React.useMemo(() => {
@@ -283,7 +289,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
             {displayedPriority ? <PriorityBadge priority={displayedPriority} /> : null}
             {subjectBadge ? <SubjectBadge subject={subjectBadge} /> : <Badge variant="outline">{displayedSubjectName ?? "Sin materia"}</Badge>}
           </div>
-          <p className="text-sm text-muted-foreground">Detalle real desde cases.show. Update usa fallback mock si backend todavía no responde.</p>
+          {/* <p className="text-sm text-muted-foreground">Detalle real desde cases.show. Update usa fallback mock si backend todavía no responde.</p> */}
         </div>
         {!caseDetail.isMain && caseDetail.parent ? (
           <Button asChild variant="outline">
@@ -329,7 +335,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Ajustes del caso</CardTitle>
-              <CardDescription>Materia, prioridad y descripción. Si update falla, se conserva localmente en mock.</CardDescription>
+              {/* <CardDescription>Materia, prioridad y descripción. Si update falla, se conserva localmente en mock.</CardDescription> */}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
@@ -422,7 +428,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Asignación</CardTitle>
-              <CardDescription>Usa assignLawyer cuando esté disponible; si falla, se refleja localmente.</CardDescription>
+              {/* <CardDescription>Usa assignLawyer cuando esté disponible; si falla, se refleja localmente.</CardDescription> */}
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="rounded-xl border border-border/50 p-3">
@@ -456,7 +462,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Cambio de estado</CardTitle>
-              <CardDescription>El endpoint de status sí existe; si falla, se conserva como mock local.</CardDescription>
+              {/* <CardDescription>El endpoint de status sí existe; si falla, se conserva como mock local.</CardDescription> */}
             </CardHeader>
             <CardContent className="space-y-3">
               <Select value={statusValue} onValueChange={setStatusValue}>
@@ -486,7 +492,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
           <Card>
             <CardHeader>
               <CardTitle>Actividad</CardTitle>
-              <CardDescription>Historial del caso desde timeline-status-case con fallback local si aún no hay registros.</CardDescription>
+              {/* <CardDescription>Historial del caso desde timeline-status-case con fallback local si aún no hay registros.</CardDescription> */}
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
