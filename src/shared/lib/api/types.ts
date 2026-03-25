@@ -70,6 +70,75 @@ export interface ApiCaseActivity {
   new: number;
 }
 
+export interface ApiCaseListClient {
+  id: number;
+  name: string | null;
+  second_name: string | null;
+  last_name: string | null;
+  second_last_name: string | null;
+  email: string | null;
+  phone: string | null;
+  identification: string | null;
+}
+
+export interface ApiCaseListLawyer {
+  id: number;
+  name: string | null;
+  last_name: string | null;
+  identification: string | null;
+}
+
+export interface ApiCaseListSubCase {
+  id: number;
+  code: string | null;
+  status: string | null;
+  priority: string | null;
+}
+
+export interface ApiCaseListItem {
+  id: number;
+  code: string | null;
+  client: ApiCaseListClient | null;
+  subject: string | null;
+  sub_cases: ApiCaseListSubCase[] | null;
+  status: string | null;
+  lawyer: ApiCaseListLawyer | null;
+  description: string | null;
+  priority: string | null;
+  time_call: number | null;
+  isMain: boolean;
+}
+
+export interface ApiCaseDetailParent {
+  id: number;
+  code: string | null;
+  status: string | null;
+  priority: string | null;
+}
+
+export interface ApiCaseDetail extends ApiCaseListItem {
+  parent_id: number | null;
+  parent: ApiCaseDetailParent | null;
+}
+
+export interface UpdateCaseRequestApi {
+  client_id?: number;
+  subject_id?: number | string;
+  priority?: "low" | "medium" | "high";
+  description?: string;
+}
+
+export interface ChangeCaseStatusRequestApi {
+  status: number;
+  observation: string | null;
+}
+
+export interface AssignCaseLawyerRequestApi {
+  lawyer_id: number | string;
+  since: string;
+  observations?: string;
+}
+
 // ─── Clients ──────────────────────────────────────────────────────────────────
 export interface ApiClient {
   id: string;
@@ -319,6 +388,12 @@ export interface PaginationParams {
 export interface CaseActivityParams {
   since?: string;
   until?: string;
+}
+
+export interface CasesListParams extends PaginationParams {
+  search?: string;
+  status?: number;
+  client_id?: number;
 }
 
 export interface ClientsParams extends PaginationParams {

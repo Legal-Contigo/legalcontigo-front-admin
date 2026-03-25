@@ -1,11 +1,26 @@
 "use client";
 
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getCasesActivity, getCasesStats } from "@/shared/lib/api/cases";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  assignCaseLawyer,
+  changeCaseStatus,
+  getCase,
+  getCases,
+  getCasesActivity,
+  getCasesStats,
+  updateCase,
+} from "@/shared/lib/api/cases";
 import { queryKeys } from "@/shared/lib/query-keys";
 import { useCasesStore } from "@/shared/stores/cases-store";
-import type { ApiCaseActivity, CaseActivityParams } from "@/shared/lib/api/types";
+import type {
+  ApiCaseActivity,
+  AssignCaseLawyerRequestApi,
+  CaseActivityParams,
+  CasesListParams,
+  ChangeCaseStatusRequestApi,
+  UpdateCaseRequestApi,
+} from "@/shared/lib/api/types";
 import type { Case, CaseStatus, Priority, CaseSubject } from "@/shared/lib/types";
 
 function computeLocalCaseStats(cases: Case[]) {
@@ -60,6 +75,21 @@ export function useCasesStats(fallbackCases: Case[] = []) {
   };
 }
 
+export function useCasesList(params?: CasesListParams) {
+  return useQuery({
+    queryKey: queryKeys.cases.list(params),
+    queryFn: () => getCases(params),
+  });
+}
+
+export function useCaseApiDetail(caseId: string) {
+  return useQuery({
+    queryKey: queryKeys.cases.detail(caseId),
+    queryFn: () => getCase(caseId),
+    enabled: Boolean(caseId),
+  });
+}
+
 export function useCasesActivity(params?: CaseActivityParams) {
   return useQuery({
     queryKey: queryKeys.cases.activity(params),
@@ -73,6 +103,46 @@ export function mapCaseActivityToChartData(activity: ApiCaseActivity[]) {
     nuevos: item.new,
     finalizados: item.finished,
   }));
+}
+
+export function useUpdateCaseMutation(caseId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: UpdateCaseRequestApi) => updateCase(caseId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.detail(caseId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
+    },
+  });
+}
+
+export function useChangeCaseStatusMutation(caseId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: ChangeCaseStatusRequestApi) => changeCaseStatus(caseId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.detail(caseId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.activity() });
+    },
+  });
+}
+
+export function useAssignCaseLawyerMutation(caseId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: AssignCaseLawyerRequestApi) => assignCaseLawyer(caseId, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.detail(caseId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.stats() });
+    },
+  });
 }
 
 /**

@@ -4,6 +4,7 @@
 
 import type {
   CaseActivityParams,
+  CasesListParams,
   ClientsParams,
   GuardsParams,
   PaginationParams,
@@ -21,6 +22,10 @@ export const queryKeys = {
   // ─── Cases ────────────────────────────────────────────────
   cases: {
     all: ["cases"] as const,
+    lists: () => [...queryKeys.cases.all, "list"] as const,
+    list: (params?: CasesListParams) =>
+      [...queryKeys.cases.lists(), params ?? {}] as const,
+    detail: (id: string | number) => [...queryKeys.cases.all, "detail", id] as const,
     stats: () => [...queryKeys.cases.all, "stats"] as const,
     activity: (params?: CaseActivityParams) =>
       [...queryKeys.cases.all, "activity", params ?? {}] as const,
