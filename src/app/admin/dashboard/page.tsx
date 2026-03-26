@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { StatsCards } from "@/features/admin/dashboard/components";
-import { useCases } from "@/shared/hooks/use-cases";
 
 const ChartsSection = dynamic(
     () => import("@/features/admin/dashboard/components/charts-section").then((mod) => mod.ChartsSection),
@@ -10,8 +9,6 @@ const ChartsSection = dynamic(
 );
 
 export default function AdminDashboard() {
-    const { cases } = useCases();
-
     return (
         <div className="flex flex-1 flex-col gap-4">
             <div className="@container/main flex flex-1 flex-col gap-4">
@@ -26,7 +23,7 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Stats */}
-                <StatsCards cases={cases} />
+                <StatsCards />
 
                 {/* Charts */}
                 <ChartsSection />

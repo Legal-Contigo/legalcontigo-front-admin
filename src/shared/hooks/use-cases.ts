@@ -25,51 +25,33 @@ import type {
 } from "@/shared/lib/api/types";
 import type { Case, CaseStatus, Priority, CaseSubject } from "@/shared/lib/types";
 
-function computeLocalCaseStats(cases: Case[]) {
-  const total = cases.length;
-  const pending = cases.filter((c) => c.status === "por_asignar").length;
-  const inProgress = cases.filter(
-    (c) => c.status === "asignado" || c.status === "recibido" || c.status === "en_llamada",
-  ).length;
-  const completed = cases.filter((c) => c.status === "finalizado").length;
-
-  return {
-    total,
-    pending,
-    inProgress,
-    completed,
-    source: "fallback" as const,
-  };
-}
-
-export function useCasesStats(fallbackCases: Case[] = []) {
+export function useCasesStats() {
   const query = useQuery({
     queryKey: queryKeys.cases.stats(),
     queryFn: () => getCasesStats(),
   });
 
-  const localStats = useMemo(
-    () => computeLocalCaseStats(fallbackCases),
-    [fallbackCases],
-  );
-
   const stats = useMemo(() => {
     const apiStats = query.data?.data;
 
     if (!apiStats) {
-      return localStats;
+      return {
+        total: 0,
+        pending: 0,
+        inProgress: 0,
+        completed: 0,
+        source: "loading" as const,
+      };
     }
 
     return {
       total: apiStats.total_cases,
       pending: apiStats.pending_cases,
       completed: apiStats.finished_cases,
-      inProgress: fallbackCases.length > 0
-        ? localStats.inProgress
-        : Math.max(apiStats.total_cases - apiStats.pending_cases - apiStats.finished_cases, 0),
+      inProgress: Math.max(apiStats.total_cases - apiStats.pending_cases - apiStats.finished_cases, 0),
       source: "api" as const,
     };
-  }, [fallbackCases.length, localStats, query.data?.data]);
+  }, [query.data?.data]);
 
   return {
     ...query,

@@ -1,25 +1,18 @@
 "use client";
 
-import * as React from "react";
 import { Badge } from "@/shared/components/ui/badge";
 import {
     Card,
     CardAction,
     CardDescription,
-    CardFooter,
     CardHeader,
     CardTitle,
 } from "@/shared/components/ui/card";
 import { Briefcase, CheckCircle2, Clock, Shield } from "lucide-react";
 import { useCasesStats } from "@/shared/hooks/use-cases";
-import type { Case } from "@/shared/lib/types";
 
-interface StatsCardsProps {
-    cases?: Case[];
-}
-
-export function StatsCards({ cases = [] }: StatsCardsProps) {
-    const { stats } = useCasesStats(cases);
+export function StatsCards() {
+    const { stats } = useCasesStats();
 
     return (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -36,11 +29,6 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                         </Badge>
                     </CardAction>
                 </CardHeader>
-                <CardFooter>
-                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        {stats.source === "api" ? "Datos sincronizados con backend" : "Casos registrados en la plataforma"}
-                    </div> */}
-                </CardFooter>
             </Card>
 
             <Card className="border-border/60 shadow-sm overflow-hidden">
@@ -56,11 +44,6 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                         </Badge>
                     </CardAction>
                 </CardHeader>
-                <CardFooter>
-                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        {stats.source === "api" ? "Casos pendientes segun estadisticas del backend" : "Requieren asignación inmediata"}
-                    </div> */}
-                </CardFooter>
             </Card>
 
             <Card className="border-border/60 shadow-sm overflow-hidden">
@@ -76,11 +59,6 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                         </Badge>
                     </CardAction>
                 </CardHeader>
-                <CardFooter>
-                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        {stats.source === "api" ? "En progreso con ajuste local del frontend" : "Casos siendo atendidos"}
-                    </div> */}
-                </CardFooter>
             </Card>
 
             <Card className="border-border/60 shadow-sm overflow-hidden">
@@ -96,11 +74,6 @@ export function StatsCards({ cases = [] }: StatsCardsProps) {
                         </Badge>
                     </CardAction>
                 </CardHeader>
-                <CardFooter>
-                    {/* <div className="text-muted-foreground text-xs sm:text-sm hidden sm:block">
-                        {stats.source === "api" ? "Casos finalizados reportados por backend" : "Casos completados con éxito"}
-                    </div> */}
-                </CardFooter>
             </Card>
         </div>
     );

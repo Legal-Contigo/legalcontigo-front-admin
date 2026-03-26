@@ -22,7 +22,7 @@ export default async function LawyerLayout({
 }) {
     const session = await auth();
     const cookieStore = await cookies();
-    const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+    const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
 
     if (!session?.user) {
         redirect("/login");
