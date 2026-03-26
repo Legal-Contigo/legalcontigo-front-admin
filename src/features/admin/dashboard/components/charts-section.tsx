@@ -64,12 +64,29 @@ export function ChartsSection() {
         }
     }, [timeRange])
 
-    const { data } = useCasesActivity(rangeParams)
+    const { data, isLoading } = useCasesActivity(rangeParams)
 
-    const filteredData = React.useMemo(
-        () => mapCaseActivityToChartData(data?.data ?? []),
-        [data?.data],
-    )
+    const filteredData = React.useMemo(() => {
+        // If we have actual data, use it
+        if (data?.data && data.data.length > 0) {
+            return mapCaseActivityToChartData(data.data);
+        }
+
+        // Otherwise (loading, empty or initial state), return skeleton data of 0s
+        // This allows Recharts to mount a flat chart and animate upwards when real data arrives
+        const days = timeRange === "30d" ? 30 : timeRange === "15d" ? 15 : 7;
+        const skeleton = [];
+        for (let i = days; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            skeleton.push({
+                date: d.toISOString().slice(0, 10),
+                nuevos: 0,
+                finalizados: 0,
+            });
+        }
+        return skeleton;
+    }, [data?.data, timeRange]);
 
     return (
         <Card className="@container/card">
