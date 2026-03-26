@@ -15,7 +15,14 @@ import {
     CreditCard,
     BookOpen,
     UserCog,
+    ChevronRight,
 } from "lucide-react"
+
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from "@/shared/components/ui/collapsible"
 
 import {
     Sidebar,
@@ -26,6 +33,9 @@ import {
     SidebarMenu,
     SidebarMenuItem,
     SidebarMenuButton,
+    SidebarMenuSub,
+    SidebarMenuSubItem,
+    SidebarMenuSubButton,
     SidebarGroup,
     SidebarGroupLabel,
     SidebarGroupContent,
@@ -79,6 +89,20 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             url: "/admin/scheduling",
             icon: CalendarDays,
             isActive: pathname.startsWith("/admin/scheduling"),
+            items: [
+                {
+                    title: "Calendario",
+                    url: "/admin/scheduling",
+                },
+                {
+                    title: "Guardias",
+                    url: "/admin/scheduling/guards",
+                },
+                {
+                    title: "Disponibilidades",
+                    url: "/admin/scheduling/availabilities",
+                },
+            ]
         },
         {
             title: "Materias",
@@ -152,18 +176,50 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                         <SidebarGroupContent>
                             <SidebarMenu>
                                 {adminNavItems.map((item) => (
-                                    <SidebarMenuItem key={item.title}>
-                                        <SidebarMenuButton
+                                    item.items ? (
+                                        <Collapsible
+                                            key={item.title}
                                             asChild
-                                            isActive={item.isActive}
-                                            tooltip={item.title}
+                                            defaultOpen={item.isActive}
+                                            className="group/collapsible"
                                         >
-                                            <a href={item.url}>
-                                                <item.icon className={item.isActive ? "text-gold" : ""} />
-                                                <span>{item.title}</span>
-                                            </a>
-                                        </SidebarMenuButton>
-                                    </SidebarMenuItem>
+                                            <SidebarMenuItem>
+                                                <CollapsibleTrigger asChild>
+                                                    <SidebarMenuButton tooltip={item.title} isActive={item.isActive}>
+                                                        <item.icon className={item.isActive ? "text-gold" : ""} />
+                                                        <span>{item.title}</span>
+                                                        <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                                                    </SidebarMenuButton>
+                                                </CollapsibleTrigger>
+                                                <CollapsibleContent>
+                                                    <SidebarMenuSub>
+                                                        {item.items.map((subItem) => (
+                                                            <SidebarMenuSubItem key={subItem.title}>
+                                                                <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
+                                                                    <a href={subItem.url}>
+                                                                        <span>{subItem.title}</span>
+                                                                    </a>
+                                                                </SidebarMenuSubButton>
+                                                            </SidebarMenuSubItem>
+                                                        ))}
+                                                    </SidebarMenuSub>
+                                                </CollapsibleContent>
+                                            </SidebarMenuItem>
+                                        </Collapsible>
+                                    ) : (
+                                        <SidebarMenuItem key={item.title}>
+                                            <SidebarMenuButton
+                                                asChild
+                                                isActive={item.isActive}
+                                                tooltip={item.title}
+                                            >
+                                                <a href={item.url}>
+                                                    <item.icon className={item.isActive ? "text-gold" : ""} />
+                                                    <span>{item.title}</span>
+                                                </a>
+                                            </SidebarMenuButton>
+                                        </SidebarMenuItem>
+                                    )
                                 ))}
                             </SidebarMenu>
                         </SidebarGroupContent>
