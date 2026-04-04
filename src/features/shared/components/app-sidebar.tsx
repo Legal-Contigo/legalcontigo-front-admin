@@ -16,6 +16,7 @@ import {
     BookOpen,
     UserCog,
     ChevronRight,
+    DollarSign,
 } from "lucide-react"
 
 import {
@@ -101,6 +102,30 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 {
                     title: "Disponibilidades",
                     url: "/admin/scheduling/availabilities",
+                },
+            ]
+        },
+        {
+            title: "Finanzas",
+            url: "/admin/finance/banks",
+            icon: DollarSign,
+            isActive: pathname.startsWith("/admin/finance"),
+            items: [
+                {
+                    title: "Bancos",
+                    url: "/admin/finance/banks",
+                },
+                {
+                    title: "Cuentas",
+                    url: "/admin/finance/accounts",
+                },
+                {
+                    title: "Pagos",
+                    url: "/admin/finance/payments",
+                },
+                {
+                    title: "Métodos de Pago",
+                    url: "/admin/finance/payment-methods",
                 },
             ]
         },

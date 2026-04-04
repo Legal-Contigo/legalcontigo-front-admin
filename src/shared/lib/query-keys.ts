@@ -10,6 +10,10 @@ import type {
   PaginationParams,
   SubjectsParams,
   UsersParams,
+  BanksParams,
+  AccountsParams,
+  PaymentsParams,
+  PaymentMethodsParams,
 } from "@/shared/lib/api/types";
 
 export const queryKeys = {
@@ -126,5 +130,45 @@ export const queryKeys = {
   codePhones: {
     all: ["codePhones"] as const,
     list: () => [...queryKeys.codePhones.all, "list"] as const,
+  },
+
+  // ─── Banks ────────────────────────────────────────────────
+  banks: {
+    all: ["banks"] as const,
+    lists: () => [...queryKeys.banks.all, "list"] as const,
+    list: (params?: BanksParams) =>
+      [...queryKeys.banks.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.banks.all, "detail", id] as const,
+  },
+
+  // ─── Accounts ─────────────────────────────────────────────
+  accounts: {
+    all: ["accounts"] as const,
+    lists: () => [...queryKeys.accounts.all, "list"] as const,
+    list: (params?: AccountsParams) =>
+      [...queryKeys.accounts.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.accounts.all, "detail", id] as const,
+  },
+
+  // ─── Payments ─────────────────────────────────────────────
+  payments: {
+    all: ["payments"] as const,
+    lists: () => [...queryKeys.payments.all, "list"] as const,
+    list: (params?: PaymentsParams) =>
+      [...queryKeys.payments.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.payments.all, "detail", id] as const,
+  },
+
+  // ─── Payment Methods ──────────────────────────────────────
+  paymentMethods: {
+    all: ["paymentMethods"] as const,
+    lists: () => [...queryKeys.paymentMethods.all, "list"] as const,
+    list: (params?: PaymentMethodsParams) =>
+      [...queryKeys.paymentMethods.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.paymentMethods.all, "detail", id] as const,
   },
 } as const;

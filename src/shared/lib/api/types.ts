@@ -426,3 +426,123 @@ export interface SubjectsParams {
 export interface UsersParams extends PaginationParams {
   search?: string;
 }
+
+// ─── Banks ────────────────────────────────────────────────────────────────────
+export interface ApiBank {
+  id: number;
+  name: string;
+  code: string;
+  is_active: boolean;
+}
+
+export interface ApiBankDetail extends ApiBank {
+  accounts_count: number;
+}
+
+export interface CreateBankRequest {
+  name: string;
+  code: string;
+}
+
+export interface UpdateBankRequest {
+  name?: string;
+  code?: string;
+  is_active?: boolean;
+}
+
+export interface BanksParams extends PaginationParams {
+  search?: string;
+}
+
+// ─── Accounts ─────────────────────────────────────────────────────────────────
+export type AccountType = "caja" | "banco";
+
+export interface ApiAccount {
+  id: number;
+  name: string;
+  type: AccountType;
+  nro_account: string | null;
+  bank_id: number | null;
+  bank: string | null;
+  description: string | null;
+}
+
+export interface ApiAccountDetail {
+  id: number;
+  name: string;
+  type: AccountType;
+  nro_account: string | null;
+  bank_id: number | null;
+  bank_name: string | null;
+  description: string | null;
+}
+
+export interface CreateAccountRequest {
+  name: string;
+  type: AccountType;
+  nro_account: string;
+  bank_id?: number | null;
+  description?: string | null;
+}
+
+export interface UpdateAccountRequest {
+  name?: string;
+  type?: AccountType;
+  nro_account?: string;
+  bank_id?: number | null;
+  description?: string | null;
+}
+
+export interface AccountsParams extends PaginationParams {
+  search?: string;
+  type?: AccountType;
+  bank_id?: number;
+}
+
+// ─── Payments ─────────────────────────────────────────────────────────────────
+export interface ApiPayment {
+  id: number;
+  code: string;
+  reference: string | null;
+  amount: string | number;
+  account_id: number | null;
+  account: string | null;
+  payment_method_id: number | null;
+  payment_method: string | null;
+  date_payment: string | null;
+  dollar: string | number;
+  dollar_date: string | null;
+  description: string | null;
+}
+
+export interface CreatePaymentRequest {
+  amount: number;
+  reference?: string | null;
+  payment_method_id?: number | null;
+  account_id?: number | null;
+  dollar: number;
+  dollar_date: string;
+  description?: string | null;
+}
+
+export interface UpdatePaymentRequest extends Partial<CreatePaymentRequest> {}
+
+export interface PaymentsParams extends PaginationParams {}
+
+// ─── Payment Methods ──────────────────────────────────────────────────────────
+export interface ApiPaymentMethod {
+  id: number;
+  name: string;
+  is_active?: boolean;
+}
+
+export interface CreatePaymentMethodRequest {
+  name: string;
+}
+
+export interface UpdatePaymentMethodRequest {
+  name?: string;
+  is_active?: boolean;
+}
+
+export interface PaymentMethodsParams extends PaginationParams {}

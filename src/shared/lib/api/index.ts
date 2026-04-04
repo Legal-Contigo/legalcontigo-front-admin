@@ -73,5 +73,23 @@ export {
 // Code Phone
 export { getCodePhones } from "./code-phone";
 
+// Banks
+export { getBanks, getBank, createBank, updateBank, deleteBank } from "./banks";
+
+// Accounts
+export { getAccounts, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
+
+// Payments
+export { getPayments, getPayment, createPayment, updatePayment, deletePayment } from "./payments";
+
+// Payment Methods
+export {
+  getPaymentMethods,
+  getPaymentMethod,
+  createPaymentMethod,
+  updatePaymentMethod,
+  deletePaymentMethod,
+} from "./payment-methods";
+
 // Types
 export type * from "./types";

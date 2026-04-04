@@ -1,0 +1,180 @@
+"use client";
+
+import * as React from "react";
+import { Plus, Landmark } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/shared/components/ui/button";
+import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { getBankColumns } from "@/features/admin/finance/banks/components/banks-table";
+import { CreateBankDialog } from "@/features/admin/finance/banks/components/create-bank-dialog";
+import {
+  useBanksList,
+  useCreateBank,
+  useUpdateBank,
+  useDeleteBank,
+} from "@/shared/hooks/use-banks";
+import type { ApiBank, CreateBankRequest } from "@/shared/lib/api/types";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shared/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+
+export default function AdminBanksPage() {
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [editTarget, setEditTarget] = React.useState<ApiBank | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<ApiBank | null>(null);
+
+  const { data, isLoading } = useBanksList();
+  const createMutation = useCreateBank();
+  const updateMutation = useUpdateBank();
+  const deleteMutation = useDeleteBank();
+
+  const banks = Array.isArray(data) ? data : data?.data ?? [];
+  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
+
+  const columns = React.useMemo(
+    () =>
+      getBankColumns({
+        onEdit: (bank) => {
+          setEditTarget(bank);
+          setCreateOpen(true);
+        },
+        onDelete: (bank) => setDeleteTarget(bank),
+      }),
+    [],
+  );
+
+  function handleSubmit(values: CreateBankRequest) {
+    if (editTarget) {
+      updateMutation.mutate(
+        { id: editTarget.id, data: values },
+        {
+          onSuccess: () => {
+            toast.success("Banco actualizado exitosamente");
+            setCreateOpen(false);
+            setEditTarget(null);
+          },
+          onError: (error) => {
+            toast.error(
+              error instanceof Error ? error.message : "Error al actualizar el banco",
+            );
+          },
+        },
+      );
+    } else {
+      createMutation.mutate(values, {
+        onSuccess: () => {
+          toast.success("Banco creado exitosamente");
+          setCreateOpen(false);
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error ? error.message : "Error al crear el banco",
+          );
+        },
+      });
+    }
+  }
+
+  function handleDelete() {
+    if (!deleteTarget) return;
+    deleteMutation.mutate(deleteTarget.id, {
+      onSuccess: () => {
+        toast.success("Banco eliminado exitosamente");
+        setDeleteTarget(null);
+      },
+      onError: () => {
+        toast.error("Error al eliminar el banco");
+      },
+    });
+  }
+
+  return (
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
+          <Landmark className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-petroleo">
+            Bancos
+          </h1>
+          <p className="text-xs sm:text-sm text-muted-foreground truncate">
+            Instituciones bancarias registradas
+          </p>
+        </div>
+      </div>
+
+      <Card className="max-w-xs">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">Total Bancos</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-2xl font-bold">{total}</div>
+        </CardContent>
+      </Card>
+
+      <GenericDataTable
+        columns={columns}
+        data={banks}
+        isLoading={isLoading}
+        searchPlaceholder="Buscar banco..."
+        searchColumn="name"
+        headerActions={
+          <Button
+            onClick={() => {
+              setEditTarget(null);
+              setCreateOpen(true);
+            }}
+            className="bg-petroleo hover:bg-petroleo/90"
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Nuevo Banco
+          </Button>
+        }
+      />
+
+      <CreateBankDialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setEditTarget(null);
+        }}
+        onSubmit={handleSubmit}
+        isLoading={createMutation.isPending || updateMutation.isPending}
+        editData={editTarget ? { id: editTarget.id, name: editTarget.name, code: editTarget.code } : null}
+      />
+
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Eliminar banco?</DialogTitle>
+            <DialogDescription>
+              Esta acción es irreversible. Se eliminará el banco{" "}
+              <strong>{deleteTarget?.name}</strong> del sistema.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Cancelar
+            </Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
+              Eliminar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
