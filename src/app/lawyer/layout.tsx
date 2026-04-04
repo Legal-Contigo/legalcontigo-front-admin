@@ -14,6 +14,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/shared/components/ui/breadcrumb"
+import { ThemeToggle } from "@/shared/components/theme-toggle"
 
 export default async function LawyerLayout({
     children,
@@ -62,6 +63,9 @@ export default async function LawyerLayout({
                                     </BreadcrumbItem>
                                 </BreadcrumbList>
                             </Breadcrumb>
+                            <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                                <ThemeToggle />
+                            </div>
                         </div>
                     </header>
                     <main className="flex-1 overflow-auto bg-background p-3 sm:p-4 md:p-6">

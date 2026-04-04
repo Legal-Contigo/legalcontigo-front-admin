@@ -1,16 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, UserRoundSearch } from "lucide-react";
+import { UserRoundSearch } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useClientDetail } from "@/shared/hooks/use-clients";
 import { buildClientDetailMock } from "@/features/admin/clients/lib/client-detail-mocks";
-import { getFullName } from "./client-directory-helpers";
-import { ClientDetailOverview } from "./client-detail-overview";
-import { ClientDetailHistory } from "./client-detail-history";
+import { ClientProfileBanner } from "./client-profile-banner";
+import { ClientProfileTabs } from "./client-profile-tabs";
 
 interface ClientDetailPageProps {
   clientId: string;
@@ -18,19 +16,17 @@ interface ClientDetailPageProps {
 
 function ClientDetailSkeleton() {
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
-        <Skeleton className="h-10 w-40" />
-        <Skeleton className="h-8 w-80" />
-        <Skeleton className="h-5 w-96" />
+    <div className="space-y-4">
+      <Skeleton className="h-8 w-40" />
+      <Skeleton className="h-44 w-full rounded-2xl" />
+      <div className="flex gap-3 pt-10">
+        <Skeleton className="h-10 w-24 rounded-full" />
+        <Skeleton className="h-10 w-24 rounded-full" />
+        <Skeleton className="h-10 w-24 rounded-full" />
+        <Skeleton className="h-10 w-24 rounded-full" />
       </div>
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-28 w-full rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="h-[420px] w-full rounded-xl" />
-      <Skeleton className="h-[360px] w-full rounded-xl" />
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className="h-100 w-full rounded-xl" />
     </div>
   );
 }
@@ -67,27 +63,9 @@ export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
   const mockData = buildClientDetailMock(client);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <Button asChild variant="ghost" className="w-fit pl-0 text-muted-foreground hover:text-foreground">
-            <Link href="/admin/clients">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Volver a clientes
-            </Link>
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-petroleo">{getFullName(client)}</h1>
-            <p className="text-sm text-muted-foreground">
-              Detalle del cliente con resumen real desde clients.show e historicos mock hasta integrar pagos, suscripciones y casos por cliente.
-            </p>
-          </div>
-        </div>
-        <Badge variant="outline" className="w-fit">Ruta preparada para integracion backend</Badge>
-      </div>
-
-      <ClientDetailOverview client={client} mockData={mockData} />
-      <ClientDetailHistory mockData={mockData} />
+    <div className="space-y-2">
+      <ClientProfileBanner client={client} mockData={mockData} />
+      <ClientProfileTabs client={client} mockData={mockData} />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Separator } from "@/shared/components/ui/separator";
 import { Button } from "@/shared/components/ui/button";
 import { Bell } from "lucide-react";
 import { NewCaseButton } from "@/shared/components/new-case-button";
+import { ThemeToggle } from "@/shared/components/theme-toggle";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -66,6 +67,7 @@ export default async function AdminLayout({
                                 </BreadcrumbList>
                             </Breadcrumb>
                             <div className="ml-auto flex items-center gap-1 sm:gap-2">
+                                <ThemeToggle />
                                 <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 text-muted-foreground hover:text-petroleo">
                                     <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
                                 </Button>
