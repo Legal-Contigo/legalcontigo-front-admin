@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { ClipboardList, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -35,6 +36,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminEstimatesPage() {
+  const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiEstimate | null>(null);
   const [acceptTarget, setAcceptTarget] = React.useState<ApiEstimate | null>(null);
@@ -83,7 +85,7 @@ export default function AdminEstimatesPage() {
     () =>
       getEstimateColumns({
         onView: (estimate) => {
-          toast.info(`Presupuesto ${estimate.code}`);
+          router.push(`/admin/estimates/${estimate.id}`);
         },
         onAccept: (estimate) => setAcceptTarget(estimate),
         onDelete: (estimate) => setDeleteTarget(estimate),

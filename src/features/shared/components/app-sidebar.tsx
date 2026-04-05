@@ -69,7 +69,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             isActive: pathname === "/admin/dashboard",
         },
         {
-            title: "Todos los Casos",
+            title: "Casos",
             url: "/admin/cases",
             icon: Briefcase,
             isActive: pathname.startsWith("/admin/cases") || pathname.startsWith("/admin/case/"),

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { FileText, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -32,6 +33,7 @@ import {
 import { Button } from "@/shared/components/ui/button";
 
 export default function AdminInvoicesPage() {
+  const router = useRouter();
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiInvoice | null>(null);
 
@@ -72,7 +74,7 @@ export default function AdminInvoicesPage() {
     () =>
       getInvoiceColumns({
         onView: (invoice) => {
-          toast.info(`Factura ${invoice.number}`);
+          router.push(`/admin/finance/invoices/${invoice.id}`);
         },
         onDelete: (invoice) => setDeleteTarget(invoice),
       }),
