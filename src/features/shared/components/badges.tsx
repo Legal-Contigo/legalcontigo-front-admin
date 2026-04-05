@@ -13,7 +13,7 @@ interface PriorityBadgeProps {
 const priorityConfig: Record<Priority, { label: string; className: string }> = {
     baja: {
         label: "Baja",
-        className: "bg-success/15 text-success hover:bg-success/25 border-success/25",
+        className: "bg-success/15 text-white hover:bg-success/25 border-success/25",
     },
     media: {
         label: "Media",
@@ -46,7 +46,7 @@ const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
     },
     asignado: {
         label: "Asignado",
-        className: "bg-info/15 text-info hover:bg-info/25 border-info/25",
+        className: "bg-info/50 text-white hover:bg-info/25 border-info/25",
     },
     recibido: {
         label: "Recibido",

@@ -1,20 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Plus, CreditCard } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { getPaymentMethodColumns } from "@/features/admin/finance/payment-methods/components/payment-methods-table";
-import { CreatePaymentMethodDialog } from "@/features/admin/finance/payment-methods/components/create-payment-method-dialog";
 import {
   usePaymentMethodsList,
-  useCreatePaymentMethod,
-  useUpdatePaymentMethod,
   useDeletePaymentMethod,
 } from "@/shared/hooks/use-payment-methods";
-import type { ApiPaymentMethod, CreatePaymentMethodRequest } from "@/shared/lib/api/types";
+import type { ApiPaymentMethod } from "@/shared/lib/api/types";
 import {
   Card,
   CardContent,
@@ -31,13 +28,9 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentMethodsPage() {
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const [editTarget, setEditTarget] = React.useState<ApiPaymentMethod | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPaymentMethod | null>(null);
 
   const { data, isLoading } = usePaymentMethodsList();
-  const createMutation = useCreatePaymentMethod();
-  const updateMutation = useUpdatePaymentMethod();
   const deleteMutation = useDeletePaymentMethod();
 
   const methods = Array.isArray(data) ? data : data?.data ?? [];
@@ -46,46 +39,10 @@ export default function AdminPaymentMethodsPage() {
   const columns = React.useMemo(
     () =>
       getPaymentMethodColumns({
-        onEdit: (method) => {
-          setEditTarget(method);
-          setCreateOpen(true);
-        },
         onDelete: (method) => setDeleteTarget(method),
       }),
     [],
   );
-
-  function handleSubmit(values: CreatePaymentMethodRequest) {
-    if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: values },
-        {
-          onSuccess: () => {
-            toast.success("Método de pago actualizado exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error ? error.message : "Error al actualizar el método de pago",
-            );
-          },
-        },
-      );
-    } else {
-      createMutation.mutate(values, {
-        onSuccess: () => {
-          toast.success("Método de pago creado exitosamente");
-          setCreateOpen(false);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al crear el método de pago",
-          );
-        },
-      });
-    }
-  }
 
   function handleDelete() {
     if (!deleteTarget) return;
@@ -131,29 +88,6 @@ export default function AdminPaymentMethodsPage() {
         isLoading={isLoading}
         searchPlaceholder="Buscar método..."
         searchColumn="name"
-        headerActions={
-          <Button
-            onClick={() => {
-              setEditTarget(null);
-              setCreateOpen(true);
-            }}
-            className="bg-petroleo hover:bg-petroleo/90"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Nuevo Método
-          </Button>
-        }
-      />
-
-      <CreatePaymentMethodDialog
-        open={createOpen}
-        onOpenChange={(open) => {
-          setCreateOpen(open);
-          if (!open) setEditTarget(null);
-        }}
-        onSubmit={handleSubmit}
-        isLoading={createMutation.isPending || updateMutation.isPending}
-        editData={editTarget ? { id: editTarget.id, name: editTarget.name } : null}
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

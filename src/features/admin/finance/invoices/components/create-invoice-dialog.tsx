@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { format, parseISO } from "date-fns";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -31,6 +32,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Separator } from "@/shared/components/ui/separator";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 import { Loader2, Plus, Trash2, Calculator } from "lucide-react";
 import { useCalculateInvoice } from "@/shared/hooks/use-invoices";
 import { useServicesList } from "@/shared/hooks/use-services";
@@ -95,6 +97,15 @@ interface CreateInvoiceDialogProps {
   clients: ClientOption[];
   accounts: AccountOption[];
   paymentMethods: PaymentMethodOption[];
+}
+
+function parseFormDate(value?: string | null) {
+  if (!value) {
+    return undefined;
+  }
+
+  const parsedDate = parseISO(value);
+  return Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate;
 }
 
 export function CreateInvoiceDialog({
@@ -204,22 +215,23 @@ export function CreateInvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[720px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent size="5xl" className="w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden p-0">
+        <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>Nueva Factura</DialogTitle>
           <DialogDescription>
             Agregue items, impuestos y pagos. Use &quot;Calcular&quot; para previsualizar totales antes de guardar.
           </DialogDescription>
         </DialogHeader>
+        <Separator />
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4">
-            {/* Client + Dollar */}
-            <div className="grid grid-cols-3 gap-3">
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-6 py-4">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
               <FormField control={form.control} name="client_id" render={({ field }) => (
-                <FormItem>
+                <FormItem className="min-w-0">
                   <FormLabel>Cliente *</FormLabel>
                   <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""}>
-                    <FormControl><SelectTrigger><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
+                    <FormControl><SelectTrigger className="w-full min-w-0"><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
                     <SelectContent>{clients.map((c) => (
                       <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
                     ))}</SelectContent>
@@ -239,39 +251,44 @@ export function CreateInvoiceDialog({
               <FormField control={form.control} name="dollar_date" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Fecha Tasa *</FormLabel>
-                  <FormControl><Input type="date" {...field} /></FormControl>
+                  <FormControl>
+                    <DatePicker
+                      value={parseFormDate(field.value)}
+                      onChange={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
+                      placeholder="Seleccionar fecha"
+                      className="h-9"
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )} />
+              </div>
+
+              <Separator />
+
+              <ItemsSection fields={itemsField.fields} append={itemsField.append} remove={itemsField.remove} control={form.control} services={services} />
+
+              <Separator />
+
+              <TaxesSection control={form.control} />
+
+              <Separator />
+
+              <PaymentsSection fields={paymentsField.fields} append={paymentsField.append} remove={paymentsField.remove} control={form.control} accounts={accounts} paymentMethods={paymentMethods} />
+
+              <Separator />
+
+              <div className="space-y-3">
+                <Button type="button" variant="outline" className="w-full" onClick={handleCalculate} disabled={calculateMutation.isPending}>
+                  {calculateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calculator className="mr-2 h-4 w-4" />}
+                  Calcular Totales
+                </Button>
+                {calcResult && <CalculatePreview result={calcResult} />}
+              </div>
             </div>
 
             <Separator />
-
-            {/* Items */}
-            <ItemsSection fields={itemsField.fields} append={itemsField.append} remove={itemsField.remove} control={form.control} services={services} />
-
-            <Separator />
-
-            {/* Taxes */}
-            <TaxesSection control={form.control} />
-
-            <Separator />
-
-            {/* Payments */}
-            <PaymentsSection fields={paymentsField.fields} append={paymentsField.append} remove={paymentsField.remove} control={form.control} accounts={accounts} paymentMethods={paymentMethods} />
-
-            <Separator />
-
-            {/* Calculate button + result */}
-            <div className="space-y-3">
-              <Button type="button" variant="outline" className="w-full" onClick={handleCalculate} disabled={calculateMutation.isPending}>
-                {calculateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calculator className="mr-2 h-4 w-4" />}
-                Calcular Totales
-              </Button>
-              {calcResult && <CalculatePreview result={calcResult} />}
-            </div>
-
-            <DialogFooter>
+            <DialogFooter className="px-6 py-4 sm:justify-end">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
               <Button type="submit" className="bg-petroleo hover:bg-petroleo/90" disabled={isLoading || !calcResult}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -303,13 +320,13 @@ function ItemsSection({ fields, append, remove, control, services }: {
         </Button>
       </div>
       {fields.map((field, idx) => (
-        <div key={field.id} className="grid grid-cols-12 gap-2 items-end rounded-md border p-2">
-          <div className="col-span-4">
+        <div key={field.id} className="grid grid-cols-1 gap-2 rounded-md border p-2 lg:grid-cols-12 lg:items-end">
+          <div className="min-w-0 lg:col-span-4">
             <FormField control={control} name={`items.${idx}.service_id`} render={({ field: f }) => (
-              <FormItem>
+              <FormItem className="min-w-0">
                 <FormLabel className="text-xs">Servicio</FormLabel>
                 <Select onValueChange={(v) => f.onChange(Number(v))} value={f.value?.toString() ?? ""}>
-                  <FormControl><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="h-8 w-full min-w-0 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
                   <SelectContent>{services.map((s) => (
                     <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
                   ))}</SelectContent>
@@ -317,28 +334,28 @@ function ItemsSection({ fields, append, remove, control, services }: {
               </FormItem>
             )} />
           </div>
-          <div className="col-span-2">
+          <div className="lg:col-span-2">
             <FormField control={control} name={`items.${idx}.quantity`} render={({ field: f }) => (
               <FormItem><FormLabel className="text-xs">Cant.</FormLabel><FormControl>
                 <Input type="number" className="h-8 text-xs" value={f.value || ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
               </FormControl></FormItem>
             )} />
           </div>
-          <div className="col-span-2">
+          <div className="lg:col-span-2">
             <FormField control={control} name={`items.${idx}.exempt`} render={({ field: f }) => (
               <FormItem><FormLabel className="text-xs">Exento</FormLabel><FormControl>
                 <Input type="number" step="0.01" className="h-8 text-xs" value={f.value ?? ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
               </FormControl></FormItem>
             )} />
           </div>
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <FormField control={control} name={`items.${idx}.total`} render={({ field: f }) => (
               <FormItem><FormLabel className="text-xs">Total</FormLabel><FormControl>
                 <Input type="number" step="0.01" className="h-8 text-xs" value={f.value || ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
               </FormControl></FormItem>
             )} />
           </div>
-          <div className="col-span-1 flex justify-center">
+          <div className="flex justify-end lg:col-span-1 lg:justify-center">
             {fields.length > 1 && (
               <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(idx)}><Trash2 className="h-3 w-3" /></Button>
             )}
@@ -353,7 +370,7 @@ function TaxesSection({ control }: { control: ReturnType<typeof useForm<InvoiceF
   return (
     <div className="space-y-2">
       <span className="text-sm font-semibold">Impuestos</span>
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
         {KNOWN_TAXES.map((tax, idx) => (
           <FormField key={tax.tax_id} control={control} name={`taxes.${idx}.enabled`} render={({ field }) => (
             <FormItem className="flex items-center gap-2 space-y-0 rounded-md border p-3">
@@ -388,13 +405,13 @@ function PaymentsSection({ fields, append, remove, control, accounts, paymentMet
         </Button>
       </div>
       {fields.map((field, idx) => (
-        <div key={field.id} className="grid grid-cols-12 gap-2 items-end rounded-md border p-2">
-          <div className="col-span-3">
+        <div key={field.id} className="grid grid-cols-1 gap-2 rounded-md border p-2 lg:grid-cols-12 lg:items-end">
+          <div className="min-w-0 lg:col-span-3">
             <FormField control={control} name={`payments.${idx}.account_id`} render={({ field: f }) => (
-              <FormItem>
+              <FormItem className="min-w-0">
                 <FormLabel className="text-xs">Cuenta</FormLabel>
                 <Select onValueChange={(v) => f.onChange(Number(v))} value={f.value?.toString() ?? ""}>
-                  <FormControl><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="h-8 w-full min-w-0 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
                   <SelectContent>{accounts.map((a) => (
                     <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>
                   ))}</SelectContent>
@@ -402,12 +419,12 @@ function PaymentsSection({ fields, append, remove, control, accounts, paymentMet
               </FormItem>
             )} />
           </div>
-          <div className="col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             <FormField control={control} name={`payments.${idx}.payment_method_id`} render={({ field: f }) => (
-              <FormItem>
+              <FormItem className="min-w-0">
                 <FormLabel className="text-xs">Método</FormLabel>
                 <Select onValueChange={(v) => f.onChange(Number(v))} value={f.value?.toString() ?? ""}>
-                  <FormControl><SelectTrigger className="h-8 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
+                  <FormControl><SelectTrigger className="h-8 w-full min-w-0 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
                   <SelectContent>{paymentMethods.map((m) => (
                     <SelectItem key={m.id} value={String(m.id)}>{m.name}</SelectItem>
                   ))}</SelectContent>
@@ -415,21 +432,21 @@ function PaymentsSection({ fields, append, remove, control, accounts, paymentMet
               </FormItem>
             )} />
           </div>
-          <div className="col-span-2">
+          <div className="lg:col-span-2">
             <FormField control={control} name={`payments.${idx}.amount`} render={({ field: f }) => (
               <FormItem><FormLabel className="text-xs">Monto</FormLabel><FormControl>
                 <Input type="number" step="0.01" className="h-8 text-xs" value={f.value || ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
               </FormControl></FormItem>
             )} />
           </div>
-          <div className="col-span-3">
+          <div className="lg:col-span-3">
             <FormField control={control} name={`payments.${idx}.reference`} render={({ field: f }) => (
               <FormItem><FormLabel className="text-xs">Referencia</FormLabel><FormControl>
                 <Input className="h-8 text-xs" placeholder="REF-..." {...f} value={f.value ?? ""} />
               </FormControl></FormItem>
             )} />
           </div>
-          <div className="col-span-1 flex justify-center">
+          <div className="flex justify-end lg:col-span-1 lg:justify-center">
             {fields.length > 1 && (
               <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(idx)}><Trash2 className="h-3 w-3" /></Button>
             )}
