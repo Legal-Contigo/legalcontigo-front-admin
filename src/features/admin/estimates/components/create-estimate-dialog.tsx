@@ -273,7 +273,7 @@ export function CreateEstimateDialog({
               <Separator />
 
               {/* Items */}
-              <ItemsSection fields={fields} append={append} remove={remove} control={form.control} services={services} />
+              <ItemsSection fields={fields} append={append} remove={remove} control={form.control} services={services} setValue={form.setValue} />
             </div>
 
             <Separator />
@@ -293,12 +293,13 @@ export function CreateEstimateDialog({
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-function ItemsSection({ fields, append, remove, control, services }: {
+function ItemsSection({ fields, append, remove, control, services, setValue }: {
   fields: { id: string }[];
   append: (v: EstimateFormValues["items"][0]) => void;
   remove: (i: number) => void;
   control: ReturnType<typeof useForm<EstimateFormValues>>["control"];
   services: { id: number; name: string }[];
+  setValue: ReturnType<typeof useForm<EstimateFormValues>>["setValue"];
 }) {
   return (
     <div className="space-y-2">
@@ -314,7 +315,12 @@ function ItemsSection({ fields, append, remove, control, services }: {
             <FormField control={control} name={`items.${idx}.service_id`} render={({ field: f }) => (
               <FormItem className="min-w-0">
                 <FormLabel className="text-xs">Servicio</FormLabel>
-                <Select onValueChange={(v) => f.onChange(v ? Number(v) : undefined)} value={f.value?.toString() ?? ""}>
+                <Select onValueChange={(v) => {
+                  const numVal = v ? Number(v) : undefined;
+                  f.onChange(numVal);
+                  const match = services.find((s) => s.id === numVal);
+                  setValue(`items.${idx}.service_name`, match?.name ?? "");
+                }} value={f.value?.toString() ?? ""}>
                   <FormControl><SelectTrigger className="h-8 w-full min-w-0 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
                   <SelectContent>{services.map((s) => (
                     <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
