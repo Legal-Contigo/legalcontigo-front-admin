@@ -15,6 +15,7 @@ import {
     BreadcrumbSeparator,
 } from "@/shared/components/ui/breadcrumb"
 import { ThemeToggle } from "@/shared/components/theme-toggle"
+import { getSidebarDefaultOpen, SIDEBAR_COOKIE_NAME } from "@/shared/lib/sidebar-state"
 
 export default async function LawyerLayout({
     children,
@@ -23,7 +24,7 @@ export default async function LawyerLayout({
 }) {
     const session = await auth();
     const cookieStore = await cookies();
-    const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+    const defaultOpen = getSidebarDefaultOpen(cookieStore.get(SIDEBAR_COOKIE_NAME)?.value);
 
     if (!session?.user) {
         redirect("/login");

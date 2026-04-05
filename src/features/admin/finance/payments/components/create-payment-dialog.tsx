@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { format, parseISO } from "date-fns";
 import { z } from "zod";
 import {
   Dialog,
@@ -30,6 +31,8 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { Button } from "@/shared/components/ui/button";
+import { Separator } from "@/shared/components/ui/separator";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 import { Loader2 } from "lucide-react";
 import { useAccountsList } from "@/shared/hooks/use-accounts";
 import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
@@ -52,6 +55,15 @@ interface CreatePaymentDialogProps {
   onSubmit: (data: PaymentFormValues) => void;
   isLoading?: boolean;
   editData?: (PaymentFormValues & { id: number }) | null;
+}
+
+function parseFormDate(value?: string | null) {
+  if (!value) {
+    return undefined;
+  }
+
+  const parsedDate = parseISO(value);
+  return Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate;
 }
 
 export function CreatePaymentDialog({
@@ -101,16 +113,18 @@ export function CreatePaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[520px]">
-        <DialogHeader>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-160 max-h-[90vh] flex flex-col overflow-hidden p-0">
+        <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>{isEdit ? "Editar Pago" : "Nuevo Pago"}</DialogTitle>
           <DialogDescription>
             {isEdit ? "Modifique los datos del pago." : "Registre un nuevo pago."}
           </DialogDescription>
         </DialogHeader>
+        <Separator />
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="amount"
@@ -143,20 +157,20 @@ export function CreatePaymentDialog({
                   </FormItem>
                 )}
               />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="account_id"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-w-0">
                     <FormLabel>Cuenta</FormLabel>
                     <Select
                       onValueChange={(v) => field.onChange(v ? Number(v) : null)}
                       value={field.value?.toString() ?? ""}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full min-w-0">
                           <SelectValue placeholder="Seleccionar..." />
                         </SelectTrigger>
                       </FormControl>
@@ -176,14 +190,14 @@ export function CreatePaymentDialog({
                 control={form.control}
                 name="payment_method_id"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-w-0">
                     <FormLabel>Método de Pago</FormLabel>
                     <Select
                       onValueChange={(v) => field.onChange(v ? Number(v) : null)}
                       value={field.value?.toString() ?? ""}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full min-w-0">
                           <SelectValue placeholder="Seleccionar..." />
                         </SelectTrigger>
                       </FormControl>
@@ -199,8 +213,8 @@ export function CreatePaymentDialog({
                   </FormItem>
                 )}
               />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
                 name="dollar"
@@ -227,27 +241,40 @@ export function CreatePaymentDialog({
                   <FormItem>
                     <FormLabel>Fecha Tasa *</FormLabel>
                     <FormControl>
-                      <Input type="date" {...field} />
+                      <DatePicker
+                        value={parseFormDate(field.value)}
+                        onChange={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
+                        placeholder="Seleccionar fecha"
+                        className="h-10"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Descripción</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Descripción opcional..."
+                        rows={4}
+                        className="resize-none"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Descripción</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Descripción opcional..." rows={2} {...field} value={field.value ?? ""} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <DialogFooter>
+            <Separator />
+            <DialogFooter className="px-6 py-4 sm:justify-end">
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>

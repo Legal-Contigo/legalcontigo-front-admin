@@ -10,6 +10,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Bell } from "lucide-react";
 import { NewCaseButton } from "@/shared/components/new-case-button";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
+import { getSidebarDefaultOpen, SIDEBAR_COOKIE_NAME } from "@/shared/lib/sidebar-state";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -26,7 +27,7 @@ export default async function AdminLayout({
 }) {
     const session = await auth();
     const cookieStore = await cookies();
-    const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+    const defaultOpen = getSidebarDefaultOpen(cookieStore.get(SIDEBAR_COOKIE_NAME)?.value);
 
     if (!session?.user) {
         redirect("/login");

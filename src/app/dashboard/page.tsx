@@ -7,14 +7,18 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/shared/components/ui/sidebar"
+import { getSidebarDefaultOpen, SIDEBAR_COOKIE_NAME } from "@/shared/lib/sidebar-state"
 
 import data from "./data.json"
 
 import { auth } from "@/shared/lib/auth"
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
 export default async function Page() {
   const session = await auth()
+  const cookieStore = await cookies()
+  const defaultOpen = getSidebarDefaultOpen(cookieStore.get(SIDEBAR_COOKIE_NAME)?.value)
 
   if (!session?.user) {
     redirect("/login")
@@ -22,6 +26,7 @@ export default async function Page() {
 
   return (
     <SidebarProvider
+      defaultOpen={defaultOpen}
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
