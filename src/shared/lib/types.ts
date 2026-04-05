@@ -3,11 +3,17 @@
 export type UserRole = "master" | "admin" | "abogado" | "sin_rol";
 
 export type CaseStatus =
-    | "por_asignar"   // Nuevo caso, esperando triaje y asignación
-    | "asignado"      // Asignado a abogado, esperando aceptación
-    | "recibido"      // Abogado aceptó el caso (genera timestamp)
-    | "en_llamada"    // Coordinando/en llamada con cliente
-    | "finalizado";   // Caso cerrado con reporte
+    | "por_asignar"        // 1 - Nuevo caso, esperando triaje y asignación
+    | "asignado"           // 2 - Asignado a abogado, esperando aceptación
+    | "recibido"           // 3 - Abogado aceptó el caso (genera timestamp)
+    | "en_llamada"         // 4 - Coordinando/en llamada con cliente
+    | "finalizado"         // 5 - Caso cerrado con reporte
+    | "cancelado"          // 6 - Caso cancelado
+    | "rechazado"          // 7 - Caso rechazado
+    | "transferido"        // 8 - Caso transferido a otro abogado
+    | "enviar_presupuesto" // 9 - Enviar presupuesto (sub-caso)
+    | "en_espera_aprobacion" // 10 - En espera de aprobación (sub-caso)
+    | "en_ejecucion";      // 11 - En ejecución (sub-caso)
 
 export type Priority = "baja" | "media" | "alta";
 

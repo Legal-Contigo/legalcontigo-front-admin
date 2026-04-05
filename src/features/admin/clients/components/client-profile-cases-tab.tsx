@@ -21,6 +21,12 @@ const STATUS_BORDER_MAP: Record<string, string> = {
   recibido: "border-l-petroleo dark:border-l-primary",
   en_llamada: "border-l-gold-dark",
   finalizado: "border-l-success",
+  cancelado: "border-l-destructive",
+  rechazado: "border-l-destructive",
+  transferido: "border-l-info",
+  enviar_presupuesto: "border-l-warning",
+  en_espera_aprobacion: "border-l-gold-dark",
+  en_ejecucion: "border-l-petroleo dark:border-l-primary",
 };
 
 export function ClientProfileCasesTab({ cases }: ClientProfileCasesTabProps) {

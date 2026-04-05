@@ -505,14 +505,37 @@ export interface ApiPayment {
   code: string;
   reference: string | null;
   amount: string | number;
-  account_id: number | null;
   account: string | null;
-  payment_method_id: number | null;
+  bank: string | null;
   payment_method: string | null;
   date_payment: string | null;
   dollar: string | number;
   dollar_date: string | null;
   description: string | null;
+}
+
+export interface ApiPaymentDetail {
+  id: number;
+  code: string;
+  reference: string | null;
+  amount: string | number;
+  account: { id: number; name: string; nro_account: string | null } | null;
+  bank: { id: number; name: string; code: string } | null;
+  payment_method: { id: number; name: string } | null;
+  date_payment: string | null;
+  dollar: string | number;
+  dollar_date: string | null;
+  description: string | null;
+  invoices: ApiPaymentInvoice[] | null;
+}
+
+export interface ApiPaymentInvoice {
+  id: number;
+  number: string;
+  nro_control: string;
+  amount_used: number;
+  amount_invoice: number;
+  igtf: number;
 }
 
 export interface CreatePaymentRequest {
@@ -527,13 +550,18 @@ export interface CreatePaymentRequest {
 
 export interface UpdatePaymentRequest extends Partial<CreatePaymentRequest> {}
 
-export interface PaymentsParams extends PaginationParams {}
+export interface PaymentsParams extends PaginationParams {
+  search?: string;
+  payment_method_id?: number;
+  account_id?: number;
+}
 
 // ─── Payment Methods ──────────────────────────────────────────────────────────
 export interface ApiPaymentMethod {
   id: number;
   name: string;
   is_active?: boolean;
+  has_igtf?: boolean;
 }
 
 export interface CreatePaymentMethodRequest {
@@ -546,3 +574,261 @@ export interface UpdatePaymentMethodRequest {
 }
 
 export interface PaymentMethodsParams extends PaginationParams {}
+
+// ─── Services ─────────────────────────────────────────────────────────────────
+export interface ApiService {
+  id: number;
+  code: string;
+  name: string;
+  is_active: boolean;
+}
+
+export interface ServicesParams extends PaginationParams {
+  search?: string;
+}
+
+// ─── Taxes ────────────────────────────────────────────────────────────────────
+export type TaxCalculation = "ADD" | "LESS";
+export type TaxType = "IVA" | "ISLR" | "MUNICIPAL";
+
+export interface ApiTax {
+  id: number;
+  name: string;
+  percentage: number;
+  type: TaxType;
+  calculation: TaxCalculation;
+  is_active: boolean;
+}
+
+export interface TaxesParams extends PaginationParams {
+  search?: string;
+}
+
+// ─── Invoices ─────────────────────────────────────────────────────────────────
+export interface ApiInvoice {
+  id: number;
+  number: string;
+  nro_control: string;
+  series: string | null;
+  client: string | null;
+  total: string | number;
+  total_to_pay: string | number;
+  cancelled: boolean;
+  printed: boolean;
+  date: string;
+  is_paid: boolean;
+}
+
+export interface ApiInvoiceItem {
+  description: string;
+  quantity: number;
+  exempt: number;
+  total: number;
+}
+
+export interface ApiInvoicePayment {
+  id: number;
+  code: string | null;
+  reference: string | null;
+  account: string | null;
+  nro_account: string | null;
+  method_payment: string | null;
+  amount: number;
+  igtf: number;
+}
+
+export interface ApiInvoiceTax {
+  id: number;
+  name: string | null;
+  percentage: number;
+  amount: number;
+}
+
+export interface ApiInvoiceDetail {
+  id: number;
+  number: string;
+  nro_control: string;
+  series: string | null;
+  client_id: number;
+  client_name: string | null;
+  sub_total: string | number;
+  exempt_amount: string | number;
+  base_amount: string | number;
+  total: string | number;
+  total_to_pay: string | number;
+  dollar: string | number;
+  dollar_date: string | null;
+  cancelled: boolean;
+  printed: boolean;
+  items: ApiInvoiceItem[];
+  payments: ApiInvoicePayment[];
+  taxes: ApiInvoiceTax[];
+}
+
+export interface CreateInvoiceItemPayload {
+  service_id: number;
+  quantity: number;
+  exempt: number;
+  total: number;
+}
+
+export interface CreateInvoicePaymentPayload {
+  payment_id?: number;
+  account_id?: number;
+  payment_method_id?: number;
+  amount: number;
+  reference?: string;
+  igtf: number;
+}
+
+export interface CreateInvoiceTaxPayload {
+  tax_id: number;
+  percentage: number;
+  base_amount: number;
+  amount: number;
+}
+
+export interface CreateInvoiceRequest {
+  client_id: number;
+  sub_total: number;
+  exempt_amount: number;
+  base_amount: number;
+  total: number;
+  total_to_pay: number;
+  dollar: number;
+  dollar_date: string;
+  payments: CreateInvoicePaymentPayload[];
+  items: CreateInvoiceItemPayload[];
+  taxes?: CreateInvoiceTaxPayload[];
+}
+
+export interface UpdateInvoiceRequest {
+  number?: string;
+  nro_control?: string;
+  series?: string;
+  client_id?: number;
+  sub_total?: number;
+  exempt_amount?: number;
+  base_amount?: number;
+  total?: number;
+  total_to_pay?: number;
+  cancelled?: boolean;
+  printed?: boolean;
+}
+
+export interface InvoicesParams extends PaginationParams {
+  search?: string;
+  client_id?: number;
+  cancelled?: boolean;
+}
+
+// ─── Invoice Calculate ────────────────────────────────────────────────────────
+export interface CalculateInvoiceItem {
+  total: number;
+  exempt?: number;
+}
+
+export interface CalculateInvoiceTax {
+  tax_id: number;
+  percentage?: number;
+}
+
+export interface CalculateInvoicePayment {
+  payment_id?: number;
+  account_id?: number;
+  payment_method_id?: number;
+  amount: number;
+  reference?: string;
+}
+
+export interface CalculateInvoiceRequest {
+  items: CalculateInvoiceItem[];
+  taxes?: CalculateInvoiceTax[];
+  payments?: CalculateInvoicePayment[];
+  dollar: number;
+}
+
+export interface CalculateInvoiceResponse {
+  data: {
+    sub_total: number;
+    exempt_amount: number;
+    base_amount: number;
+    taxes: { tax_id: number; name: string; percentage: number; amount: number; calculation: TaxCalculation }[];
+    payments: { payment_id: number | null; payment_method_id: number; name: string; amount: number; has_igtf: boolean; igtf: number }[];
+    total_igtf: number;
+    total: number;
+    total_to_pay: number;
+    total_dollar: number;
+    dollar: number;
+  };
+}
+
+// ─── Estimates (Presupuestos) ─────────────────────────────────────────────────
+export type EstimateStatus = 1 | 2 | 3; // 1=Pendiente, 2=En proceso, 3=Aceptado
+
+export interface ApiEstimate {
+  id: number;
+  code: string;
+  lawyer: string;
+  currency: number;
+  currency_date: string | null;
+  description: string | null;
+  subject: string;
+  come_from_case: string | null;
+  belong_to_case: string | null;
+  status: EstimateStatus;
+  amount: number;
+  amount_usd: number;
+  created_at: string;
+}
+
+export interface ApiEstimateItem {
+  id: number;
+  service_id: number;
+  service_name: string;
+  quantity: number;
+  amount: number;
+  description: string | null;
+}
+
+export interface ApiEstimateDetail {
+  id: number;
+  code: string;
+  lawyer: unknown; // LawyersResource object
+  currency: number;
+  currency_date: string | null;
+  description: string | null;
+  status: EstimateStatus;
+  subject: string;
+  come_from_case: { id: number; code: string } | null;
+  belong_to_case: { id: number; code: string } | null;
+  amount: number;
+  amount_usd: number;
+  items: ApiEstimateItem[];
+  created_at: string;
+}
+
+export interface CreateEstimateItemPayload {
+  service_id?: number | null;
+  service_name?: string;
+  quantity: number;
+  amount: number;
+  description?: string | null;
+}
+
+export interface CreateEstimateRequest {
+  lawyer_id: number;
+  client_id: number;
+  subject_id: number;
+  currency: number;
+  currency_date: string;
+  come_from_case: number;
+  description?: string | null;
+  items: CreateEstimateItemPayload[];
+}
+
+export interface EstimatesParams extends PaginationParams {
+  search?: string;
+  lawyer_id?: number;
+  status?: EstimateStatus;
+}

@@ -16,12 +16,12 @@ export const CASE_STATUS_OPTIONS = [
   { value: 3, label: "Recibido", uiStatus: "recibido" as const },
   { value: 4, label: "En llamada", uiStatus: "en_llamada" as const },
   { value: 5, label: "Finalizado", uiStatus: "finalizado" as const },
-  { value: 6, label: "Cancelado" },
-  { value: 7, label: "Rechazado" },
-  { value: 8, label: "Transferido" },
-  { value: 9, label: "Enviar presupuesto" },
-  { value: 10, label: "En espera de aprobación" },
-  { value: 11, label: "En ejecución" },
+  { value: 6, label: "Cancelado", uiStatus: "cancelado" as const },
+  { value: 7, label: "Rechazado", uiStatus: "rechazado" as const },
+  { value: 8, label: "Transferido", uiStatus: "transferido" as const },
+  { value: 9, label: "Enviar presupuesto", uiStatus: "enviar_presupuesto" as const },
+  { value: 10, label: "En espera de aprobación", uiStatus: "en_espera_aprobacion" as const },
+  { value: 11, label: "En ejecución", uiStatus: "en_ejecucion" as const },
 ] as const;
 
 export function mapApiPriorityToUi(priority: string | null): Priority | null {
@@ -51,6 +51,20 @@ export function mapApiStatusToUi(status: string | null): CaseStatus | null {
       return "en_llamada";
     case "finalizado":
       return "finalizado";
+    case "cancelado":
+      return "cancelado";
+    case "rechazado":
+      return "rechazado";
+    case "transferido":
+      return "transferido";
+    case "enviar presupuesto":
+      return "enviar_presupuesto";
+    case "en espera de aprobación":
+    case "en espera de aprobacion":
+      return "en_espera_aprobacion";
+    case "en ejecución":
+    case "en ejecucion":
+      return "en_ejecucion";
     default:
       return null;
   }

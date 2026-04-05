@@ -14,6 +14,9 @@ import type {
   AccountsParams,
   PaymentsParams,
   PaymentMethodsParams,
+  InvoicesParams,
+  EstimatesParams,
+  ServicesParams,
 } from "@/shared/lib/api/types";
 
 export const queryKeys = {
@@ -170,5 +173,35 @@ export const queryKeys = {
       [...queryKeys.paymentMethods.lists(), params ?? {}] as const,
     detail: (id: string | number) =>
       [...queryKeys.paymentMethods.all, "detail", id] as const,
+  },
+
+  // ─── Invoices ─────────────────────────────────────────────
+  invoices: {
+    all: ["invoices"] as const,
+    lists: () => [...queryKeys.invoices.all, "list"] as const,
+    list: (params?: InvoicesParams) =>
+      [...queryKeys.invoices.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.invoices.all, "detail", id] as const,
+  },
+
+  // ─── Estimates ────────────────────────────────────────────
+  estimates: {
+    all: ["estimates"] as const,
+    lists: () => [...queryKeys.estimates.all, "list"] as const,
+    list: (params?: EstimatesParams) =>
+      [...queryKeys.estimates.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.estimates.all, "detail", id] as const,
+  },
+
+  // ─── Services ─────────────────────────────────────────────
+  services: {
+    all: ["services"] as const,
+    lists: () => [...queryKeys.services.all, "list"] as const,
+    list: (params?: ServicesParams) =>
+      [...queryKeys.services.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.services.all, "detail", id] as const,
   },
 } as const;

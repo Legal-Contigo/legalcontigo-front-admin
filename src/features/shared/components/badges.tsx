@@ -60,6 +60,30 @@ const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
         label: "Finalizado",
         className: "bg-success/15 text-success hover:bg-success/25 border-success/25",
     },
+    cancelado: {
+        label: "Cancelado",
+        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
+    },
+    rechazado: {
+        label: "Rechazado",
+        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
+    },
+    transferido: {
+        label: "Transferido",
+        className: "bg-info/15 text-info hover:bg-info/25 border-info/25",
+    },
+    enviar_presupuesto: {
+        label: "Enviar Presupuesto",
+        className: "bg-warning/15 text-warning hover:bg-warning/25 border-warning/25",
+    },
+    en_espera_aprobacion: {
+        label: "En Espera",
+        className: "bg-gold-dark/15 text-gold-dark hover:bg-gold-dark/25 border-gold-dark/25",
+    },
+    en_ejecucion: {
+        label: "En Ejecución",
+        className: "bg-petroleo/15 text-petroleo hover:bg-petroleo/25 border-petroleo/25",
+    },
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
