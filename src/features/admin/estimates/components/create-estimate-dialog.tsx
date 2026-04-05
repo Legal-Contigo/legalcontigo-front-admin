@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { format, parseISO } from "date-fns";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -30,8 +31,13 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { Button } from "@/shared/components/ui/button";
+import { Separator } from "@/shared/components/ui/separator";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useServicesList } from "@/shared/hooks/use-services";
+import type { CreateEstimateRequest } from "@/shared/lib/api/types";
+
+// ─── Schema ───────────────────────────────────────────────────────────────────
 
 const estimateItemSchema = z.object({
   service_id: z.number().optional(),
@@ -54,35 +60,40 @@ const estimateFormSchema = z.object({
 
 type EstimateFormValues = z.infer<typeof estimateFormSchema>;
 
-interface LawyerOption {
-  id: string | number;
-  name: string;
-}
+// ─── Props ────────────────────────────────────────────────────────────────────
 
-interface ClientOption {
-  id: string | number;
-  name: string;
-}
-
-interface SubjectOption {
-  id: number | string;
-  name: string;
-}
-
-interface CaseOption {
-  id: number | string;
-  code: string;
-}
+interface LawyerOption { id: string | number; name: string }
+interface ClientOption { id: string | number; name: string }
+interface SubjectOption { id: number | string; name: string }
+interface CaseOption { id: number | string; code: string }
 
 interface CreateEstimateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: EstimateFormValues) => void;
+  onSubmit: (data: CreateEstimateRequest) => void;
   isLoading?: boolean;
   lawyers: LawyerOption[];
   clients: ClientOption[];
   subjects: SubjectOption[];
   cases: CaseOption[];
+  /** Pre-fill fields when opened from a case detail */
+  defaults?: {
+    lawyer_id?: number;
+    client_id?: number;
+    subject_id?: number;
+    come_from_case?: number;
+  };
+  /** Fields that should be read-only (when opened from case detail) */
+  lockedFields?: {
+    client_id?: boolean;
+    come_from_case?: boolean;
+  };
+}
+
+function parseFormDate(value?: string | null) {
+  if (!value) return undefined;
+  const parsedDate = parseISO(value);
+  return Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate;
 }
 
 export function CreateEstimateDialog({
@@ -94,6 +105,8 @@ export function CreateEstimateDialog({
   clients,
   subjects,
   cases,
+  defaults,
+  lockedFields,
 }: CreateEstimateDialogProps) {
   const { data: servicesData } = useServicesList({ per_page: 100 });
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
@@ -101,12 +114,12 @@ export function CreateEstimateDialog({
   const form = useForm<EstimateFormValues>({
     resolver: zodResolver(estimateFormSchema),
     defaultValues: {
-      lawyer_id: undefined,
-      client_id: undefined,
-      subject_id: undefined,
+      lawyer_id: defaults?.lawyer_id ?? undefined,
+      client_id: defaults?.client_id ?? undefined,
+      subject_id: defaults?.subject_id ?? undefined,
       currency: 0,
-      currency_date: "",
-      come_from_case: undefined,
+      currency_date: new Date().toISOString().split("T")[0],
+      come_from_case: defaults?.come_from_case ?? undefined,
       description: "",
       items: [{ service_id: undefined, service_name: "", quantity: 1, amount: 0, description: "" }],
     },
@@ -117,148 +130,137 @@ export function CreateEstimateDialog({
     name: "items",
   });
 
+  const defaultFormValues = React.useMemo(() => ({
+    lawyer_id: defaults?.lawyer_id ?? undefined,
+    client_id: defaults?.client_id ?? undefined,
+    subject_id: defaults?.subject_id ?? undefined,
+    currency: 0,
+    currency_date: new Date().toISOString().split("T")[0],
+    come_from_case: defaults?.come_from_case ?? undefined,
+    description: "",
+    items: [{ service_id: undefined, service_name: "", quantity: 1, amount: 0, description: "" }] as EstimateFormValues["items"],
+  }), [defaults]);
+
+  // Reset when dialog closes; apply defaults when it opens
   React.useEffect(() => {
-    if (!open) {
-      form.reset();
+    if (open) {
+      form.reset(defaultFormValues);
     }
-  }, [open, form]);
+  }, [open, form, defaultFormValues]);
+
+  function handleFormSubmit(values: EstimateFormValues) {
+    onSubmit({
+      lawyer_id: values.lawyer_id,
+      client_id: values.client_id,
+      subject_id: values.subject_id,
+      currency: values.currency,
+      currency_date: values.currency_date,
+      come_from_case: values.come_from_case,
+      description: values.description ?? null,
+      items: values.items.map((i) => ({
+        service_id: i.service_id ?? null,
+        service_name: i.service_name,
+        quantity: i.quantity,
+        amount: i.amount,
+        description: i.description ?? null,
+      })),
+    });
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[640px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent size="4xl" className="w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden p-0">
+        <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>Nuevo Presupuesto</DialogTitle>
           <DialogDescription>
             Cree un presupuesto para servicios adicionales vinculado a un caso existente.
           </DialogDescription>
         </DialogHeader>
+        <Separator />
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="lawyer_id"
-                render={({ field }) => (
-                  <FormItem>
+          <form onSubmit={form.handleSubmit(handleFormSubmit)} className="flex flex-1 flex-col overflow-hidden">
+            <div className="flex-1 space-y-4 overflow-x-hidden overflow-y-auto px-6 py-4">
+              {/* Row 1: Abogado, Cliente, Caso Origen */}
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                <FormField control={form.control} name="lawyer_id" render={({ field }) => (
+                  <FormItem className="min-w-0">
                     <FormLabel>Abogado *</FormLabel>
                     <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {lawyers.map((l) => (
-                          <SelectItem key={l.id} value={String(l.id)}>{l.name}</SelectItem>
-                        ))}
-                      </SelectContent>
+                      <FormControl><SelectTrigger className="w-full min-w-0"><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
+                      <SelectContent>{lawyers.map((l) => (
+                        <SelectItem key={l.id} value={String(l.id)}>{l.name}</SelectItem>
+                      ))}</SelectContent>
                     </Select>
                     <FormMessage />
                   </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="client_id"
-                render={({ field }) => (
-                  <FormItem>
+                )} />
+                <FormField control={form.control} name="client_id" render={({ field }) => (
+                  <FormItem className="min-w-0">
                     <FormLabel>Cliente *</FormLabel>
-                    <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {clients.map((c) => (
-                          <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-                        ))}
-                      </SelectContent>
+                    <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""} disabled={lockedFields?.client_id}>
+                      <FormControl><SelectTrigger className="w-full min-w-0" disabled={lockedFields?.client_id}><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
+                      <SelectContent>{clients.map((c) => (
+                        <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
+                      ))}</SelectContent>
                     </Select>
                     <FormMessage />
                   </FormItem>
-                )}
-              />
-            </div>
+                )} />
+                <FormField control={form.control} name="come_from_case" render={({ field }) => (
+                  <FormItem className="min-w-0">
+                    <FormLabel>Caso Origen *</FormLabel>
+                    <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""} disabled={lockedFields?.come_from_case}>
+                      <FormControl><SelectTrigger className="w-full min-w-0" disabled={lockedFields?.come_from_case}><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
+                      <SelectContent>{cases.map((c) => (
+                        <SelectItem key={c.id} value={String(c.id)}>{c.code}</SelectItem>
+                      ))}</SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+              </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="subject_id"
-                render={({ field }) => (
-                  <FormItem>
+              {/* Row 2: Materia, Tasa, Fecha Tasa */}
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+                <FormField control={form.control} name="subject_id" render={({ field }) => (
+                  <FormItem className="min-w-0">
                     <FormLabel>Materia *</FormLabel>
                     <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {subjects.map((s) => (
-                          <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
-                        ))}
-                      </SelectContent>
+                      <FormControl><SelectTrigger className="w-full min-w-0"><SelectValue placeholder="Seleccionar..." /></SelectTrigger></FormControl>
+                      <SelectContent>{subjects.map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                      ))}</SelectContent>
                     </Select>
                     <FormMessage />
                   </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="come_from_case"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Caso Origen *</FormLabel>
-                    <Select onValueChange={(v) => field.onChange(Number(v))} value={field.value?.toString() ?? ""}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {cases.map((c) => (
-                          <SelectItem key={c.id} value={String(c.id)}>{c.code}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="currency"
-                render={({ field }) => (
+                )} />
+                <FormField control={form.control} name="currency" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Tasa de Cambio *</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        value={field.value || ""}
-                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)}
+                      <Input type="number" step="0.01" placeholder="36.50" value={field.value || ""} onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="currency_date" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Fecha Tasa *</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        value={parseFormDate(field.value)}
+                        onChange={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
+                        placeholder="Seleccionar fecha"
+                        className="h-9"
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="currency_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Fecha Tasa *</FormLabel>
-                    <FormControl>
-                      <Input type="date" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                )} />
+              </div>
 
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
+              {/* Descripción */}
+              <FormField control={form.control} name="description" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Descripción</FormLabel>
                   <FormControl>
@@ -266,118 +268,17 @@ export function CreateEstimateDialog({
                   </FormControl>
                   <FormMessage />
                 </FormItem>
-              )}
-            />
+              )} />
 
-            {/* Items */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <FormLabel className="text-sm font-semibold">Items / Servicios</FormLabel>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => append({ service_id: undefined, service_name: "", quantity: 1, amount: 0, description: "" })}
-                >
-                  <Plus className="mr-1 h-3 w-3" /> Agregar
-                </Button>
-              </div>
-              {fields.map((field, index) => (
-                <div key={field.id} className="grid grid-cols-12 gap-2 items-end rounded-md border p-3">
-                  <div className="col-span-4">
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.service_id`}
-                      render={({ field: f }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Servicio</FormLabel>
-                          <Select
-                            onValueChange={(v) => f.onChange(v ? Number(v) : undefined)}
-                            value={f.value?.toString() ?? ""}
-                          >
-                            <FormControl>
-                              <SelectTrigger className="h-8 text-xs">
-                                <SelectValue placeholder="Seleccionar..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {services.map((s) => (
-                                <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="col-span-2">
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.quantity`}
-                      render={({ field: f }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Cant.</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              className="h-8 text-xs"
-                              value={f.value || ""}
-                              onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="col-span-3">
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.amount`}
-                      render={({ field: f }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Monto</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.01"
-                              className="h-8 text-xs"
-                              value={f.value || ""}
-                              onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="col-span-2">
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.description`}
-                      render={({ field: f }) => (
-                        <FormItem>
-                          <FormLabel className="text-xs">Desc.</FormLabel>
-                          <FormControl>
-                            <Input className="h-8 text-xs" placeholder="Opcional" {...f} value={f.value ?? ""} />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="col-span-1 flex justify-center">
-                    {fields.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(index)}>
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
+              <Separator />
+
+              {/* Items */}
+              <ItemsSection fields={fields} append={append} remove={remove} control={form.control} services={services} />
             </div>
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                Cancelar
-              </Button>
+            <Separator />
+            <DialogFooter className="px-6 py-4 sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
               <Button type="submit" className="bg-petroleo hover:bg-petroleo/90" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Crear Presupuesto
@@ -387,5 +288,69 @@ export function CreateEstimateDialog({
         </Form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function ItemsSection({ fields, append, remove, control, services }: {
+  fields: { id: string }[];
+  append: (v: EstimateFormValues["items"][0]) => void;
+  remove: (i: number) => void;
+  control: ReturnType<typeof useForm<EstimateFormValues>>["control"];
+  services: { id: number; name: string }[];
+}) {
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold">Items / Servicios</span>
+        <Button type="button" variant="outline" size="sm" onClick={() => append({ service_id: undefined, service_name: "", quantity: 1, amount: 0, description: "" })}>
+          <Plus className="mr-1 h-3 w-3" /> Item
+        </Button>
+      </div>
+      {fields.map((field, idx) => (
+        <div key={field.id} className="grid grid-cols-1 gap-2 rounded-md border p-2 lg:grid-cols-12 lg:items-end">
+          <div className="min-w-0 lg:col-span-4">
+            <FormField control={control} name={`items.${idx}.service_id`} render={({ field: f }) => (
+              <FormItem className="min-w-0">
+                <FormLabel className="text-xs">Servicio</FormLabel>
+                <Select onValueChange={(v) => f.onChange(v ? Number(v) : undefined)} value={f.value?.toString() ?? ""}>
+                  <FormControl><SelectTrigger className="h-8 w-full min-w-0 text-xs"><SelectValue placeholder="..." /></SelectTrigger></FormControl>
+                  <SelectContent>{services.map((s) => (
+                    <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                  ))}</SelectContent>
+                </Select>
+              </FormItem>
+            )} />
+          </div>
+          <div className="lg:col-span-2">
+            <FormField control={control} name={`items.${idx}.quantity`} render={({ field: f }) => (
+              <FormItem><FormLabel className="text-xs">Cant.</FormLabel><FormControl>
+                <Input type="number" className="h-8 text-xs" value={f.value || ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
+              </FormControl></FormItem>
+            )} />
+          </div>
+          <div className="lg:col-span-3">
+            <FormField control={control} name={`items.${idx}.amount`} render={({ field: f }) => (
+              <FormItem><FormLabel className="text-xs">Monto</FormLabel><FormControl>
+                <Input type="number" step="0.01" className="h-8 text-xs" value={f.value || ""} onChange={(e) => f.onChange(e.target.value ? Number(e.target.value) : 0)} />
+              </FormControl></FormItem>
+            )} />
+          </div>
+          <div className="lg:col-span-2">
+            <FormField control={control} name={`items.${idx}.description`} render={({ field: f }) => (
+              <FormItem><FormLabel className="text-xs">Desc.</FormLabel><FormControl>
+                <Input className="h-8 text-xs" placeholder="Opcional" {...f} value={f.value ?? ""} />
+              </FormControl></FormItem>
+            )} />
+          </div>
+          <div className="flex justify-end lg:col-span-1 lg:justify-center">
+            {fields.length > 1 && (
+              <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(idx)}><Trash2 className="h-3 w-3" /></Button>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

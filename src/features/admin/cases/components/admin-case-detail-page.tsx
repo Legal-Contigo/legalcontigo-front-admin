@@ -36,6 +36,7 @@ import { CaseDetailAssignment } from "./case-detail-assignment";
 import { CaseDetailStatus } from "./case-detail-status";
 import { CaseDetailTimeline } from "./case-detail-timeline";
 import { CaseDetailRelations } from "./case-detail-relations";
+import { CaseDetailEstimates } from "./case-detail-estimates";
 
 interface AdminCaseDetailPageProps {
   caseId: string;
@@ -211,6 +212,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
             isPending={updateMutation.isPending}
           />
           <CaseDetailRelations caseDetail={caseDetail} />
+          <CaseDetailEstimates caseDetail={caseDetail} />
         </div>
 
         <div className="space-y-5">
