@@ -79,6 +79,17 @@ export interface ApiCaseTimelineItem {
   created_at: string | null;
 }
 
+export interface ApiCaseLawyerHistory {
+  id: number;
+  case: { id: number; code: string | null };
+  lawyer: { id: number; code_inpre: string | null; name: string | null };
+  since: string | null;
+  until: string | null;
+  observations: string | null;
+  created_by: string | null;
+  created_at: string | null;
+}
+
 export interface ApiCaseListClient {
   id: number;
   name: string | null;

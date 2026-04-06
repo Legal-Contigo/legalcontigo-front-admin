@@ -20,10 +20,12 @@ import { useSubjects } from "@/shared/hooks/use-catalogs";
 import {
   useAssignCaseLawyerMutation,
   useCaseApiDetail,
+  useCaseLawyerHistory,
   useCaseTimeline,
   useChangeCaseStatusMutation,
   useUpdateCaseMutation,
   mapCaseTimelineToFeedItems,
+  mapLawyerHistoryToFeedItems,
 } from "@/shared/hooks/use-cases";
 import { ApiError } from "@/shared/lib/api/client";
 import type { ApiSubject } from "@/shared/lib/api/types";
@@ -57,6 +59,7 @@ function getLawyerOptionValue(
 export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const { data, isLoading, error } = useCaseApiDetail(caseId);
   const { data: timelineResponse, isLoading: timelineLoading } = useCaseTimeline(caseId);
+  const { data: lawyerHistoryResponse } = useCaseLawyerHistory(caseId);
   const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
   const { data: subjectsResponse } = useSubjects({ remove_pagination: 1 });
   const updateMutation = useUpdateCaseMutation(caseId);
@@ -111,13 +114,18 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
 
   const timeline = React.useMemo(() => {
     const api = timelineResponse?.data ?? [];
+    const lawyerHistory = lawyerHistoryResponse?.data ?? [];
+    const lawyerItems = mapLawyerHistoryToFeedItems(lawyerHistory);
     if (api.length > 0) {
-      return [...localEvents, ...mapCaseTimelineToFeedItems(api)].sort(
+      return [...localEvents, ...mapCaseTimelineToFeedItems(api), ...lawyerItems].sort(
         (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
       );
     }
-    return caseDetail ? buildCaseActivityFeed(caseDetail, localEvents) : localEvents;
-  }, [caseDetail, localEvents, timelineResponse?.data]);
+    const base = caseDetail ? buildCaseActivityFeed(caseDetail, localEvents) : localEvents;
+    return [...base, ...lawyerItems].sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+    );
+  }, [caseDetail, localEvents, timelineResponse?.data, lawyerHistoryResponse?.data]);
 
   // Handlers
   async function handleSaveCase() {

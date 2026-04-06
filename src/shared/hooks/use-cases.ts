@@ -6,6 +6,7 @@ import {
   assignCaseLawyer,
   changeCaseStatus,
   getCase,
+  getCaseLawyerHistory,
   getCaseTimeline,
   getCases,
   getCasesActivity,
@@ -16,6 +17,7 @@ import { queryKeys } from "@/shared/lib/query-keys";
 import { useCasesStore } from "@/shared/stores/cases-store";
 import type {
   ApiCaseActivity,
+  ApiCaseLawyerHistory,
   ApiCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
@@ -86,6 +88,41 @@ export function useCaseTimeline(caseId: string) {
     queryKey: queryKeys.cases.timeline(caseId),
     queryFn: () => getCaseTimeline(caseId),
     enabled: Boolean(caseId),
+  });
+}
+
+export function useCaseLawyerHistory(caseId: string) {
+  return useQuery({
+    queryKey: queryKeys.cases.lawyerHistory(caseId),
+    queryFn: () => getCaseLawyerHistory(caseId),
+    enabled: Boolean(caseId),
+  });
+}
+
+export function mapLawyerHistoryToFeedItems(items: ApiCaseLawyerHistory[]) {
+  return items.map((item) => {
+    const lawyerName = item.lawyer?.name ?? "Desconocido";
+    const since = item.since ? new Date(item.since).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" }) : null;
+    const until = item.until ? new Date(item.until).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" }) : null;
+
+    let description = `Abogado: ${lawyerName}`;
+    if (since && until) {
+      description += ` · Desde ${since} hasta ${until}`;
+    } else if (since) {
+      description += ` · Desde ${since} (activo)`;
+    }
+    if (item.observations) {
+      description += ` — ${item.observations}`;
+    }
+
+    return {
+      id: `lawyer-history-${item.id}`,
+      title: until ? "Cambio de abogado" : "Abogado asignado",
+      description,
+      timestamp: item.created_at ?? item.since ?? new Date().toISOString(),
+      createdBy: item.created_by,
+      isMock: false,
+    };
   });
 }
 
