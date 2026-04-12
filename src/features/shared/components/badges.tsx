@@ -10,25 +10,27 @@ interface PriorityBadgeProps {
     className?: string;
 }
 
+const semanticBadgeBase = "border shadow-sm";
+
 const priorityConfig: Record<Priority, { label: string; className: string }> = {
     baja: {
         label: "Baja",
-        className: "bg-success/50 text-white hover:bg-success/25 border-success/25",
+        className: "bg-emerald-100/95 text-emerald-950 border-emerald-300/80 dark:bg-emerald-500/20 dark:text-emerald-100 dark:border-emerald-400/35",
     },
     media: {
         label: "Media",
-        className: "bg-warning/15 text- hover:bg-warning/25 border-warning/25",
+        className: "bg-amber-100/95 text-amber-950 border-amber-300/80 dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/35",
     },
     alta: {
         label: "Alta",
-        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
+        className: "bg-rose-100/95 text-rose-950 border-rose-300/80 dark:bg-rose-500/20 dark:text-rose-100 dark:border-rose-400/35",
     },
 };
 
 export function PriorityBadge({ priority, className }: PriorityBadgeProps) {
     const config = priorityConfig[priority];
     return (
-        <Badge variant="outline" className={cn(config.className, className)}>
+        <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
             {config.label}
         </Badge>
     );
@@ -42,54 +44,54 @@ interface StatusBadgeProps {
 const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
     por_asignar: {
         label: "Sin Asignar",
-        className: "bg-muted-foreground/15 text-muted-foreground hover:bg-muted-foreground/25 border-muted-foreground/25",
+        className: "bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20",
     },
     asignado: {
         label: "Asignado",
-        className: "bg-info/50 text-white hover:bg-info/25 border-info/25",
+        className: "bg-cyan-100/95 text-cyan-950 border-cyan-300/80 dark:bg-cyan-400/18 dark:text-cyan-100 dark:border-cyan-300/30",
     },
     recibido: {
         label: "Recibido",
-        className: "bg-petroleo/15 text-petroleo hover:bg-petroleo/25 border-petroleo/25",
+        className: "bg-teal-100/95 text-teal-950 border-teal-300/80 dark:bg-teal-400/18 dark:text-teal-100 dark:border-teal-300/30",
     },
     en_llamada: {
         label: "En Llamada",
-        className: "bg-warning/15 text-warning hover:bg-warning/25 border-warning/25",
+        className: "bg-amber-100/95 text-amber-950 border-amber-300/80 dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/35",
     },
     finalizado: {
         label: "Finalizado",
-        className: "bg-success/15 text-success hover:bg-success/25 border-success/25",
+        className: "bg-emerald-100/95 text-emerald-950 border-emerald-300/80 dark:bg-emerald-500/20 dark:text-emerald-100 dark:border-emerald-400/35",
     },
     cancelado: {
         label: "Cancelado",
-        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
+        className: "bg-rose-100/95 text-rose-950 border-rose-300/80 dark:bg-rose-500/20 dark:text-rose-100 dark:border-rose-400/35",
     },
     rechazado: {
         label: "Rechazado",
-        className: "bg-destructive/15 text-destructive hover:bg-destructive/25 border-destructive/25",
+        className: "bg-rose-100/95 text-rose-950 border-rose-300/80 dark:bg-rose-500/20 dark:text-rose-100 dark:border-rose-400/35",
     },
     transferido: {
         label: "Transferido",
-        className: "bg-info/15 text-info hover:bg-info/25 border-info/25",
+        className: "bg-sky-100/95 text-sky-950 border-sky-300/80 dark:bg-sky-400/18 dark:text-sky-100 dark:border-sky-300/30",
     },
     enviar_presupuesto: {
         label: "Enviar Presupuesto",
-        className: "bg-warning/15 text-warning hover:bg-warning/25 border-warning/25",
+        className: "bg-yellow-100/95 text-yellow-950 border-yellow-300/80 dark:bg-yellow-400/20 dark:text-yellow-100 dark:border-yellow-300/35",
     },
     en_espera_aprobacion: {
         label: "En Espera",
-        className: "bg-gold-dark/15 text-gold-dark hover:bg-gold-dark/25 border-gold-dark/25",
+        className: "bg-orange-100/95 text-orange-950 border-orange-300/80 dark:bg-orange-400/20 dark:text-orange-100 dark:border-orange-300/35",
     },
     en_ejecucion: {
         label: "En Ejecución",
-        className: "bg-petroleo/15 text-petroleo hover:bg-petroleo/25 border-petroleo/25",
+        className: "bg-indigo-100/95 text-indigo-950 border-indigo-300/80 dark:bg-indigo-400/18 dark:text-indigo-100 dark:border-indigo-300/30",
     },
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
     const config = statusConfig[status];
     return (
-        <Badge variant="outline" className={cn(config.className, className)}>
+        <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
             {config.label}
         </Badge>
     );
@@ -103,41 +105,48 @@ interface SubjectBadgeProps {
 const subjectConfig: Record<CaseSubject, { label: string; className: string }> = {
     civil: {
         label: "Civil",
-        className: "bg-sky-500/20 text-sky-700 hover:bg-sky-500/30 border-sky-500/30",
+        className: "bg-sky-100/95 text-sky-950 border-sky-300/80 dark:bg-sky-400/18 dark:text-sky-100 dark:border-sky-300/30",
     },
     laboral: {
         label: "Laboral",
-        className: "bg-amber-500/20 text-amber-700 hover:bg-amber-500/30 border-amber-500/30",
+        className: "bg-amber-100/95 text-amber-950 border-amber-300/80 dark:bg-amber-400/20 dark:text-amber-100 dark:border-amber-300/35",
     },
     mercantil: {
         label: "Mercantil",
-        className: "bg-teal-500/20 text-teal-700 hover:bg-teal-500/30 border-teal-500/30",
+        className: "bg-teal-100/95 text-teal-950 border-teal-300/80 dark:bg-teal-400/18 dark:text-teal-100 dark:border-teal-300/30",
     },
     penal: {
         label: "Penal",
-        className: "bg-rose-500/20 text-rose-700 hover:bg-rose-500/30 border-rose-500/30",
+        className: "bg-rose-100/95 text-rose-950 border-rose-300/80 dark:bg-rose-500/20 dark:text-rose-100 dark:border-rose-400/35",
     },
     familiar: {
         label: "Familiar",
-        className: "bg-pink-500/20 text-pink-700 hover:bg-pink-500/30 border-pink-500/30",
+        className: "bg-pink-100/95 text-pink-950 border-pink-300/80 dark:bg-pink-400/18 dark:text-pink-100 dark:border-pink-300/30",
     },
     otro: {
         label: "Otro",
-        className: "bg-gray-500/20 text-gray-600 hover:bg-gray-500/30 border-gray-500/30",
+        className: "bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20",
     },
 };
 
 export function SubjectBadge({ subject, className }: SubjectBadgeProps) {
     if (!subject) {
         return (
-            <Badge variant="outline" className={cn("bg-gray-500/10 text-gray-400 border-dashed border-gray-300", className)}>
+            <Badge
+                variant="outline"
+                className={cn(
+                    semanticBadgeBase,
+                    "bg-card/95 text-card-foreground border-dashed border-border/80 dark:bg-card/90 dark:text-card-foreground dark:border-border",
+                    className,
+                )}
+            >
                 Sin clasificar
             </Badge>
         );
     }
     const config = subjectConfig[subject];
     return (
-        <Badge variant="outline" className={cn(config.className, className)}>
+        <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
             {config.label}
         </Badge>
     );

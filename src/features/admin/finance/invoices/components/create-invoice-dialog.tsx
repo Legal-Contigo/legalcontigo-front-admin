@@ -111,11 +111,17 @@ export function CreateInvoiceDialog({
 
               <Separator />
 
-              <ItemsSection fields={itemsField.fields} append={itemsField.append} remove={itemsField.remove} control={form.control} services={services} />
+              <InvoiceItemsSection
+                fields={itemsField.fields}
+                append={itemsField.append}
+                remove={itemsField.remove}
+                control={form.control}
+                services={services}
+              />
 
               <Separator />
 
-              <TaxesSection control={form.control} />
+              <InvoiceTaxesSection control={form.control} />
 
               <Separator />
 
@@ -138,7 +144,7 @@ export function CreateInvoiceDialog({
                   {calculateMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calculator className="mr-2 h-4 w-4" />}
                   Calcular Totales
                 </Button>
-                {calcResult && <CalculatePreview result={calcResult} />}
+                {calcResult ? <InvoiceCalculatePreview result={calcResult} /> : null}
               </div>
             </div>
 

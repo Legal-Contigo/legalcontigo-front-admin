@@ -35,11 +35,11 @@ const chartConfig = {
     },
     nuevos: {
         label: "Casos Nuevos",
-        color: "#003839",
+        color: "var(--petroleo)",
     },
     finalizados: {
         label: "Finalizados",
-        color: "#D0BA93",
+        color: "var(--gold)",
     },
 } satisfies ChartConfig
 
@@ -64,7 +64,7 @@ export function ChartsSection() {
         }
     }, [timeRange])
 
-    const { data, isLoading } = useCasesActivity(rangeParams)
+    const { data } = useCasesActivity(rangeParams)
 
     const filteredData = React.useMemo(() => {
         // If we have actual data, use it
@@ -86,7 +86,7 @@ export function ChartsSection() {
             });
         }
         return skeleton;
-    }, [data?.data, timeRange]);
+    }, [data, timeRange]);
 
     return (
         <Card className="@container/card">
@@ -143,24 +143,24 @@ export function ChartsSection() {
                                 <stop
                                     offset="5%"
                                     stopColor="var(--color-nuevos)"
-                                    stopOpacity={1.0}
+                                    stopOpacity={0.36}
                                 />
                                 <stop
                                     offset="95%"
                                     stopColor="var(--color-nuevos)"
-                                    stopOpacity={0.1}
+                                    stopOpacity={0.04}
                                 />
                             </linearGradient>
                             <linearGradient id="fillFinalizados" x1="0" y1="0" x2="0" y2="1">
                                 <stop
                                     offset="5%"
                                     stopColor="var(--color-finalizados)"
-                                    stopOpacity={0.8}
+                                    stopOpacity={0.28}
                                 />
                                 <stop
                                     offset="95%"
                                     stopColor="var(--color-finalizados)"
-                                    stopOpacity={0.1}
+                                    stopOpacity={0.05}
                                 />
                             </linearGradient>
                         </defs>
@@ -198,6 +198,7 @@ export function ChartsSection() {
                             type="natural"
                             fill="url(#fillFinalizados)"
                             stroke="var(--color-finalizados)"
+                            strokeWidth={2}
                             stackId="a"
                         />
                         <Area
@@ -205,6 +206,7 @@ export function ChartsSection() {
                             type="natural"
                             fill="url(#fillNuevos)"
                             stroke="var(--color-nuevos)"
+                            strokeWidth={2}
                             stackId="a"
                         />
                     </AreaChart>
