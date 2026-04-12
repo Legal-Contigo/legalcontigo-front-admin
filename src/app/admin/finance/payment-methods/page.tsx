@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getPaymentMethodColumns } from "@/features/admin/finance/payment-methods/components/payment-methods-table";
 import {
   usePaymentMethodsList,
@@ -22,9 +23,13 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentMethodsPage() {
+  const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPaymentMethod | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = usePaymentMethodsList();
+  const { data, isLoading } = usePaymentMethodsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const deleteMutation = useDeletePaymentMethod();
 
   const methods = Array.isArray(data) ? data : data?.data ?? [];
@@ -71,7 +76,8 @@ export default function AdminPaymentMethodsPage() {
         data={methods}
         isLoading={isLoading}
         searchPlaceholder="Buscar método..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

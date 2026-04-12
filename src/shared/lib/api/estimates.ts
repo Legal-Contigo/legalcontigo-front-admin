@@ -8,7 +8,7 @@ import type {
 } from "./types";
 
 export async function getEstimates(params?: EstimatesParams) {
-  return apiClient.get<PaginatedResponse<ApiEstimate>>("/estimates", { params });
+  return apiClient.get<PaginatedResponse<ApiEstimate>>("/estimates", params as Record<string, unknown>);
 }
 
 export async function getEstimate(id: string | number) {

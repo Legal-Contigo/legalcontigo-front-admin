@@ -4,6 +4,7 @@ import * as React from "react";
 import { Receipt, History } from "lucide-react";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getSubscriptionColumns } from "@/features/admin/subscriptions/components/subscriptions-table";
 import { getSubscriptionHistoryColumns } from "@/features/admin/subscriptions/components/subscription-history-table";
 import {
@@ -26,14 +27,20 @@ import {
 export default function AdminSubscriptionsPage() {
   const [subPage, setSubPage] = React.useState(1);
   const [histPage, setHistPage] = React.useState(1);
+  const [subscriptionsSearch, setSubscriptionsSearch] = React.useState("");
+  const [historySearch, setHistorySearch] = React.useState("");
+  const debouncedSubscriptionsSearch = useDebouncedValue(subscriptionsSearch, 300);
+  const debouncedHistorySearch = useDebouncedValue(historySearch, 300);
 
   const { data: subsData, isLoading: subsLoading } = useSubscriptions({
     page: subPage,
     per_page: 15,
+    search: debouncedSubscriptionsSearch.trim() || undefined,
   });
   const { data: histData, isLoading: histLoading } = useSubscriptionHistory({
     page: histPage,
     per_page: 15,
+    search: debouncedHistorySearch.trim() || undefined,
   });
 
   const subscriptions = subsData?.data ?? [];
@@ -49,6 +56,14 @@ export default function AdminSubscriptionsPage() {
     () => getSubscriptionHistoryColumns(),
     [],
   );
+
+  React.useEffect(() => {
+    setSubPage(1);
+  }, [subscriptionsSearch]);
+
+  React.useEffect(() => {
+    setHistPage(1);
+  }, [historySearch]);
 
   const activeCount = subscriptions.filter((s) => {
     const st = s.status;
@@ -128,7 +143,8 @@ export default function AdminSubscriptionsPage() {
             data={subscriptions}
             isLoading={subsLoading}
             searchPlaceholder="Buscar suscripción..."
-            searchColumn="client"
+            searchValue={subscriptionsSearch}
+            onSearchChange={setSubscriptionsSearch}
             pageCount={subsPageCount}
             currentPage={subPage}
             onPageChange={setSubPage}
@@ -141,7 +157,8 @@ export default function AdminSubscriptionsPage() {
             data={history}
             isLoading={histLoading}
             searchPlaceholder="Buscar en historial..."
-            searchColumn="client"
+            searchValue={historySearch}
+            onSearchChange={setHistorySearch}
             pageCount={histPageCount}
             currentPage={histPage}
             onPageChange={setHistPage}

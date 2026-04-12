@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getBankColumns } from "@/features/admin/finance/banks/components/banks-table";
 import { CreateBankDialog } from "@/features/admin/finance/banks/components/create-bank-dialog";
 import {
@@ -25,11 +26,15 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminBanksPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiBank | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiBank | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useBanksList();
+  const { data, isLoading } = useBanksList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateBank();
   const updateMutation = useUpdateBank();
   const deleteMutation = useDeleteBank();
@@ -114,7 +119,8 @@ export default function AdminBanksPage() {
         data={banks}
         isLoading={isLoading}
         searchPlaceholder="Buscar banco..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

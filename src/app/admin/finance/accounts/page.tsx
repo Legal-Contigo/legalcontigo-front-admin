@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getAccountColumns } from "@/features/admin/finance/accounts/components/accounts-table";
 import { CreateAccountDialog } from "@/features/admin/finance/accounts/components/create-account-dialog";
 import {
@@ -25,11 +26,15 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminAccountsPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiAccount | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAccount | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useAccountsList();
+  const { data, isLoading } = useAccountsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateAccount();
   const updateMutation = useUpdateAccount();
   const deleteMutation = useDeleteAccount();
@@ -114,7 +119,8 @@ export default function AdminAccountsPage() {
         data={accounts}
         isLoading={isLoading}
         searchPlaceholder="Buscar cuenta..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

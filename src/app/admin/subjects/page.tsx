@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getSubjectColumns } from "@/features/admin/subjects/components/subjects-table";
 import { CreateSubjectDialog } from "@/features/admin/subjects/components/create-subject-dialog";
 import {
@@ -25,11 +26,15 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminSubjectsPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiSubject | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiSubject | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useSubjectsList();
+  const { data, isLoading } = useSubjectsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateSubject();
   const updateMutation = useUpdateSubject();
   const deleteMutation = useDeleteSubject();
@@ -121,7 +126,8 @@ export default function AdminSubjectsPage() {
         data={subjects}
         isLoading={isLoading}
         searchPlaceholder="Buscar materia..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

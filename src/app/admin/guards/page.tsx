@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getGuardColumns } from "@/features/admin/guards/components/guards-table";
 import { CreateGuardDialog } from "@/features/admin/guards/components/create-guard-dialog";
 import {
@@ -25,15 +26,25 @@ import {
 
 export default function GuardsPage() {
   const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiGuard | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useGuards({ page, per_page: 15 });
+  const { data, isLoading } = useGuards({
+    page,
+    per_page: 15,
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateGuard();
   const deleteMutation = useDeleteGuard();
 
   const guards = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -100,6 +111,8 @@ export default function GuardsPage() {
         data={guards}
         isLoading={isLoading}
         searchPlaceholder="Buscar guardia..."
+        searchValue={search}
+        onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getUserColumns } from "@/features/admin/users/components/users-table";
 import { CreateUserDialog } from "@/features/admin/users/components/create-user-dialog";
 import {
@@ -31,18 +32,28 @@ import {
 
 export default function AdminUsersPage() {
   const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAdminUser | null>(
     null,
   );
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useUsers({ page, per_page: 15 });
+  const { data, isLoading } = useUsers({
+    page,
+    per_page: 15,
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateUser();
   const deleteMutation = useDeleteUser();
 
   const users = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
   const total = data?.total ?? 0;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -155,7 +166,8 @@ export default function AdminUsersPage() {
         data={users}
         isLoading={isLoading}
         searchPlaceholder="Buscar usuario..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}

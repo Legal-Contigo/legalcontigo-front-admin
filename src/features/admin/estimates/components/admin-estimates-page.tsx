@@ -6,6 +6,7 @@ import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -21,9 +22,13 @@ import type { ApiEstimate } from "@/shared/lib/api/types";
 
 export function AdminEstimatesPage() {
   const router = useRouter();
+  const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiEstimate | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useEstimatesList();
+  const { data, isLoading } = useEstimatesList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const deleteMutation = useDeleteEstimate();
 
   const estimates = Array.isArray(data) ? data : data?.data ?? [];
@@ -74,7 +79,8 @@ export function AdminEstimatesPage() {
         data={estimates}
         isLoading={isLoading}
         searchPlaceholder="Buscar presupuesto..."
-        searchColumn="code"
+        searchValue={search}
+        onSearchChange={setSearch}
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

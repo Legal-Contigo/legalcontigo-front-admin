@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getLawyerColumns } from "@/features/admin/lawyers/components/lawyers-table";
 import { CreateLawyerDialog } from "@/features/admin/lawyers/components/create-lawyer-dialog";
 import {
@@ -31,16 +32,26 @@ import {
 
 export default function AdminLawyersPage() {
   const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiLawyer | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useLawyers({ page, per_page: 15 });
+  const { data, isLoading } = useLawyers({
+    page,
+    per_page: 15,
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateLawyer();
   const deleteMutation = useDeleteLawyer();
 
   const lawyers = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
   const total = data?.total ?? 0;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -141,7 +152,8 @@ export default function AdminLawyersPage() {
         data={lawyers}
         isLoading={isLoading}
         searchPlaceholder="Buscar abogado..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}

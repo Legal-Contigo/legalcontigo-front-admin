@@ -6,6 +6,7 @@ import { FileText, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getInvoiceColumns } from "@/features/admin/finance/invoices/components/invoices-table";
 import { CreateInvoiceDialog } from "@/features/admin/finance/invoices/components/create-invoice-dialog";
 import {
@@ -34,10 +35,14 @@ import { Button } from "@/shared/components/ui/button";
 
 export default function AdminInvoicesPage() {
   const router = useRouter();
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiInvoice | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useInvoicesList();
+  const { data, isLoading } = useInvoicesList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateInvoice();
   const deleteMutation = useDeleteInvoice();
 
@@ -78,7 +83,7 @@ export default function AdminInvoicesPage() {
         },
         onDelete: (invoice) => setDeleteTarget(invoice),
       }),
-    [],
+    [router],
   );
 
   function handleCreate(values: CreateInvoiceRequest) {
@@ -154,7 +159,8 @@ export default function AdminInvoicesPage() {
         data={invoices}
         isLoading={isLoading}
         searchPlaceholder="Buscar factura..."
-        searchColumn="number"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => setCreateOpen(true)}

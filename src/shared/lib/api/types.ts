@@ -405,6 +405,7 @@ export interface CodePhoneResponse {
 export interface PaginationParams {
   page?: number;
   per_page?: number;
+  search?: string;
 }
 
 export interface CaseActivityParams {
@@ -431,6 +432,7 @@ export interface GuardsParams extends PaginationParams {
 }
 
 export interface SubjectsParams {
+  search?: string;
   remove_pagination?: 0 | 1;
 }
 
@@ -559,7 +561,7 @@ export interface CreatePaymentRequest {
   description?: string | null;
 }
 
-export interface UpdatePaymentRequest extends Partial<CreatePaymentRequest> {}
+export type UpdatePaymentRequest = Partial<CreatePaymentRequest>;
 
 export interface PaymentsParams extends PaginationParams {
   search?: string;
@@ -584,7 +586,7 @@ export interface UpdatePaymentMethodRequest {
   is_active?: boolean;
 }
 
-export interface PaymentMethodsParams extends PaginationParams {}
+export type PaymentMethodsParams = PaginationParams;
 
 // ─── Services ─────────────────────────────────────────────────────────────────
 export interface ApiService {

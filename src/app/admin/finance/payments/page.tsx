@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getPaymentColumns } from "@/features/admin/finance/payments/components/payments-table";
 import { CreatePaymentDialog } from "@/features/admin/finance/payments/components/create-payment-dialog";
 import {
@@ -25,11 +26,15 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentsPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPayment | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = usePaymentsList();
+  const { data, isLoading } = usePaymentsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreatePayment();
   const updateMutation = useUpdatePayment();
   const deleteMutation = useDeletePayment();
@@ -114,7 +119,8 @@ export default function AdminPaymentsPage() {
         data={payments}
         isLoading={isLoading}
         searchPlaceholder="Buscar pago..."
-        searchColumn="code"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

@@ -36,13 +36,6 @@ export function getPaymentColumns({
       ),
     },
     {
-      accessorKey: "code",
-      header: "Código",
-      cell: ({ row }) => (
-        <span className="font-mono text-sm font-medium">{row.original.code}</span>
-      ),
-    },
-    {
       accessorKey: "amount",
       header: "Monto",
       cell: ({ row }) => (

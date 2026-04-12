@@ -6,19 +6,30 @@ import { toast } from "sonner";
 
 import { ClientDirectory } from "@/features/admin/clients/components/client-directory";
 import { CreateClientDialog } from "@/features/admin/clients/components/create-client-dialog";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useClients, useCreateClient } from "@/shared/hooks/use-clients";
 import type { CreateClientRequest } from "@/shared/lib/api/types";
 
 export default function ClientsPage() {
   const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useClients({ page, per_page: 15 });
+  const { data, isLoading } = useClients({
+    page,
+    per_page: 15,
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateClient();
 
   const clients = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
   const total = data?.total;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   function handleCreateClient(values: CreateClientRequest) {
     createMutation.mutate(values, {
@@ -62,6 +73,8 @@ export default function ClientsPage() {
         onPageChange={setPage}
         onCreateClick={() => setCreateOpen(true)}
         total={total}
+        searchValue={search}
+        onSearchChange={setSearch}
       />
 
       {/* Create Dialog */}

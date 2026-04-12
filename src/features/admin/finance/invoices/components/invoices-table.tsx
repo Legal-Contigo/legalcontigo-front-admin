@@ -26,6 +26,15 @@ export function getInvoiceColumns({
 }: InvoiceColumnsOptions = {}): ColumnDef<ApiInvoice>[] {
   return [
     {
+      accessorKey: "id",
+      header: "ID",
+      cell: ({ row }) => (
+        <Badge variant="outline" className="font-mono">
+          {row.original.id}
+        </Badge>
+      ),
+    },
+    {
       accessorKey: "number",
       header: "Nro. Factura",
       cell: ({ row }) => (

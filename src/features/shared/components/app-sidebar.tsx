@@ -107,17 +107,13 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         },
         {
             title: "Finanzas",
-            url: "/admin/finance/banks",
+            url: "/admin/finance/invoices",
             icon: DollarSign,
             isActive: pathname.startsWith("/admin/finance"),
             items: [
                 {
-                    title: "Bancos",
-                    url: "/admin/finance/banks",
-                },
-                {
-                    title: "Cuentas",
-                    url: "/admin/finance/accounts",
+                    title: "Facturas",
+                    url: "/admin/finance/invoices",
                 },
                 {
                     title: "Pagos",
@@ -128,8 +124,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     url: "/admin/finance/payment-methods",
                 },
                 {
-                    title: "Facturas",
-                    url: "/admin/finance/invoices",
+                    title: "Bancos",
+                    url: "/admin/finance/banks",
+                },
+                {
+                    title: "Cuentas",
+                    url: "/admin/finance/accounts",
                 },
                 {
                     title: "Presupuestos",
