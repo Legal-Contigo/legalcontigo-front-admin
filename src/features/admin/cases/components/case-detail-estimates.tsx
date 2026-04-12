@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ClipboardList, ExternalLink, Plus } from "lucide-react";
+import { ClipboardList, ExternalLink, SendHorizonal } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -56,7 +56,8 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
   const estimates = React.useMemo(() => {
     const all = Array.isArray(estimatesData) ? estimatesData : estimatesData?.data ?? [];
     return all.filter(
-      (e: ApiEstimate) => e.come_from_case === caseCode || e.belong_to_case === caseCode,
+      (e: ApiEstimate) =>
+        (e.come_from_case === caseCode || e.belong_to_case === caseCode) && e.status !== 3,
     );
   }, [estimatesData, caseCode]);
 
@@ -133,8 +134,8 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
             <ClipboardList className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">Presupuestos</p>
-            <p className="text-xs text-muted-foreground">Presupuestos de servicios adicionales</p>
+            <p className="text-sm font-semibold text-foreground">Servicios extra</p>
+            <p className="text-xs text-muted-foreground">Cotizaciones pendientes por servicios adicionales</p>
           </div>
         </div>
         <Button
@@ -142,8 +143,8 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
           className="bg-petroleo hover:bg-petroleo/90"
           onClick={() => setCreateOpen(true)}
         >
-          <Plus className="mr-1 h-3 w-3" />
-          Nuevo
+          <SendHorizonal className="mr-1 h-3 w-3" />
+          Enviar
         </Button>
       </div>
 
@@ -155,7 +156,7 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
           </>
         ) : estimates.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            No hay presupuestos vinculados a este caso.
+            No hay cotizaciones pendientes de servicios extra para este caso.
           </p>
         ) : (
           estimates.map((estimate) => {
@@ -176,7 +177,7 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
                 </div>
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/admin/finance/estimates/${estimate.id}`}>
-                    Ver
+                    Abrir
                     <ExternalLink className="ml-1 h-3 w-3" />
                   </Link>
                 </Button>
@@ -197,6 +198,9 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
         cases={cases}
         defaults={defaults}
         lockedFields={{ client_id: true, come_from_case: true }}
+        title="Enviar presupuesto"
+        description="Cree y envíe una cotización de servicios adicionales vinculada a este caso principal."
+        submitLabel="Enviar presupuesto"
       />
     </div>
   );

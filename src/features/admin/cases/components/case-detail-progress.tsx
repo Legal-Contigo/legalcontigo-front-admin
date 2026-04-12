@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Ban, Check } from "lucide-react";
+import { StatusBadge } from "@/features/shared/components";
 import { cn } from "@/shared/lib/utils";
 import {
   mapApiStatusToUi,
@@ -20,6 +21,45 @@ interface CaseDetailProgressProps {
 
 export function CaseDetailProgress({ displayedStatus }: CaseDetailProgressProps) {
   const uiStatus = mapApiStatusToUi(displayedStatus);
+
+  if (uiStatus === "cancelado") {
+    return (
+      <div className="rounded-xl border border-rose-200/70 bg-rose-50/80 p-4 shadow-sm dark:border-rose-500/20 dark:bg-rose-500/10">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-rose-500 text-white">
+            <Ban className="h-4 w-4" />
+          </div>
+          <div className="space-y-2">
+            <StatusBadge status="cancelado" />
+            <p className="text-sm font-semibold text-rose-950 dark:text-rose-100">Caso fuera del flujo operativo</p>
+            <p className="text-xs leading-relaxed text-rose-900/80 dark:text-rose-200/80">
+              El caso fue cancelado. La vista conserva la información y el historial solo como referencia.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (uiStatus && !PROGRESS_STEPS.some((step) => step.key === uiStatus)) {
+    return (
+      <div className="rounded-xl border border-border/50 bg-card p-4 shadow-sm">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            {PROGRESS_STEPS.length + 1}
+          </div>
+          <div className="space-y-2">
+            <StatusBadge status={uiStatus} />
+            <p className="text-sm font-semibold text-foreground">Estado especial</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Este caso está fuera del flujo principal de avance mostrado en la barra de progreso.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const currentOrder = PROGRESS_STEPS.find((s) => s.key === uiStatus)?.order ?? 0;
 
   return (

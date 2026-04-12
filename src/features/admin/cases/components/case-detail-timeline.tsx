@@ -3,13 +3,18 @@
 import { Badge } from "@/shared/components/ui/badge";
 import { ScrollArea } from "@/shared/components/ui/scroll-area";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Clock, Activity } from "lucide-react";
+import { Clock, Activity, type LucideIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import type { CaseActivityItem } from "@/features/admin/cases/lib/case-api-mappers";
 
 interface CaseDetailTimelineProps {
   timeline: CaseActivityItem[];
   timelineLoading: boolean;
+  title?: string;
+  description?: string;
+  emptyMessage?: string;
+  icon?: LucideIcon;
+  iconClassName?: string;
 }
 
 function formatDateTime(value: string) {
@@ -25,25 +30,36 @@ function formatDateTime(value: string) {
 function getEventColor(title: string) {
   const lower = title.toLowerCase();
   if (lower.includes("asignado") || lower.includes("abogado")) return "bg-info";
+  if (lower.includes("cancelado") || lower.includes("cancelación") || lower.includes("cancelacion")) return "bg-destructive";
   if (lower.includes("estado") || lower.includes("cambio")) return "bg-warning";
   if (lower.includes("actualización") || lower.includes("update")) return "bg-petroleo dark:bg-primary";
   if (lower.includes("finalizado") || lower.includes("completado")) return "bg-success";
   return "bg-petroleo dark:bg-primary";
 }
 
-export function CaseDetailTimeline({ timeline, timelineLoading }: CaseDetailTimelineProps) {
+export function CaseDetailTimeline({
+  timeline,
+  timelineLoading,
+  title = "Actividad",
+  description,
+  emptyMessage = "Sin movimientos registrados.",
+  icon: HeaderIcon = Activity,
+  iconClassName = "bg-petroleo/10 text-petroleo dark:bg-primary/15 dark:text-primary",
+}: CaseDetailTimelineProps) {
   const latestItem = timeline[0];
 
   return (
     <div className="rounded-xl border border-border/50 bg-card shadow-sm">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border/50 px-4 py-3.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-petroleo/10 text-petroleo dark:bg-primary/15 dark:text-primary">
-          <Activity className="h-4 w-4" />
+        <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", iconClassName)}>
+          <HeaderIcon className="h-4 w-4" />
         </div>
         <div className="flex-1">
-          <p className="text-sm font-semibold text-foreground">Actividad</p>
-          <p className="text-xs text-muted-foreground">{timeline.length} evento{timeline.length !== 1 ? "s" : ""}</p>
+          <p className="text-sm font-semibold text-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground">
+            {description ?? `${timeline.length} evento${timeline.length !== 1 ? "s" : ""}`}
+          </p>
         </div>
       </div>
 
@@ -68,12 +84,12 @@ export function CaseDetailTimeline({ timeline, timelineLoading }: CaseDetailTime
             <Skeleton className="h-16 w-full" />
           </div>
         ) : timeline.length > 0 ? (
-          <ScrollArea className="h-[420px] pr-2">
+          <ScrollArea className="h-105 pr-2">
             <div className="relative space-y-0 pl-5">
               {/* Vertical line */}
-              <div className="absolute left-[9px] top-2 bottom-2 w-px bg-border" />
+              <div className="absolute left-2.25 top-2 bottom-2 w-px bg-border" />
 
-              {timeline.map((item, index) => (
+              {timeline.map((item) => (
                 <div key={item.id} className={cn("relative pb-5 last:pb-0")}>
                   {/* Dot */}
                   <div className={cn("absolute -left-5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-card", getEventColor(item.title))} />
@@ -101,7 +117,7 @@ export function CaseDetailTimeline({ timeline, timelineLoading }: CaseDetailTime
             </div>
           </ScrollArea>
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-6">Sin movimientos registrados.</p>
+          <p className="text-sm text-muted-foreground text-center py-6">{emptyMessage}</p>
         )}
       </div>
     </div>

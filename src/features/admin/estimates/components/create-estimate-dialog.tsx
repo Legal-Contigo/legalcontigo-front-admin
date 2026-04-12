@@ -46,6 +46,9 @@ interface CreateEstimateDialogProps {
   defaults?: EstimateFormDefaults;
   /** Fields that should be read-only (when opened from case detail) */
   lockedFields?: EstimateLockedFields;
+  title?: string;
+  description?: string;
+  submitLabel?: string;
 }
 
 export function CreateEstimateDialog({
@@ -59,6 +62,9 @@ export function CreateEstimateDialog({
   cases,
   defaults,
   lockedFields,
+  title = "Nuevo Presupuesto",
+  description = "Cree un presupuesto para servicios adicionales vinculado a un caso existente.",
+  submitLabel = "Crear Presupuesto",
 }: CreateEstimateDialogProps) {
   const { data: servicesData } = useServicesList({ per_page: 100 });
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
@@ -93,10 +99,8 @@ export function CreateEstimateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="4xl" className="w-[calc(100vw-2rem)] max-h-[90vh] flex flex-col overflow-hidden p-0">
         <DialogHeader className="px-6 pt-6 pb-4">
-          <DialogTitle>Nuevo Presupuesto</DialogTitle>
-          <DialogDescription>
-            Cree un presupuesto para servicios adicionales vinculado a un caso existente.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <Separator />
         <Form {...form}>
@@ -128,7 +132,7 @@ export function CreateEstimateDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
               <Button type="submit" className="bg-petroleo hover:bg-petroleo/90" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Crear Presupuesto
+                {submitLabel}
               </Button>
             </DialogFooter>
           </form>
