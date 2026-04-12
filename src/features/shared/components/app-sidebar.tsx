@@ -6,15 +6,10 @@ import {
     Users,
     Home,
     LogOut,
-    Scale,
-    Settings2,
-    FileText,
     Settings,
-    UserCheck,
     CalendarDays,
     CreditCard,
     BookOpen,
-    UserCog,
     ChevronRight,
     DollarSign,
 } from "lucide-react"
@@ -74,16 +69,24 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             isActive: pathname.startsWith("/admin/cases") || pathname.startsWith("/admin/case/"),
         },
         {
-            title: "Clientes",
+            title: "Personas",
             url: "/admin/clients",
-            icon: UserCheck,
-            isActive: pathname.startsWith("/admin/clients"),
-        },
-        {
-            title: "Abogados",
-            url: "/admin/lawyers",
             icon: Users,
-            isActive: pathname.startsWith("/admin/lawyers"),
+            isActive: pathname.startsWith("/admin/clients") || pathname.startsWith("/admin/lawyers") || pathname.startsWith("/admin/users"),
+            items: [
+                {
+                    title: "Clientes",
+                    url: "/admin/clients",
+                },
+                {
+                    title: "Abogados",
+                    url: "/admin/lawyers",
+                },
+                {
+                    title: "Usuarios",
+                    url: "/admin/users",
+                },
+            ]
         },
         {
             title: "Programación",
@@ -149,12 +152,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             icon: CreditCard,
             isActive: pathname.startsWith("/admin/plans"),
         },
-        {
-            title: "Usuarios",
-            url: "/admin/users",
-            icon: UserCog,
-            isActive: pathname.startsWith("/admin/users"),
-        },
     ]
 
     const lawyerNavItems = [
@@ -163,15 +160,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             url: "/lawyer/cases",
             icon: Briefcase,
             isActive: pathname.startsWith("/lawyer/cases") || pathname.startsWith("/lawyer/case/") || pathname === "/lawyer/dashboard",
-        },
-    ]
-
-    const configItems = [
-        {
-            title: "Ajustes",
-            url: "#",
-            icon: Settings,
-            isActive: false,
         },
     ]
 

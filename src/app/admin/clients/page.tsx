@@ -1,19 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Users } from "lucide-react";
-import { toast } from "sonner";
 
 import { ClientDirectory } from "@/features/admin/clients/components/client-directory";
-import { CreateClientDialog } from "@/features/admin/clients/components/create-client-dialog";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
-import { useClients, useCreateClient } from "@/shared/hooks/use-clients";
-import type { CreateClientRequest } from "@/shared/lib/api/types";
+import { useClients } from "@/shared/hooks/use-clients";
 
 export default function ClientsPage() {
+  const router = useRouter();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [createOpen, setCreateOpen] = React.useState(false);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = useClients({
@@ -21,7 +19,6 @@ export default function ClientsPage() {
     per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
-  const createMutation = useCreateClient();
 
   const clients = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
@@ -30,22 +27,6 @@ export default function ClientsPage() {
   React.useEffect(() => {
     setPage(1);
   }, [search]);
-
-  function handleCreateClient(values: CreateClientRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Cliente creado exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Error al crear el cliente",
-        );
-      },
-    });
-  }
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -71,18 +52,10 @@ export default function ClientsPage() {
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}
-        onCreateClick={() => setCreateOpen(true)}
+        onCreateClick={() => router.push("/admin/clients/new")}
         total={total}
         searchValue={search}
         onSearchChange={setSearch}
-      />
-
-      {/* Create Dialog */}
-      <CreateClientDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreateClient}
-        isLoading={createMutation.isPending}
       />
     </div>
   );

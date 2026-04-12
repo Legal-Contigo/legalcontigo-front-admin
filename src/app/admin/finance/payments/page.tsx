@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,7 +12,6 @@ import { getPaymentColumns } from "@/features/admin/finance/payments/components/
 import { CreatePaymentDialog } from "@/features/admin/finance/payments/components/create-payment-dialog";
 import {
   usePaymentsList,
-  useCreatePayment,
   useUpdatePayment,
   useDeletePayment,
 } from "@/shared/hooks/use-payment-records";
@@ -26,6 +26,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentsPage() {
+  const router = useRouter();
   const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
@@ -35,7 +36,6 @@ export default function AdminPaymentsPage() {
   const { data, isLoading } = usePaymentsList({
     search: debouncedSearch.trim() || undefined,
   });
-  const createMutation = useCreatePayment();
   const updateMutation = useUpdatePayment();
   const deleteMutation = useDeletePayment();
 
@@ -54,35 +54,23 @@ export default function AdminPaymentsPage() {
   );
 
   function handleSubmit(values: CreatePaymentRequest) {
-    if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: values },
-        {
-          onSuccess: () => {
-            toast.success("Pago actualizado exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error ? error.message : "Error al actualizar el pago",
-            );
-          },
-        },
-      );
-    } else {
-      createMutation.mutate(values, {
+    if (!editTarget) return;
+
+    updateMutation.mutate(
+      { id: editTarget.id, data: values },
+      {
         onSuccess: () => {
-          toast.success("Pago registrado exitosamente");
+          toast.success("Pago actualizado exitosamente");
           setCreateOpen(false);
+          setEditTarget(null);
         },
         onError: (error) => {
           toast.error(
-            error instanceof Error ? error.message : "Error al registrar el pago",
+            error instanceof Error ? error.message : "Error al actualizar el pago",
           );
         },
-      });
-    }
+      },
+    );
   }
 
   function handleDelete() {
@@ -123,10 +111,7 @@ export default function AdminPaymentsPage() {
         onSearchChange={setSearch}
         headerActions={
           <Button
-            onClick={() => {
-              setEditTarget(null);
-              setCreateOpen(true);
-            }}
+            onClick={() => router.push("/admin/finance/payments/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -142,7 +127,7 @@ export default function AdminPaymentsPage() {
           if (!open) setEditTarget(null);
         }}
         onSubmit={handleSubmit}
-        isLoading={createMutation.isPending || updateMutation.isPending}
+        isLoading={updateMutation.isPending}
         editData={
           editTarget
             ? {

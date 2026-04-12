@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,13 +9,11 @@ import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getLawyerColumns } from "@/features/admin/lawyers/components/lawyers-table";
-import { CreateLawyerDialog } from "@/features/admin/lawyers/components/create-lawyer-dialog";
 import {
   useLawyers,
-  useCreateLawyer,
   useDeleteLawyer,
 } from "@/shared/hooks/use-lawyers";
-import type { CreateLawyerRequest, ApiLawyer } from "@/shared/lib/api/types";
+import type { ApiLawyer } from "@/shared/lib/api/types";
 import {
   Card,
   CardContent,
@@ -31,9 +30,9 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminLawyersPage() {
+  const router = useRouter();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiLawyer | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -42,7 +41,6 @@ export default function AdminLawyersPage() {
     per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
-  const createMutation = useCreateLawyer();
   const deleteMutation = useDeleteLawyer();
 
   const lawyers = data?.data ?? [];
@@ -65,22 +63,6 @@ export default function AdminLawyersPage() {
       }),
     [],
   );
-
-  function handleCreate(values: CreateLawyerRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Abogado registrado exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Error al registrar el abogado",
-        );
-      },
-    });
-  }
 
   function handleDelete() {
     if (!deleteTarget) return;
@@ -159,21 +141,13 @@ export default function AdminLawyersPage() {
         onPageChange={setPage}
         headerActions={
           <Button
-            onClick={() => setCreateOpen(true)}
+            onClick={() => router.push("/admin/lawyers/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Nuevo Abogado
           </Button>
         }
-      />
-
-      {/* Diálogo: Crear */}
-      <CreateLawyerDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreate}
-        isLoading={createMutation.isPending}
       />
 
       {/* Diálogo: Confirmar eliminación */}

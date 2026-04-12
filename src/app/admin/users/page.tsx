@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Plus, UserCog } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,13 +9,11 @@ import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getUserColumns } from "@/features/admin/users/components/users-table";
-import { CreateUserDialog } from "@/features/admin/users/components/create-user-dialog";
 import {
   useUsers,
-  useCreateUser,
   useDeleteUser,
 } from "@/shared/hooks/use-users";
-import type { CreateUserRequest, ApiAdminUser } from "@/shared/lib/api/types";
+import type { ApiAdminUser } from "@/shared/lib/api/types";
 import {
   Card,
   CardContent,
@@ -31,9 +30,9 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminUsersPage() {
+  const router = useRouter();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAdminUser | null>(
     null,
   );
@@ -44,10 +43,9 @@ export default function AdminUsersPage() {
     per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
-  const createMutation = useCreateUser();
   const deleteMutation = useDeleteUser();
 
-  const users = data?.data ?? [];
+  const users = React.useMemo(() => data?.data ?? [], [data?.data]);
   const pageCount = data?.last_page ?? 1;
   const total = data?.total ?? 0;
 
@@ -67,22 +65,6 @@ export default function AdminUsersPage() {
       }),
     [],
   );
-
-  function handleCreate(values: CreateUserRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Usuario registrado exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Error al registrar el usuario",
-        );
-      },
-    });
-  }
 
   function handleDelete() {
     if (!deleteTarget) return;
@@ -173,21 +155,13 @@ export default function AdminUsersPage() {
         onPageChange={setPage}
         headerActions={
           <Button
-            onClick={() => setCreateOpen(true)}
+            onClick={() => router.push("/admin/users/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Nuevo Usuario
           </Button>
         }
-      />
-
-      {/* Diálogo: Crear */}
-      <CreateUserDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreate}
-        isLoading={createMutation.isPending}
       />
 
       {/* Diálogo: Confirmar eliminación */}
