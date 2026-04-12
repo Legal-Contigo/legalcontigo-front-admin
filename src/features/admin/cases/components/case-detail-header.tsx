@@ -55,7 +55,7 @@ export function CaseDetailHeader({
         </div>
 
         {actions || (!caseDetail.isMain && caseDetail.parent) ? (
-          <div className="flex w-full flex-col gap-3 lg:w-auto lg:max-w-sm lg:items-end">
+          <div className="flex w-full flex-col gap-3 lg:w-auto lg:max-w-sm lg:items-end lg:self-center">
             {actions}
 
             {!caseDetail.isMain && caseDetail.parent ? (
