@@ -175,7 +175,7 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
                   </p>
                 </div>
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/admin/estimates/${estimate.id}`}>
+                  <Link href={`/admin/finance/estimates/${estimate.id}`}>
                     Ver
                     <ExternalLink className="ml-1 h-3 w-3" />
                   </Link>

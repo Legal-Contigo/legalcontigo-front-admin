@@ -1,4 +1,4 @@
-import { EstimateDetailPage } from "@/features/admin/estimates/components/estimate-detail-page";
+import { redirect } from "next/navigation";
 
 interface EstimateDetailRouteProps {
   params: Promise<{
@@ -9,5 +9,5 @@ interface EstimateDetailRouteProps {
 export default async function EstimateDetailRoute({ params }: EstimateDetailRouteProps) {
   const { id } = await params;
 
-  return <EstimateDetailPage estimateId={id} />;
+  redirect(`/admin/finance/estimates/${id}`);
 }

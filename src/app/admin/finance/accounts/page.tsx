@@ -16,12 +16,6 @@ import {
 } from "@/shared/hooks/use-accounts";
 import type { ApiAccount, CreateAccountRequest } from "@/shared/lib/api/types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -41,7 +35,6 @@ export default function AdminAccountsPage() {
   const deleteMutation = useDeleteAccount();
 
   const accounts = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -115,15 +108,6 @@ export default function AdminAccountsPage() {
           </p>
         </div>
       </div>
-
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Cuentas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
 
       <GenericDataTable
         columns={columns}

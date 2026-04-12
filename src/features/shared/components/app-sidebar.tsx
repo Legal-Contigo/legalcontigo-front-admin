@@ -17,7 +17,6 @@ import {
     UserCog,
     ChevronRight,
     DollarSign,
-    ClipboardList,
 } from "lucide-react"
 
 import {
@@ -132,13 +131,11 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     title: "Facturas",
                     url: "/admin/finance/invoices",
                 },
+                {
+                    title: "Presupuestos",
+                    url: "/admin/finance/estimates",
+                },
             ]
-        },
-        {
-            title: "Presupuestos",
-            url: "/admin/estimates",
-            icon: ClipboardList,
-            isActive: pathname.startsWith("/admin/estimates"),
         },
         {
             title: "Materias",

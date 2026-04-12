@@ -13,12 +13,6 @@ import {
 } from "@/shared/hooks/use-payment-methods";
 import type { ApiPaymentMethod } from "@/shared/lib/api/types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -34,7 +28,6 @@ export default function AdminPaymentMethodsPage() {
   const deleteMutation = useDeletePaymentMethod();
 
   const methods = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -72,15 +65,6 @@ export default function AdminPaymentMethodsPage() {
           </p>
         </div>
       </div>
-
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Métodos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
 
       <GenericDataTable
         columns={columns}

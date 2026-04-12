@@ -133,7 +133,7 @@ export function GenericDataTable<TData, TValue>({
       </div>
 
       {/* Tabla */}
-      <div className="rounded-md border overflow-x-auto -mx-3 px-0 sm:mx-0">
+      <div className="overflow-hidden rounded-lg border border-border/60 bg-card shadow-sm">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

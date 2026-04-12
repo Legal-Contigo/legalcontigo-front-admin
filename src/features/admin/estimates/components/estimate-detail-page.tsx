@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowLeft, ClipboardList, CheckCircle2 } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, ClipboardList } from "lucide-react";
+
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -22,17 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { useEstimateDetail, useAcceptEstimate } from "@/shared/hooks/use-estimates";
+import { useEstimateDetail } from "@/shared/hooks/use-estimates";
 import type { ApiEstimateDetail, EstimateStatus } from "@/shared/lib/api/types";
-import * as React from "react";
 
 interface EstimateDetailPageProps {
   estimateId: string;
@@ -78,9 +68,7 @@ function EstimateHeader({ estimate }: { estimate: ApiEstimateDetail }) {
           <h1 className="text-xl font-bold tracking-tight text-petroleo sm:text-2xl">
             Presupuesto {estimate.code}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {estimate.subject}
-          </p>
+          <p className="text-sm text-muted-foreground">{estimate.subject}</p>
         </div>
       </div>
       <Badge variant={status.variant}>{status.label}</Badge>
@@ -202,8 +190,12 @@ function EstimateItemsTable({ items }: { items: ApiEstimateDetail["items"] }) {
   if (!items || items.length === 0) {
     return (
       <Card>
-        <CardHeader><CardTitle className="text-base">Items / Servicios</CardTitle></CardHeader>
-        <CardContent><p className="text-sm text-muted-foreground">No hay items registrados.</p></CardContent>
+        <CardHeader>
+          <CardTitle className="text-base">Items / Servicios</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">No hay items registrados.</p>
+        </CardContent>
       </Card>
     );
   }
@@ -240,10 +232,7 @@ function EstimateItemsTable({ items }: { items: ApiEstimateDetail["items"] }) {
 }
 
 export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
-  const router = useRouter();
   const { data, isLoading, error } = useEstimateDetail(estimateId);
-  const acceptMutation = useAcceptEstimate();
-  const [acceptOpen, setAcceptOpen] = React.useState(false);
 
   if (isLoading) return <EstimateDetailSkeleton />;
 
@@ -261,7 +250,7 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/admin/estimates">Volver a presupuestos</Link>
+            <Link href="/admin/finance/estimates">Volver a presupuestos</Link>
           </Button>
         </CardContent>
       </Card>
@@ -270,37 +259,15 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
 
   const estimate = data.data;
 
-  function handleAccept() {
-    acceptMutation.mutate(estimate.id, {
-      onSuccess: () => {
-        toast.success("Presupuesto aceptado. Se creó un nuevo caso.");
-        setAcceptOpen(false);
-        router.refresh();
-      },
-      onError: () => {
-        toast.error("Error al aceptar el presupuesto");
-      },
-    });
-  }
-
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link href="/admin/estimates">
+          <Link href="/admin/finance/estimates">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a presupuestos
           </Link>
         </Button>
-        {estimate.status !== 3 && (
-          <Button
-            className="bg-petroleo hover:bg-petroleo/90"
-            onClick={() => setAcceptOpen(true)}
-          >
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            Aceptar Presupuesto
-          </Button>
-        )}
       </div>
 
       <EstimateHeader estimate={estimate} />
@@ -308,31 +275,6 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
       <EstimateSummaryCards estimate={estimate} />
       <EstimateInfoCard estimate={estimate} />
       <EstimateItemsTable items={estimate.items} />
-
-      {/* Accept confirmation dialog */}
-      <Dialog open={acceptOpen} onOpenChange={setAcceptOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Aceptar Presupuesto</DialogTitle>
-            <DialogDescription>
-              Al aceptar el presupuesto <strong>{estimate.code}</strong> se creará un nuevo
-              caso hijo y se asignará al abogado correspondiente. ¿Desea continuar?
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAcceptOpen(false)}>
-              Cancelar
-            </Button>
-            <Button
-              className="bg-petroleo hover:bg-petroleo/90"
-              onClick={handleAccept}
-              disabled={acceptMutation.isPending}
-            >
-              {acceptMutation.isPending ? "Procesando..." : "Aceptar Presupuesto"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

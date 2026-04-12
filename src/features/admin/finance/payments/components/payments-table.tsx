@@ -2,15 +2,8 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiPayment } from "@/shared/lib/api/types";
 
 interface PaymentColumnsOptions {
@@ -79,33 +72,28 @@ export function getPaymentColumns({
         return typeof v === "number" || typeof v === "string" ? formatCurrency(v) : "—";
       },
     },
-    // {
-    //   id: "actions",
-    //   header: "",
-    //   cell: ({ row }) => (
-    //     <DropdownMenu>
-    //       <DropdownMenuTrigger asChild>
-    //         <Button variant="ghost" size="icon" className="h-8 w-8">
-    //           <MoreHorizontal className="h-4 w-4" />
-    //           <span className="sr-only">Abrir menú</span>
-    //         </Button>
-    //       </DropdownMenuTrigger>
-    //       <DropdownMenuContent align="end">
-    //         <DropdownMenuItem onClick={() => onEdit?.(row.original)}>
-    //           <Pencil className="mr-2 h-4 w-4" />
-    //           Editar
-    //         </DropdownMenuItem>
-    //         <DropdownMenuSeparator />
-    //         <DropdownMenuItem
-    //           className="text-destructive"
-    //           onClick={() => onDelete?.(row.original)}
-    //         >
-    //           <Trash2 className="mr-2 h-4 w-4" />
-    //           Eliminar
-    //         </DropdownMenuItem>
-    //       </DropdownMenuContent>
-    //     </DropdownMenu>
-    //   ),
-    // },
+    {
+      id: "actions",
+      header: "",
+      cell: ({ row }) => (
+        <TableRowActions
+          actions={[
+            {
+              label: "Editar",
+              icon: Pencil,
+              onClick: () => onEdit?.(row.original),
+              disabled: !onEdit,
+            },
+            {
+              label: "Eliminar",
+              icon: Trash2,
+              onClick: () => onDelete?.(row.original),
+              destructive: true,
+              disabled: !onDelete,
+            },
+          ]}
+        />
+      ),
+    },
   ];
 }

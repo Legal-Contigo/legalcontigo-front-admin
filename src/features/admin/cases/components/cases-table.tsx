@@ -109,9 +109,6 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                 <div className="rounded-xl border border-border/50 bg-background shadow-xl">
                     <div className="border-b border-border/50 px-4 py-3">
                         <p className="text-sm font-semibold text-foreground">Subcasos derivados</p>
-                        <p className="text-xs text-muted-foreground">
-                            El detalle se abre en panel flotante para que la tabla no empuje la paginación ni el resto del layout.
-                        </p>
                     </div>
                     <div className="max-h-80 overflow-auto">
                         <Table>
