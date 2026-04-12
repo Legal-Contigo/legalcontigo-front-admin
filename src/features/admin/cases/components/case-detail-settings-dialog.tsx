@@ -34,9 +34,9 @@ import type { ApiSubject } from "@/shared/lib/api/types";
 import type { Priority } from "@/shared/lib/types";
 
 const settingsFormSchema = z.object({
-  subjectId: z.string().default(""),
+  subjectId: z.string(),
   priority: z.enum(["baja", "media", "alta"]),
-  description: z.string().trim().max(1000, "Máximo 1000 caracteres.").default(""),
+  description: z.string().trim().max(1000, "Máximo 1000 caracteres."),
 });
 
 export type CaseDetailSettingsFormValues = z.infer<typeof settingsFormSchema>;

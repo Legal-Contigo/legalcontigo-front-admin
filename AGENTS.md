@@ -35,6 +35,11 @@ pnpm lint                      # Linting ESLint
 pnpm test:run                  # Ejecutar tests de Vitest
 ```
 
+### Validación Obligatoria del Agente
+
+- Cuando el agente haga cambios grandes, toque varios archivos o modifique flujos principales, debe ejecutar `pnpm exec eslint` sobre los archivos afectados y además `pnpm build` antes de cerrar la tarea.
+- Si `pnpm build` no puede ejecutarse o falla por una causa ajena al cambio realizado, el agente debe dejarlo explícito y explicar el bloqueo.
+
 ### MCP y Skills
 
 ```bash

@@ -35,7 +35,7 @@ import type { LawyerOption } from "@/shared/hooks/use-api-lawyer-options";
 
 const assignmentFormSchema = z.object({
   lawyerId: z.string().min(1, "Seleccione un abogado."),
-  observations: z.string().trim().max(500, "Máximo 500 caracteres.").default(""),
+  observations: z.string().trim().max(500, "Máximo 500 caracteres."),
 });
 
 export type CaseDetailAssignmentFormValues = z.infer<typeof assignmentFormSchema>;

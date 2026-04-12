@@ -153,8 +153,8 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   }, [caseId, displayedStatus, localEvents, timelineResponse?.data]);
 
   // Handlers
-  async function handleSaveCase({ subjectId, priority, description }: SettingsPayload) {
-    if (!caseDetail) return;
+  async function handleSaveCase({ subjectId, priority, description }: SettingsPayload): Promise<boolean> {
+    if (!caseDetail) return false;
     const selected = subjects.find((s) => String(s.id) === subjectId);
     const nextSubject = selected?.name ?? displayedSubjectName;
     try {
@@ -170,7 +170,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
     }
   }
 
-  async function handleAssignLawyer({ lawyerId, observations }: AssignmentPayload) {
+  async function handleAssignLawyer({ lawyerId, observations }: AssignmentPayload): Promise<boolean> {
     const selectedLawyer = lawyers.find((lawyer) => lawyer.id === lawyerId);
     if (!selectedLawyer) return false;
 
@@ -185,7 +185,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
     }
   }
 
-  async function handleCancelCase() {
+  async function handleCancelCase(): Promise<boolean> {
     if (statusBadge === "cancelado" || statusBadge === "finalizado") return false;
 
     try {
