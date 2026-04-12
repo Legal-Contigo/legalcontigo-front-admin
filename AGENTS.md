@@ -1,3 +1,7 @@
+---
+applyTo: '**'
+---
+
 <!-- BEGIN:nextjs-agent-rules -->
 # Next.js: ALWAYS read docs before coding
 
@@ -17,6 +21,61 @@ LegalContigo es un panel administrativo web para un bufete legal digital. Constr
 - **Backend API:** `https://backend.legalcontigo.com/api` (Laravel, Bearer Token auth).
 - **Roles:** Administrador, Master (Socio Senior), Abogado Asociado.
 - **Rutas:** `/admin/*` para admin/master, `/lawyer/*` para abogados, `/login` público.
+
+---
+
+## Quick Reference (Comandos Esenciales)
+
+```bash
+pnpm install                   # Instalar dependencias
+pnpm dev                       # Servidor desarrollo
+pnpm dev:turbopack             # Servidor con Turbopack
+pnpm build                     # Build producción
+pnpm lint                      # Linting ESLint
+pnpm test:run                  # Ejecutar tests de Vitest
+```
+
+### MCP y Skills
+
+```bash
+.vscode/mcp.json                # Configuración MCP compartida del repo
+.github/skills/                 # Workflows especializados cargados bajo demanda
+docs/engram-mcp-skills-guide.md # Guía local de Engram y Agent Skills
+```
+
+---
+
+## Integración de Engram y Skills
+
+### Engram MCP
+
+Este repo puede usar Engram vía MCP para memoria persistente de agentes a nivel proyecto.
+
+- **Configuración compartida:** `.vscode/mcp.json`
+- **Wrapper local:** `.vscode/run-engram-mcp.cjs`
+- **Modo recomendado:** `engram-mcp-server --mode=universal --project-root <repo>`
+- **Objetivo:** recordar decisiones, cambios, tareas, convenciones y notas de archivos entre sesiones
+
+#### Reglas de uso cuando Engram esté disponible
+
+1. **Inicio de sesión primero:** iniciar la sesión de memoria antes de explorar el repo en profundidad.
+2. **Antes de abrir archivos conocidos:** consultar las notas del archivo si existen.
+3. **Después de editar:** registrar cambios relevantes.
+4. **Cuando se tome una decisión técnica:** registrar la decisión con una razón breve.
+5. **Antes de cerrar sesión:** guardar resumen y pendientes.
+
+### Skills del proyecto
+
+Además de estas instrucciones globales, este repo define skills compartidas en `.github/skills/`.
+
+Usarlas para workflows especializados, por ejemplo:
+
+- formularios con RHF + Zod + shadcn/ui
+- cambios de rutas y features con App Router
+- revisiones de performance React/Next
+- decisiones sobre React Query, Zustand, query keys e invalidaciones
+
+Regla: usar `AGENTS.md` para principios globales y skills para procedimientos concretos cargados bajo demanda.
 
 ---
 
