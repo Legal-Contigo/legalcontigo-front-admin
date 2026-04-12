@@ -493,7 +493,7 @@ export interface ApiAccountDetail {
 export interface CreateAccountRequest {
   name: string;
   type: AccountType;
-  nro_account: string;
+  nro_account?: string | null;
   bank_id?: number | null;
   description?: string | null;
 }
@@ -501,7 +501,7 @@ export interface CreateAccountRequest {
 export interface UpdateAccountRequest {
   name?: string;
   type?: AccountType;
-  nro_account?: string;
+  nro_account?: string | null;
   bank_id?: number | null;
   description?: string | null;
 }

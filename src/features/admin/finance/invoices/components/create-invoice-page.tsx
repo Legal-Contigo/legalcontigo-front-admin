@@ -38,6 +38,7 @@ import {
   useCreateInvoice,
 } from "@/shared/hooks/use-invoices";
 import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
+import { usePaymentsList } from "@/shared/hooks/use-payment-records";
 import { useServicesList } from "@/shared/hooks/use-services";
 import type { CalculateInvoiceResponse, CreateInvoiceRequest } from "@/shared/lib/api/types";
 
@@ -64,6 +65,7 @@ export function CreateInvoicePage() {
   const { data: clientsData } = useClients({ per_page: 100 });
   const { data: accountsData } = useAccountsList({ per_page: 100 });
   const { data: paymentMethodsData } = usePaymentMethodsList({ per_page: 100 });
+  const { data: paymentsData } = usePaymentsList({ per_page: 100 });
 
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
   const clients = React.useMemo(() => {
@@ -105,6 +107,18 @@ export function CreateInvoicePage() {
       { id: 4, name: "EFECTIVO", has_igtf: false },
     ];
   }, [paymentMethodsData]);
+  const existingPayments = React.useMemo(() => {
+    const raw = Array.isArray(paymentsData) ? paymentsData : paymentsData?.data ?? [];
+    return raw.map((payment) => ({
+      id: payment.id,
+      code: payment.code,
+      reference: payment.reference,
+      amount: Number(payment.amount) || 0,
+      account: payment.account,
+      payment_method: payment.payment_method,
+      description: payment.description,
+    }));
+  }, [paymentsData]);
 
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema),
@@ -118,7 +132,7 @@ export function CreateInvoicePage() {
         { tax_id: 2, enabled: false, percentage: 2 },
         { tax_id: 3, enabled: false, percentage: 3 },
       ],
-      payments: [{ account_id: undefined, payment_method_id: undefined, amount: 0, reference: "" }],
+      payments: [{ source: "manual", account_id: undefined, payment_method_id: undefined, amount: 0, reference: "" }],
     },
   });
 
@@ -180,7 +194,9 @@ export function CreateInvoicePage() {
       .filter((payment) => payment.amount > 0)
       .map((payment) => {
         const calcPayment = calcResult.payments.find(
-          (item) => item.payment_method_id === payment.payment_method_id,
+          (item) =>
+            (payment.payment_id ? item.payment_id === payment.payment_id : false) ||
+            (!payment.payment_id && item.payment_method_id === payment.payment_method_id),
         );
 
         return {
@@ -244,29 +260,9 @@ export function CreateInvoicePage() {
           backHref="/admin/finance/invoices"
           backLabel="Volver a facturas"
           icon={FileText}
+          layoutClassName="xl:grid-cols-[minmax(0,1fr)_400px]"
           aside={
             <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Impuestos y pagos</CardTitle>
-                  <CardDescription>
-                    Mantenga esta zona separada del cuerpo principal, como en la referencia de gnavi-aereo.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-5">
-                  <InvoiceTaxesSection control={form.control} />
-                  <Separator />
-                  <InvoicePaymentsSection
-                    fields={paymentsField.fields}
-                    append={paymentsField.append}
-                    remove={paymentsField.remove}
-                    control={form.control}
-                    accounts={accounts}
-                    paymentMethods={paymentMethods}
-                  />
-                </CardContent>
-              </Card>
-
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">Resumen y acciones</CardTitle>
@@ -328,6 +324,28 @@ export function CreateInvoicePage() {
                     Crear Factura
                   </Button>
                 </CardFooter>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Pagos</CardTitle>
+                  <CardDescription>
+                    Puede registrar pagos manuales dentro de la factura o asociar pagos ya existentes.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <InvoicePaymentsSection
+                    fields={paymentsField.fields}
+                    payments={watchedPayments}
+                    append={paymentsField.append}
+                    remove={paymentsField.remove}
+                    control={form.control}
+                    setValue={form.setValue}
+                    accounts={accounts}
+                    paymentMethods={paymentMethods}
+                    existingPayments={existingPayments}
+                  />
+                </CardContent>
               </Card>
             </div>
           }
@@ -422,6 +440,10 @@ export function CreateInvoicePage() {
                 control={form.control}
                 services={services}
               />
+
+              <Separator />
+
+              <InvoiceTaxesSection control={form.control} />
             </CardContent>
           </Card>
         </AdminFormPageShell>

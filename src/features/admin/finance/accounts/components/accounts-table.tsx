@@ -59,6 +59,11 @@ export function getAccountColumns({
       cell: ({ row }) => row.original.bank ?? "\u2014",
     },
     {
+      accessorKey: "description",
+      header: "Descripción",
+      cell: ({ row }) => row.original.description ?? "\u2014",
+    },
+    {
       id: "actions",
       header: "",
       cell: ({ row }) => (

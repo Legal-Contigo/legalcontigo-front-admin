@@ -20,6 +20,7 @@ import type { CalculateInvoiceResponse } from "@/shared/lib/api/types";
 import {
   formatInvoiceCurrency,
   type AccountOption,
+  type ExistingPaymentOption,
   type InvoiceFormValues,
   type PaymentMethodOption,
   KNOWN_TAXES,
@@ -191,14 +192,14 @@ export function InvoiceTaxesSection({
   return (
     <div className="space-y-3">
       <span className="text-sm font-semibold">Impuestos</span>
-      <div className="grid gap-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         {KNOWN_TAXES.map((tax, index) => (
           <FormField
             key={tax.tax_id}
             control={control}
             name={`taxes.${index}.enabled`}
             render={({ field }) => (
-              <FormItem className="flex items-center gap-2 space-y-0 rounded-lg border border-border/60 p-3">
+              <FormItem className="flex min-h-14 items-center gap-2 space-y-0 rounded-lg border border-border/60 p-3">
                 <FormControl>
                   <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
@@ -219,32 +220,66 @@ export function InvoiceTaxesSection({
 
 export function InvoicePaymentsSection({
   fields,
+  payments,
   append,
   remove,
   control,
+  setValue,
   accounts,
   paymentMethods,
+  existingPayments,
 }: {
   fields: { id: string }[];
+  payments: InvoiceFormValues["payments"];
   append: (value: InvoiceFormValues["payments"][0]) => void;
   remove: (index: number) => void;
   control: ReturnType<typeof useForm<InvoiceFormValues>>["control"];
+  setValue: ReturnType<typeof useForm<InvoiceFormValues>>["setValue"];
   accounts: AccountOption[];
   paymentMethods: PaymentMethodOption[];
+  existingPayments: ExistingPaymentOption[];
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold">Pagos</span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => append({ account_id: undefined, payment_method_id: undefined, amount: 0, reference: "" })}
-        >
-          <Plus className="mr-1 h-3 w-3" />
-          Pago
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              append({
+                source: "existing",
+                payment_id: undefined,
+                account_id: undefined,
+                payment_method_id: undefined,
+                amount: 0,
+                reference: "",
+              })
+            }
+          >
+            <Plus className="mr-1 h-3 w-3" />
+            Pago Existente
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              append({
+                source: "manual",
+                account_id: undefined,
+                payment_method_id: undefined,
+                amount: 0,
+                reference: "",
+              })
+            }
+          >
+            <Plus className="mr-1 h-3 w-3" />
+            Pago Manual
+          </Button>
+        </div>
       </div>
 
       {fields.map((field, index) => (
@@ -254,13 +289,26 @@ export function InvoicePaymentsSection({
         >
           <FormField
             control={control}
-            name={`payments.${index}.account_id`}
+            name={`payments.${index}.source`}
             render={({ field: currentField }) => (
               <FormItem>
-                <FormLabel className="text-xs">Cuenta</FormLabel>
+                <FormLabel className="text-xs">Origen</FormLabel>
                 <Select
-                  onValueChange={(value) => currentField.onChange(Number(value))}
-                  value={currentField.value?.toString() ?? ""}
+                  onValueChange={(value) => {
+                    currentField.onChange(value);
+
+                    if (value === "manual") {
+                      setValue(`payments.${index}.payment_id`, undefined);
+                      setValue(`payments.${index}.reference`, "");
+                      setValue(`payments.${index}.amount`, 0);
+                    }
+
+                    if (value === "existing") {
+                      setValue(`payments.${index}.account_id`, undefined);
+                      setValue(`payments.${index}.payment_method_id`, undefined);
+                    }
+                  }}
+                  value={currentField.value ?? "manual"}
                 >
                   <FormControl>
                     <SelectTrigger className="text-xs">
@@ -268,42 +316,120 @@ export function InvoicePaymentsSection({
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={String(account.id)}>
-                        {account.name}
-                      </SelectItem>
-                    ))}
+                    <SelectItem value="existing">Pago existente</SelectItem>
+                    <SelectItem value="manual">Pago manual</SelectItem>
                   </SelectContent>
                 </Select>
               </FormItem>
             )}
           />
-          <FormField
-            control={control}
-            name={`payments.${index}.payment_method_id`}
-            render={({ field: currentField }) => (
-              <FormItem>
-                <FormLabel className="text-xs">Método</FormLabel>
-                <Select
-                  onValueChange={(value) => currentField.onChange(Number(value))}
-                  value={currentField.value?.toString() ?? ""}
-                >
-                  <FormControl>
-                    <SelectTrigger className="text-xs">
-                      <SelectValue placeholder="Seleccionar..." />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {paymentMethods.map((paymentMethod) => (
-                      <SelectItem key={paymentMethod.id} value={String(paymentMethod.id)}>
-                        {paymentMethod.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}
-          />
+
+          {payments[index]?.source === "existing" ? (
+            <>
+              <FormField
+                control={control}
+                name={`payments.${index}.payment_id`}
+                render={({ field: currentField }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs">Pago existente</FormLabel>
+                    <Select
+                      onValueChange={(value) => {
+                        const selected = existingPayments.find((payment) => payment.id === Number(value));
+                        currentField.onChange(Number(value));
+                        setValue(`payments.${index}.amount`, selected?.amount ?? 0);
+                        setValue(`payments.${index}.reference`, selected?.reference ?? "");
+                      }}
+                      value={currentField.value?.toString() ?? ""}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccionar pago..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {existingPayments.map((payment) => (
+                          <SelectItem key={payment.id} value={String(payment.id)}>
+                            {payment.code ?? `Pago #${payment.id}`} - {payment.payment_method ?? "Sin método"}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+
+              {payments[index]?.payment_id ? (
+                <div className="rounded-md border border-dashed border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
+                  {(() => {
+                    const selected = existingPayments.find((payment) => payment.id === payments[index]?.payment_id);
+                    if (!selected) return "Seleccione un pago del listado.";
+
+                    return [
+                      selected.account ? `Cuenta: ${selected.account}` : null,
+                      selected.payment_method ? `Método: ${selected.payment_method}` : null,
+                      selected.description ? `Desc.: ${selected.description}` : null,
+                    ].filter(Boolean).join(" | ");
+                  })()}
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <FormField
+                control={control}
+                name={`payments.${index}.account_id`}
+                render={({ field: currentField }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs">Cuenta</FormLabel>
+                    <Select
+                      onValueChange={(value) => currentField.onChange(value ? Number(value) : undefined)}
+                      value={currentField.value?.toString() ?? ""}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccionar..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {accounts.map((account) => (
+                          <SelectItem key={account.id} value={String(account.id)}>
+                            {account.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={control}
+                name={`payments.${index}.payment_method_id`}
+                render={({ field: currentField }) => (
+                  <FormItem>
+                    <FormLabel className="text-xs">Método</FormLabel>
+                    <Select
+                      onValueChange={(value) => currentField.onChange(value ? Number(value) : undefined)}
+                      value={currentField.value?.toString() ?? ""}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="text-xs">
+                          <SelectValue placeholder="Seleccionar..." />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {paymentMethods.map((paymentMethod) => (
+                          <SelectItem key={paymentMethod.id} value={String(paymentMethod.id)}>
+                            {paymentMethod.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
+
           <FormField
             control={control}
             name={`payments.${index}.amount`}

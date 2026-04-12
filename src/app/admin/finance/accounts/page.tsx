@@ -54,9 +54,15 @@ export default function AdminAccountsPage() {
   );
 
   function handleSubmit(values: CreateAccountRequest) {
+    const payload: CreateAccountRequest = {
+      ...values,
+      nro_account: values.nro_account?.trim() ? values.nro_account.trim() : null,
+      bank_id: values.type === "caja" ? null : values.bank_id ?? null,
+    };
+
     if (editTarget) {
       updateMutation.mutate(
-        { id: editTarget.id, data: values },
+        { id: editTarget.id, data: payload },
         {
           onSuccess: () => {
             toast.success("Cuenta actualizada exitosamente");
@@ -71,7 +77,7 @@ export default function AdminAccountsPage() {
         },
       );
     } else {
-      createMutation.mutate(values, {
+      createMutation.mutate(payload, {
         onSuccess: () => {
           toast.success("Cuenta creada exitosamente");
           setCreateOpen(false);

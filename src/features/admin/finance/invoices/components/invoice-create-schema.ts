@@ -15,11 +15,36 @@ export const invoiceTaxSchema = z.object({
 });
 
 export const invoicePaymentSchema = z.object({
+  source: z.enum(["manual", "existing"]),
   payment_id: z.number().optional(),
   account_id: z.number().optional(),
   payment_method_id: z.number().optional(),
   amount: z.number().min(0, "Requerido"),
   reference: z.string().optional(),
+}).superRefine((value, ctx) => {
+  if (value.source === "existing" && !value.payment_id) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["payment_id"],
+      message: "Seleccione un pago existente",
+    });
+  }
+
+  if (value.source === "manual" && !value.account_id) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["account_id"],
+      message: "Cuenta requerida",
+    });
+  }
+
+  if (value.source === "manual" && !value.payment_method_id) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["payment_method_id"],
+      message: "Método requerido",
+    });
+  }
 });
 
 export const invoiceFormSchema = z.object({
@@ -54,6 +79,16 @@ export interface PaymentMethodOption {
   id: number;
   name: string;
   has_igtf?: boolean;
+}
+
+export interface ExistingPaymentOption {
+  id: number;
+  code: string | null;
+  reference: string | null;
+  amount: number;
+  account: string | null;
+  payment_method: string | null;
+  description: string | null;
 }
 
 export function parseInvoiceFormDate(value?: string | null) {
