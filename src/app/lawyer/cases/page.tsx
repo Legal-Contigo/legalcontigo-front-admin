@@ -124,7 +124,7 @@ export default function LawyerCasesPage() {
                                                 <TableHead className="w-24 font-semibold pl-4">Caso</TableHead>
                                                 <TableHead className="font-semibold">Cliente</TableHead>
                                                 <TableHead className="hidden lg:table-cell font-semibold">Materia</TableHead>
-                                                <TableHead className="hidden xl:table-cell font-semibold max-w-[260px]">Descripción</TableHead>
+                                                <TableHead className="hidden xl:table-cell font-semibold max-w-65">Descripción</TableHead>
                                                 <TableHead className="hidden sm:table-cell font-semibold">Fecha</TableHead>
                                                 <TableHead className="font-semibold">Estado</TableHead>
                                                 <TableHead className="font-semibold">Prioridad</TableHead>
@@ -173,11 +173,11 @@ export default function LawyerCasesPage() {
 
                                                         {/* Cliente */}
                                                         <TableCell>
-                                                            <div className="min-w-[140px]">
+                                                            <div className="min-w-35">
                                                                 <p className="font-medium text-sm leading-tight">
                                                                     {caseItem.clientName}
                                                                 </p>
-                                                                <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[200px]">
+                                                                <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-50">
                                                                     {caseItem.clientEmail}
                                                                 </p>
                                                             </div>
@@ -189,7 +189,7 @@ export default function LawyerCasesPage() {
                                                         </TableCell>
 
                                                         {/* Descripción */}
-                                                        <TableCell className="hidden xl:table-cell max-w-[260px]">
+                                                        <TableCell className="hidden xl:table-cell max-w-65">
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
                                                                     <p className="truncate text-sm text-muted-foreground cursor-default">
@@ -254,7 +254,7 @@ export default function LawyerCasesPage() {
                                                                     asChild
                                                                     className="h-7 text-xs gap-1 bg-blue-600 hover:bg-blue-700 shadow-sm"
                                                                 >
-                                                                    <Link href={`/lawyer/case/${caseItem.id}`}>
+                                                                    <Link href={`/lawyer/cases/${caseItem.id}`}>
                                                                         Recibir
                                                                         <ArrowRight className="h-3 w-3" />
                                                                     </Link>
@@ -268,7 +268,7 @@ export default function LawyerCasesPage() {
                                                                             asChild
                                                                             className="h-8 w-8 p-0 opacity-60 group-hover:opacity-100 transition-opacity"
                                                                         >
-                                                                            <Link href={`/lawyer/case/${caseItem.id}`}>
+                                                                            <Link href={`/lawyer/cases/${caseItem.id}`}>
                                                                                 <Eye className="h-4 w-4" />
                                                                             </Link>
                                                                         </Button>

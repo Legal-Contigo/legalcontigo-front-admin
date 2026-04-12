@@ -66,25 +66,25 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             title: "Casos",
             url: "/admin/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/admin/cases") || pathname.startsWith("/admin/case/"),
+            isActive: pathname.startsWith("/admin/cases"),
         },
         {
             title: "Personas",
-            url: "/admin/clients",
+            url: "/admin/persons",
             icon: Users,
-            isActive: pathname.startsWith("/admin/clients") || pathname.startsWith("/admin/lawyers") || pathname.startsWith("/admin/users"),
+            isActive: pathname.startsWith("/admin/persons"),
             items: [
                 {
                     title: "Clientes",
-                    url: "/admin/clients",
+                    url: "/admin/persons/clients",
                 },
                 {
                     title: "Abogados",
-                    url: "/admin/lawyers",
+                    url: "/admin/persons/lawyers",
                 },
                 {
                     title: "Usuarios",
-                    url: "/admin/users",
+                    url: "/admin/persons/users",
                 },
             ]
         },
@@ -159,7 +159,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             title: "Mis Casos",
             url: "/lawyer/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/lawyer/cases") || pathname.startsWith("/lawyer/case/") || pathname === "/lawyer/dashboard",
+            isActive: pathname.startsWith("/lawyer/cases") || pathname === "/lawyer/dashboard",
         },
     ]
 

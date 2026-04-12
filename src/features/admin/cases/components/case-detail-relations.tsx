@@ -35,7 +35,7 @@ export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
               <p className="text-sm font-semibold text-foreground">{caseDetail.parent!.code ?? `CASE-${caseDetail.parent!.id}`}</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/admin/case/${caseDetail.parent!.id}`}>
+              <Link href={`/admin/cases/${caseDetail.parent!.id}`}>
                 Ver
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>
@@ -52,7 +52,7 @@ export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
               </p>
             </div>
             <Button asChild size="sm" variant="outline">
-              <Link href={`/admin/case/${subCase.id}`}>
+              <Link href={`/admin/cases/${subCase.id}`}>
                 Abrir
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>

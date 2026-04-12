@@ -58,7 +58,7 @@ export function CreateClientPage() {
     createMutation.mutate(values, {
       onSuccess: () => {
         toast.success("Cliente creado exitosamente");
-        router.push("/admin/clients");
+        router.push("/admin/persons/clients");
       },
       onError: (error) => {
         toast.error(
@@ -74,7 +74,7 @@ export function CreateClientPage() {
         <AdminFormPageShell
           title="Nuevo Cliente"
           description="Registre un nuevo cliente dentro del bloque de Personas."
-          backHref="/admin/clients"
+          backHref="/admin/persons/clients"
           backLabel="Volver a clientes"
           icon={UserCheck}
         >
@@ -97,7 +97,7 @@ export function CreateClientPage() {
             </CardContent>
             <CardFooter className="justify-end gap-2 border-t">
               <Button asChild type="button" variant="outline">
-                <Link href="/admin/clients">Cancelar</Link>
+                <Link href="/admin/persons/clients">Cancelar</Link>
               </Button>
               <Button
                 type="submit"

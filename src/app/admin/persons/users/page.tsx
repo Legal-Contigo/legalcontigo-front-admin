@@ -79,7 +79,6 @@ export default function AdminUsersPage() {
     });
   }
 
-  // Count active/inactive
   const activeCounts = React.useMemo(() => {
     let active = 0;
     let inactive = 0;
@@ -93,7 +92,6 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
           <UserCog className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
@@ -108,7 +106,6 @@ export default function AdminUsersPage() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -142,7 +139,6 @@ export default function AdminUsersPage() {
         </Card>
       </div>
 
-      {/* Tabla */}
       <GenericDataTable
         columns={columns}
         data={users}
@@ -155,7 +151,7 @@ export default function AdminUsersPage() {
         onPageChange={setPage}
         headerActions={
           <Button
-            onClick={() => router.push("/admin/users/new")}
+            onClick={() => router.push("/admin/persons/users/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -164,7 +160,6 @@ export default function AdminUsersPage() {
         }
       />
 
-      {/* Diálogo: Confirmar eliminación */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}

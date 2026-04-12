@@ -18,7 +18,7 @@ export function CaseDetailInfoCards({ caseDetail, displayedDescription }: CaseDe
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {/* Client card */}
       <Link
-        href={clientId ? `/admin/clients/${clientId}` : "#"}
+        href={clientId ? `/admin/persons/clients/${clientId}` : "#"}
         className="group rounded-xl border border-border/50 bg-card p-4 shadow-sm transition-all hover:shadow-md hover:border-petroleo/30 hover:-translate-y-0.5"
       >
         <div className="flex items-start gap-3">

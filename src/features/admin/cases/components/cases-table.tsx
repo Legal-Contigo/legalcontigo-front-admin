@@ -146,7 +146,7 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/case/${subCase.id}`}>
+                                                    <Link href={`/admin/cases/${subCase.id}`}>
                                                         <Eye className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
@@ -185,7 +185,7 @@ export function CasesTable({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-[92px]">Codigo</TableHead>
+                            <TableHead className="w-23">Codigo</TableHead>
                             <TableHead>Cliente</TableHead>
                             <TableHead className="hidden md:table-cell">Materia</TableHead>
                             <TableHead>Estado</TableHead>
@@ -265,7 +265,7 @@ export function CasesTable({
                                             <div className="flex items-center justify-end gap-2">
                                                 {subCases.length > 0 && <SubCasesPopover subCases={subCases} />}
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/case/${caseItem.id}`}>
+                                                    <Link href={`/admin/cases/${caseItem.id}`}>
                                                         <Eye className="h-4 w-4" />
                                                     </Link>
                                                 </Button>

@@ -90,7 +90,6 @@ export default function LawyerCaseManagementPage() {
 
     const handleFinalize = async () => {
         setIsLoading(true);
-        // Simular delay de red
         await new Promise((resolve) => setTimeout(resolve, 1000));
         finalizeCase(caseId, report);
         setIsLoading(false);
@@ -103,7 +102,6 @@ export default function LawyerCaseManagementPage() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
             <div className="flex items-center gap-3 sm:gap-4">
                 <Button variant="ghost" size="icon" asChild>
                     <Link href="/lawyer/cases">
@@ -120,7 +118,6 @@ export default function LawyerCaseManagementPage() {
                 </div>
             </div>
 
-            {/* Mark as Received Banner */}
             {isNew && (
                 <Card className="border-blue-500 bg-blue-50 dark:bg-blue-950/30">
                     <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6">
@@ -137,7 +134,6 @@ export default function LawyerCaseManagementPage() {
                 </Card>
             )}
 
-            {/* Main Content */}
             {!isNew && (
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2 space-y-6">

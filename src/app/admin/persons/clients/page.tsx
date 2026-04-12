@@ -30,7 +30,6 @@ export default function ClientsPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
           <Users className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
@@ -45,14 +44,13 @@ export default function ClientsPage() {
         </div>
       </div>
 
-      {/* Directory */}
       <ClientDirectory
         clients={clients}
         isLoading={isLoading}
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}
-        onCreateClick={() => router.push("/admin/clients/new")}
+        onCreateClick={() => router.push("/admin/persons/clients/new")}
         total={total}
         searchValue={search}
         onSearchChange={setSearch}

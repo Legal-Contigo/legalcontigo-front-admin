@@ -58,7 +58,7 @@ export function CreateUserPage() {
     createMutation.mutate(values, {
       onSuccess: () => {
         toast.success("Usuario creado exitosamente");
-        router.push("/admin/users");
+        router.push("/admin/persons/users");
       },
       onError: (error) => {
         toast.error(
@@ -74,7 +74,7 @@ export function CreateUserPage() {
         <AdminFormPageShell
           title="Nuevo Usuario"
           description="Cree un nuevo usuario administrativo dentro del bloque de Personas."
-          backHref="/admin/users"
+          backHref="/admin/persons/users"
           backLabel="Volver a usuarios"
           icon={UserCog}
         >
@@ -97,7 +97,7 @@ export function CreateUserPage() {
             </CardContent>
             <CardFooter className="justify-end gap-2 border-t">
               <Button asChild type="button" variant="outline">
-                <Link href="/admin/users">Cancelar</Link>
+                <Link href="/admin/persons/users">Cancelar</Link>
               </Button>
               <Button
                 type="submit"

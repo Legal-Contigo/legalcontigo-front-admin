@@ -54,7 +54,7 @@ export function CaseDetailHeader({
 
         {!caseDetail.isMain && caseDetail.parent ? (
           <Button asChild variant="secondary" size="sm" className="w-fit">
-            <Link href={`/admin/case/${caseDetail.parent.id}`}>
+            <Link href={`/admin/cases/${caseDetail.parent.id}`}>
               Ir al caso padre
               <ExternalLink className="ml-1 h-3.5 w-3.5" />
             </Link>

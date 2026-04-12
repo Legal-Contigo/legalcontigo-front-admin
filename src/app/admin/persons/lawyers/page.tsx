@@ -79,7 +79,6 @@ export default function AdminLawyersPage() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
       <div className="flex items-center gap-3">
         <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-petroleo/10">
           <Users className="h-4 w-4 sm:h-5 sm:w-5 text-petroleo" />
@@ -94,7 +93,6 @@ export default function AdminLawyersPage() {
         </div>
       </div>
 
-      {/* Stats rápidos */}
       <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -128,7 +126,6 @@ export default function AdminLawyersPage() {
         </Card>
       </div>
 
-      {/* Tabla */}
       <GenericDataTable
         columns={columns}
         data={lawyers}
@@ -141,7 +138,7 @@ export default function AdminLawyersPage() {
         onPageChange={setPage}
         headerActions={
           <Button
-            onClick={() => router.push("/admin/lawyers/new")}
+            onClick={() => router.push("/admin/persons/lawyers/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -150,7 +147,6 @@ export default function AdminLawyersPage() {
         }
       />
 
-      {/* Diálogo: Confirmar eliminación */}
       <Dialog
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}

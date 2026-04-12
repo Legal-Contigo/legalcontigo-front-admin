@@ -141,7 +141,7 @@ function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
             <dd className="font-medium">
               {estimate.come_from_case ? (
                 <Link
-                  href={`/admin/case/${estimate.come_from_case.id}`}
+                  href={`/admin/cases/${estimate.come_from_case.id}`}
                   className="text-petroleo underline-offset-4 hover:underline"
                 >
                   {estimate.come_from_case.code}
@@ -156,7 +156,7 @@ function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
             <dd className="font-medium">
               {estimate.belong_to_case ? (
                 <Link
-                  href={`/admin/case/${estimate.belong_to_case.id}`}
+                  href={`/admin/cases/${estimate.belong_to_case.id}`}
                   className="text-petroleo underline-offset-4 hover:underline"
                 >
                   {estimate.belong_to_case.code}

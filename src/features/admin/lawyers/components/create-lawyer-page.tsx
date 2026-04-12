@@ -92,7 +92,7 @@ export function CreateLawyerPage() {
     createMutation.mutate(values, {
       onSuccess: () => {
         toast.success("Abogado creado exitosamente");
-        router.push("/admin/lawyers");
+        router.push("/admin/persons/lawyers");
       },
       onError: (error) => {
         toast.error(
@@ -108,7 +108,7 @@ export function CreateLawyerPage() {
         <AdminFormPageShell
           title="Nuevo Abogado"
           description="Alta completa del abogado asociado dentro del bloque de Personas."
-          backHref="/admin/lawyers"
+          backHref="/admin/persons/lawyers"
           backLabel="Volver a abogados"
           icon={Scale}
           aside={
@@ -205,7 +205,7 @@ export function CreateLawyerPage() {
             </CardContent>
             <CardFooter className="justify-end gap-2 border-t">
               <Button asChild type="button" variant="outline">
-                <Link href="/admin/lawyers">Cancelar</Link>
+                <Link href="/admin/persons/lawyers">Cancelar</Link>
               </Button>
               <Button
                 type="submit"
