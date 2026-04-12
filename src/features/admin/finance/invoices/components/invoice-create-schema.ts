@@ -83,8 +83,8 @@ export interface PaymentMethodOption {
 
 export interface ExistingPaymentOption {
   id: number;
-  code: string | null;
   reference: string | null;
+  date_payment: string | null;
   amount: number;
   account: string | null;
   payment_method: string | null;

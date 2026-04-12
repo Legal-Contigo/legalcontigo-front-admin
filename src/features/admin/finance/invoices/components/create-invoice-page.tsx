@@ -40,6 +40,7 @@ import {
 import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
 import { usePaymentsList } from "@/shared/hooks/use-payment-records";
 import { useServicesList } from "@/shared/hooks/use-services";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import type { CalculateInvoiceResponse, CreateInvoiceRequest } from "@/shared/lib/api/types";
 
 import {
@@ -60,12 +61,17 @@ export function CreateInvoicePage() {
   const createMutation = useCreateInvoice();
   const calculateMutation = useCalculateInvoice();
   const [calcResult, setCalcResult] = React.useState<CalculateInvoiceResponse["data"] | null>(null);
+  const [paymentSearch, setPaymentSearch] = React.useState("");
+  const debouncedPaymentSearch = useDebouncedValue(paymentSearch, 300);
 
   const { data: servicesData } = useServicesList({ per_page: 100 });
   const { data: clientsData } = useClients({ per_page: 100 });
   const { data: accountsData } = useAccountsList({ per_page: 100 });
   const { data: paymentMethodsData } = usePaymentMethodsList({ per_page: 100 });
-  const { data: paymentsData } = usePaymentsList({ per_page: 100 });
+  const { data: paymentsData, isLoading: isPaymentsLoading } = usePaymentsList({
+    per_page: 10,
+    search: debouncedPaymentSearch.trim() || undefined,
+  });
 
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
   const clients = React.useMemo(() => {
@@ -111,8 +117,8 @@ export function CreateInvoicePage() {
     const raw = Array.isArray(paymentsData) ? paymentsData : paymentsData?.data ?? [];
     return raw.map((payment) => ({
       id: payment.id,
-      code: payment.code,
       reference: payment.reference,
+      date_payment: payment.date_payment,
       amount: Number(payment.amount) || 0,
       account: payment.account,
       payment_method: payment.payment_method,
@@ -274,7 +280,7 @@ export function CreateInvoicePage() {
                   <div className="space-y-2 rounded-lg border border-border/60 bg-muted/30 p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Cliente</span>
-                      <span className="max-w-[180px] truncate text-right font-medium">
+                      <span className="max-w-45 truncate text-right font-medium">
                         {selectedClient?.name ?? "Sin seleccionar"}
                       </span>
                     </div>
@@ -344,6 +350,9 @@ export function CreateInvoicePage() {
                     accounts={accounts}
                     paymentMethods={paymentMethods}
                     existingPayments={existingPayments}
+                    paymentSearch={paymentSearch}
+                    onPaymentSearchChange={setPaymentSearch}
+                    isPaymentsLoading={isPaymentsLoading}
                   />
                 </CardContent>
               </Card>

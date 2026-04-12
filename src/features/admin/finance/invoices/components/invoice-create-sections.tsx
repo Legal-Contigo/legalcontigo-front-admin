@@ -25,6 +25,7 @@ import {
   type PaymentMethodOption,
   KNOWN_TAXES,
 } from "./invoice-create-schema";
+import { ExistingPaymentCombobox } from "./existing-payment-combobox";
 
 export function InvoiceItemsSection({
   fields,
@@ -228,6 +229,9 @@ export function InvoicePaymentsSection({
   accounts,
   paymentMethods,
   existingPayments,
+  paymentSearch,
+  onPaymentSearchChange,
+  isPaymentsLoading,
 }: {
   fields: { id: string }[];
   payments: InvoiceFormValues["payments"];
@@ -238,6 +242,9 @@ export function InvoicePaymentsSection({
   accounts: AccountOption[];
   paymentMethods: PaymentMethodOption[];
   existingPayments: ExistingPaymentOption[];
+  paymentSearch: string;
+  onPaymentSearchChange: (value: string) => void;
+  isPaymentsLoading?: boolean;
 }) {
   return (
     <div className="space-y-3">
@@ -332,28 +339,21 @@ export function InvoicePaymentsSection({
                 render={({ field: currentField }) => (
                   <FormItem>
                     <FormLabel className="text-xs">Pago existente</FormLabel>
-                    <Select
-                      onValueChange={(value) => {
-                        const selected = existingPayments.find((payment) => payment.id === Number(value));
-                        currentField.onChange(Number(value));
-                        setValue(`payments.${index}.amount`, selected?.amount ?? 0);
-                        setValue(`payments.${index}.reference`, selected?.reference ?? "");
-                      }}
-                      value={currentField.value?.toString() ?? ""}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="text-xs">
-                          <SelectValue placeholder="Seleccionar pago..." />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {existingPayments.map((payment) => (
-                          <SelectItem key={payment.id} value={String(payment.id)}>
-                            {payment.code ?? `Pago #${payment.id}`} - {payment.payment_method ?? "Sin método"}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <ExistingPaymentCombobox
+                        payments={existingPayments}
+                        value={currentField.value}
+                        search={paymentSearch}
+                        onSearchChange={onPaymentSearchChange}
+                        isLoading={isPaymentsLoading}
+                        onSelect={(paymentId) => {
+                          const selected = existingPayments.find((payment) => payment.id === paymentId);
+                          currentField.onChange(paymentId);
+                          setValue(`payments.${index}.amount`, selected?.amount ?? 0);
+                          setValue(`payments.${index}.reference`, selected?.reference ?? "");
+                        }}
+                      />
+                    </FormControl>
                   </FormItem>
                 )}
               />
@@ -440,7 +440,7 @@ export function InvoicePaymentsSection({
                   <Input
                     type="number"
                     step="0.01"
-                    className="text-xs"
+                      className="w-full text-xs"
                     value={currentField.value || ""}
                     onChange={(event) =>
                       currentField.onChange(
