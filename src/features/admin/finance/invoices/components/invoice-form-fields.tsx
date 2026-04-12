@@ -56,12 +56,13 @@ export function InvoicePrimaryFields({ control, clients }: InvoicePrimaryFieldsP
         control={control}
         name="dollar"
         render={({ field }) => (
-          <FormItem>
+          <FormItem className="min-w-0">
             <FormLabel>Tasa USD *</FormLabel>
             <FormControl>
               <Input
                 type="number"
                 step="0.01"
+                className="min-w-0"
                 placeholder="36.50"
                 value={field.value || ""}
                 onChange={(event) => field.onChange(event.target.value ? Number(event.target.value) : 0)}
@@ -76,14 +77,15 @@ export function InvoicePrimaryFields({ control, clients }: InvoicePrimaryFieldsP
         control={control}
         name="dollar_date"
         render={({ field }) => (
-          <FormItem>
+          <FormItem className="min-w-0">
             <FormLabel>Fecha tasa *</FormLabel>
             <FormControl>
               <DatePicker
                 value={parseInvoiceFormDate(field.value)}
                 onChange={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
                 placeholder="Seleccionar fecha"
-                className="h-9"
+                className="h-9 min-w-0"
+                displayFormat="dd/MM/yyyy"
               />
             </FormControl>
             <FormMessage />

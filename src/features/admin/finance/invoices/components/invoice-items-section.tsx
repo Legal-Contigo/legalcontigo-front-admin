@@ -21,6 +21,8 @@ interface InvoiceItemsSectionProps {
   remove: (index: number) => void;
   control: Control<InvoiceFormValues>;
   services: { id: number; name: string }[];
+  heading?: string | null;
+  showAddButton?: boolean;
 }
 
 export function InvoiceItemsSection({
@@ -29,28 +31,37 @@ export function InvoiceItemsSection({
   remove,
   control,
   services,
+  heading = "Items y servicios",
+  showAddButton = true,
 }: InvoiceItemsSectionProps) {
+  const hasHeading = heading !== null;
+  const showToolbar = hasHeading || showAddButton;
+
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold">Items y servicios</span>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            append({
-              service_id: undefined as unknown as number,
-              quantity: 1,
-              exempt: 0,
-              total: 0,
-            })
-          }
-        >
-          <Plus className="mr-1 h-3 w-3" />
-          Item
-        </Button>
-      </div>
+      {showToolbar ? (
+        <div className={hasHeading ? "flex flex-wrap items-center justify-between gap-2" : "flex justify-end"}>
+          {hasHeading ? <span className="text-sm font-semibold">{heading}</span> : null}
+          {showAddButton ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                append({
+                  service_id: undefined as unknown as number,
+                  quantity: 1,
+                  exempt: 0,
+                  total: 0,
+                })
+              }
+            >
+              <Plus className="mr-1 h-3 w-3" />
+              Item
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
 
       {fields.map((field, index) => (
         <div
@@ -85,17 +96,17 @@ export function InvoiceItemsSection({
               )}
             />
           </div>
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <FormField
               control={control}
               name={`items.${index}.quantity`}
               render={({ field: currentField }) => (
-                <FormItem>
+                <FormItem className="min-w-0">
                   <FormLabel className="text-xs">Cantidad</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
-                      className="text-xs"
+                      className="min-w-0 text-xs"
                       value={currentField.value || ""}
                       onChange={(event) =>
                         currentField.onChange(event.target.value ? Number(event.target.value) : 0)
@@ -106,18 +117,18 @@ export function InvoiceItemsSection({
               )}
             />
           </div>
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <FormField
               control={control}
               name={`items.${index}.exempt`}
               render={({ field: currentField }) => (
-                <FormItem>
+                <FormItem className="min-w-0">
                   <FormLabel className="text-xs">Exento</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       step="0.01"
-                      className="text-xs"
+                      className="min-w-0 text-xs"
                       value={currentField.value ?? ""}
                       onChange={(event) =>
                         currentField.onChange(event.target.value ? Number(event.target.value) : 0)
@@ -128,18 +139,18 @@ export function InvoiceItemsSection({
               )}
             />
           </div>
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             <FormField
               control={control}
               name={`items.${index}.total`}
               render={({ field: currentField }) => (
-                <FormItem>
+                <FormItem className="min-w-0">
                   <FormLabel className="text-xs">Total</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       step="0.01"
-                      className="text-xs"
+                      className="min-w-0 text-xs"
                       value={currentField.value || ""}
                       onChange={(event) =>
                         currentField.onChange(event.target.value ? Number(event.target.value) : 0)

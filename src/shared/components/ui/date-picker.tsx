@@ -20,6 +20,7 @@ interface DatePickerProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  displayFormat?: string;
 }
 
 export function DatePicker({
@@ -28,6 +29,7 @@ export function DatePicker({
   placeholder = "Seleccionar fecha",
   disabled = false,
   className,
+  displayFormat = "PPP",
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -38,13 +40,15 @@ export function DatePicker({
           variant="outline"
           disabled={disabled}
           className={cn(
-            "w-full justify-start text-left font-normal",
+            "w-full min-w-0 justify-start overflow-hidden text-left font-normal",
             !value && "text-muted-foreground",
             className,
           )}
         >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {value ? format(value, "PPP", { locale: es }) : placeholder}
+          <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+          <span className="truncate">
+            {value ? format(value, displayFormat, { locale: es }) : placeholder}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

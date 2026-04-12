@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
-import { Calculator, FileText, Loader2 } from "lucide-react";
+import { Calculator, FileText, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { AdminFormPageShell } from "@/features/admin/shared/components/admin-form-page-shell";
@@ -28,6 +28,7 @@ import {
 import {
   buildCreateInvoicePayload,
   buildInvoiceCalculatePayload,
+  createInvoicePaymentDefault,
   formatInvoiceCurrency,
   getDefaultInvoiceFormValues,
   invoiceFormSchema,
@@ -113,11 +114,11 @@ export function CreateInvoicePage() {
       <form onSubmit={form.handleSubmit(handleSubmit)}>
         <AdminFormPageShell
           title="Nueva Factura"
-          description="Alta completa con estructura por zonas: datos principales, detalle de items y resumen financiero."
+          description="Alta completa con estructura por zonas: datos base, items, pagos y resumen financiero."
           backHref="/admin/finance/invoices"
           backLabel="Volver a facturas"
           icon={FileText}
-          layoutClassName="xl:grid-cols-[minmax(0,1fr)_400px]"
+          layoutClassName="xl:grid-cols-[minmax(0,1fr)_360px]"
           aside={
             <div className="space-y-4">
               <Card>
@@ -182,15 +183,57 @@ export function CreateInvoicePage() {
                   </Button>
                 </CardFooter>
               </Card>
-
-              <Card>
+            </div>
+          }
+        >
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:items-start">
+            <div className="min-w-0 space-y-6">
+              <Card className="min-w-0">
                 <CardHeader>
-                  <CardTitle className="text-base">Pagos</CardTitle>
+                  <CardTitle>Datos principales</CardTitle>
                   <CardDescription>
-                    Puede registrar pagos manuales dentro de la factura o asociar pagos ya existentes.
+                    Base de la factura: cliente, tasa de referencia e impuestos aplicables.
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="min-w-0 space-y-6">
+                  <InvoicePrimaryFields control={form.control} clients={clients} />
+
+                  <Separator />
+
+                  <InvoiceTaxesSection control={form.control} />
+                </CardContent>
+              </Card>
+
+              <Card className="min-w-0">
+                <CardHeader className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <CardTitle>Pagos</CardTitle>
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => paymentsField.append(createInvoicePaymentDefault("existing"))}
+                      >
+                        <Plus className="mr-1 h-3 w-3" />
+                        Pago Existente
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => paymentsField.append(createInvoicePaymentDefault("manual"))}
+                      >
+                        <Plus className="mr-1 h-3 w-3" />
+                        Pago Manual
+                      </Button>
+                    </div>
+                  </div>
+                  <CardDescription>
+                    Asocie pagos existentes o registre pagos manuales.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="min-w-0">
                   <InvoicePaymentsSection
                     fields={paymentsField.fields}
                     payments={watchedPayments}
@@ -204,37 +247,52 @@ export function CreateInvoicePage() {
                     paymentSearch={paymentSearch}
                     onPaymentSearchChange={setPaymentSearch}
                     isPaymentsLoading={isPaymentsLoading}
+                    heading={null}
+                    showActions={false}
                   />
                 </CardContent>
               </Card>
             </div>
-          }
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle>Datos principales</CardTitle>
-              <CardDescription>
-                Zona principal del formulario, separada del resumen lateral para que el flujo escale mejor que en un modal.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <InvoicePrimaryFields control={form.control} clients={clients} />
 
-              <Separator />
-
-              <InvoiceItemsSection
-                fields={itemsField.fields}
-                append={itemsField.append}
-                remove={itemsField.remove}
-                control={form.control}
-                services={services}
-              />
-
-              <Separator />
-
-              <InvoiceTaxesSection control={form.control} />
-            </CardContent>
-          </Card>
+              <Card className="min-w-0 min-h-76.25">
+                <CardHeader className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <CardTitle>Items y servicios</CardTitle>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                      className="shrink-0"
+                    onClick={() =>
+                      itemsField.append({
+                        service_id: undefined as unknown as number,
+                        quantity: 1,
+                        exempt: 0,
+                        total: 0,
+                      })
+                    }
+                  >
+                    <Plus className="mr-1 h-3 w-3" />
+                    Item
+                  </Button>
+                </div>
+                <CardDescription>
+                  Detalle de conceptos facturados. Agregue tantas líneas como necesite antes de calcular.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0">
+                <InvoiceItemsSection
+                  fields={itemsField.fields}
+                  append={itemsField.append}
+                  remove={itemsField.remove}
+                  control={form.control}
+                  services={services}
+                  heading={null}
+                  showAddButton={false}
+                />
+              </CardContent>
+            </Card>
+          </div>
         </AdminFormPageShell>
       </form>
     </Form>
