@@ -138,7 +138,7 @@ export function CreateInvoicePage() {
         { tax_id: 2, enabled: false, percentage: 2 },
         { tax_id: 3, enabled: false, percentage: 3 },
       ],
-      payments: [{ source: "manual", account_id: undefined, payment_method_id: undefined, amount: 0, reference: "" }],
+      payments: [{ source: "existing", payment_id: undefined, account_id: undefined, payment_method_id: undefined, amount: 0, reference: "" }],
     },
   });
 

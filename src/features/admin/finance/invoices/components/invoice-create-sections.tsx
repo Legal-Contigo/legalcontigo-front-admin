@@ -315,7 +315,7 @@ export function InvoicePaymentsSection({
                       setValue(`payments.${index}.payment_method_id`, undefined);
                     }
                   }}
-                  value={currentField.value ?? "manual"}
+                  value={currentField.value ?? "existing"}
                 >
                   <FormControl>
                     <SelectTrigger className="text-xs">
@@ -331,7 +331,7 @@ export function InvoicePaymentsSection({
             )}
           />
 
-          {payments[index]?.source === "existing" ? (
+          {(payments[index]?.source ?? "existing") === "existing" ? (
             <>
               <FormField
                 control={control}
