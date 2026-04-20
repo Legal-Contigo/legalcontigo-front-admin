@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import type { User } from "./types";
-import { API_BASE_URL } from "./api/config";
+import { API_BASE_URL, AUTH_API_BASE_URL } from "./api/config";
 
 declare module "next-auth" {
   interface Session {
@@ -40,7 +40,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         try {
           // 1. Login — obtener token
-          const res = await fetch(`${API_BASE_URL}/login`, {
+          const res = await fetch(`${AUTH_API_BASE_URL}/login`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
