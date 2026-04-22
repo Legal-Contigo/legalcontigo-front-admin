@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getBankColumns } from "@/features/admin/finance/banks/components/banks-table";
 import { CreateBankDialog } from "@/features/admin/finance/banks/components/create-bank-dialog";
 import {
@@ -16,12 +17,6 @@ import {
 } from "@/shared/hooks/use-banks";
 import type { ApiBank, CreateBankRequest } from "@/shared/lib/api/types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -31,17 +26,20 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminBanksPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiBank | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiBank | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useBanksList();
+  const { data, isLoading } = useBanksList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateBank();
   const updateMutation = useUpdateBank();
   const deleteMutation = useDeleteBank();
 
   const banks = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -116,21 +114,13 @@ export default function AdminBanksPage() {
         </div>
       </div>
 
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Bancos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
-
       <GenericDataTable
         columns={columns}
         data={banks}
         isLoading={isLoading}
         searchPlaceholder="Buscar banco..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

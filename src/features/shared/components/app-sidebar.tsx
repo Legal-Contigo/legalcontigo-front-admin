@@ -6,18 +6,12 @@ import {
     Users,
     Home,
     LogOut,
-    Scale,
-    Settings2,
-    FileText,
     Settings,
-    UserCheck,
     CalendarDays,
     CreditCard,
     BookOpen,
-    UserCog,
     ChevronRight,
     DollarSign,
-    ClipboardList,
 } from "lucide-react"
 
 import {
@@ -72,19 +66,27 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             title: "Casos",
             url: "/admin/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/admin/cases") || pathname.startsWith("/admin/case/"),
+            isActive: pathname.startsWith("/admin/cases"),
         },
         {
-            title: "Clientes",
-            url: "/admin/clients",
-            icon: UserCheck,
-            isActive: pathname.startsWith("/admin/clients"),
-        },
-        {
-            title: "Abogados",
-            url: "/admin/lawyers",
+            title: "Personas",
+            url: "/admin/persons",
             icon: Users,
-            isActive: pathname.startsWith("/admin/lawyers"),
+            isActive: pathname.startsWith("/admin/persons"),
+            items: [
+                {
+                    title: "Clientes",
+                    url: "/admin/persons/clients",
+                },
+                {
+                    title: "Abogados",
+                    url: "/admin/persons/lawyers",
+                },
+                {
+                    title: "Usuarios",
+                    url: "/admin/persons/users",
+                },
+            ]
         },
         {
             title: "Programación",
@@ -108,17 +110,13 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         },
         {
             title: "Finanzas",
-            url: "/admin/finance/banks",
+            url: "/admin/finance/invoices",
             icon: DollarSign,
             isActive: pathname.startsWith("/admin/finance"),
             items: [
                 {
-                    title: "Bancos",
-                    url: "/admin/finance/banks",
-                },
-                {
-                    title: "Cuentas",
-                    url: "/admin/finance/accounts",
+                    title: "Facturas",
+                    url: "/admin/finance/invoices",
                 },
                 {
                     title: "Pagos",
@@ -129,16 +127,18 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     url: "/admin/finance/payment-methods",
                 },
                 {
-                    title: "Facturas",
-                    url: "/admin/finance/invoices",
+                    title: "Bancos",
+                    url: "/admin/finance/banks",
+                },
+                {
+                    title: "Cuentas",
+                    url: "/admin/finance/accounts",
+                },
+                {
+                    title: "Presupuestos",
+                    url: "/admin/finance/estimates",
                 },
             ]
-        },
-        {
-            title: "Presupuestos",
-            url: "/admin/estimates",
-            icon: ClipboardList,
-            isActive: pathname.startsWith("/admin/estimates"),
         },
         {
             title: "Materias",
@@ -152,12 +152,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             icon: CreditCard,
             isActive: pathname.startsWith("/admin/plans"),
         },
-        {
-            title: "Usuarios",
-            url: "/admin/users",
-            icon: UserCog,
-            isActive: pathname.startsWith("/admin/users"),
-        },
     ]
 
     const lawyerNavItems = [
@@ -165,16 +159,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             title: "Mis Casos",
             url: "/lawyer/cases",
             icon: Briefcase,
-            isActive: pathname.startsWith("/lawyer/cases") || pathname.startsWith("/lawyer/case/") || pathname === "/lawyer/dashboard",
-        },
-    ]
-
-    const configItems = [
-        {
-            title: "Ajustes",
-            url: "#",
-            icon: Settings,
-            isActive: false,
+            isActive: pathname.startsWith("/lawyer/cases") || pathname === "/lawyer/dashboard",
         },
     ]
 

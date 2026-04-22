@@ -109,9 +109,6 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                 <div className="rounded-xl border border-border/50 bg-background shadow-xl">
                     <div className="border-b border-border/50 px-4 py-3">
                         <p className="text-sm font-semibold text-foreground">Subcasos derivados</p>
-                        <p className="text-xs text-muted-foreground">
-                            El detalle se abre en panel flotante para que la tabla no empuje la paginación ni el resto del layout.
-                        </p>
                     </div>
                     <div className="max-h-80 overflow-auto">
                         <Table>
@@ -149,7 +146,7 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/case/${subCase.id}`}>
+                                                    <Link href={`/admin/cases/${subCase.id}`}>
                                                         <Eye className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
@@ -188,7 +185,7 @@ export function CasesTable({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead className="w-[92px]">Codigo</TableHead>
+                            <TableHead className="w-23">Codigo</TableHead>
                             <TableHead>Cliente</TableHead>
                             <TableHead className="hidden md:table-cell">Materia</TableHead>
                             <TableHead>Estado</TableHead>
@@ -268,7 +265,7 @@ export function CasesTable({
                                             <div className="flex items-center justify-end gap-2">
                                                 {subCases.length > 0 && <SubCasesPopover subCases={subCases} />}
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/case/${caseItem.id}`}>
+                                                    <Link href={`/admin/cases/${caseItem.id}`}>
                                                         <Eye className="h-4 w-4" />
                                                     </Link>
                                                 </Button>

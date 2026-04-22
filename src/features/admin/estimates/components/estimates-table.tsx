@@ -2,15 +2,8 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { MoreHorizontal, Eye, Trash2, CheckCircle2 } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
+import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiEstimate } from "@/shared/lib/api/types";
 
 function formatCurrency(value: number) {
@@ -29,13 +22,11 @@ const STATUS_MAP: Record<number, { label: string; variant: "default" | "secondar
 
 interface EstimateColumnsOptions {
   onView?: (estimate: ApiEstimate) => void;
-  onAccept?: (estimate: ApiEstimate) => void;
   onDelete?: (estimate: ApiEstimate) => void;
 }
 
 export function getEstimateColumns({
   onView,
-  onAccept,
   onDelete,
 }: EstimateColumnsOptions = {}): ColumnDef<ApiEstimate>[] {
   return [
@@ -101,34 +92,23 @@ export function getEstimateColumns({
       id: "actions",
       header: "",
       cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">Abrir menú</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onView?.(row.original)}>
-              <Eye className="mr-2 h-4 w-4" />
-              Ver Detalle
-            </DropdownMenuItem>
-            {row.original.status !== 3 && (
-              <DropdownMenuItem onClick={() => onAccept?.(row.original)}>
-                <CheckCircle2 className="mr-2 h-4 w-4" />
-                Aceptar
-              </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive"
-              onClick={() => onDelete?.(row.original)}
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Eliminar
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TableRowActions
+          actions={[
+            {
+              label: "Ver detalle",
+              icon: Eye,
+              onClick: () => onView?.(row.original),
+              disabled: !onView,
+            },
+            {
+              label: "Eliminar",
+              icon: Trash2,
+              onClick: () => onDelete?.(row.original),
+              destructive: true,
+              disabled: !onDelete,
+            },
+          ]}
+        />
       ),
     },
   ];

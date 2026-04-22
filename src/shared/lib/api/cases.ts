@@ -2,6 +2,7 @@ import { apiClient } from "./client";
 import type {
   ApiCaseActivity,
   ApiCaseDetail,
+  ApiCaseLawyerHistory,
   ApiCaseListItem,
   ApiCasesStats,
   ApiCaseTimelineItem,
@@ -66,4 +67,10 @@ export async function getCasesActivity(
     "/cases/activity",
     params as Record<string, unknown>,
   );
+}
+
+export async function getCaseLawyerHistory(
+  id: string | number,
+): Promise<{ data: ApiCaseLawyerHistory[]; message: string }> {
+  return apiClient.get<{ data: ApiCaseLawyerHistory[]; message: string }>(`/cases/${id}/history_lawyers`);
 }

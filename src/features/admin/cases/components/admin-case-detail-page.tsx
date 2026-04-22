@@ -1,11 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
-  buildCaseActivityFeed,
-  CASE_STATUS_OPTIONS,
-  getCaseStatusOptionByLabel,
   getSubjectIdByName,
   mapApiPriorityToUi,
   mapApiStatusToUi,
@@ -20,10 +18,12 @@ import { useSubjects } from "@/shared/hooks/use-catalogs";
 import {
   useAssignCaseLawyerMutation,
   useCaseApiDetail,
+  useCaseLawyerHistory,
   useCaseTimeline,
   useChangeCaseStatusMutation,
   useUpdateCaseMutation,
   mapCaseTimelineToFeedItems,
+  mapLawyerHistoryToFeedItems,
 } from "@/shared/hooks/use-cases";
 import { ApiError } from "@/shared/lib/api/client";
 import type { ApiSubject } from "@/shared/lib/api/types";
@@ -31,133 +31,173 @@ import type { Priority } from "@/shared/lib/types";
 import { CaseDetailHeader } from "./case-detail-header";
 import { CaseDetailProgress } from "./case-detail-progress";
 import { CaseDetailInfoCards } from "./case-detail-info-cards";
-import { CaseDetailSettings } from "./case-detail-settings";
-import { CaseDetailAssignment } from "./case-detail-assignment";
-import { CaseDetailStatus } from "./case-detail-status";
+import { CaseDetailOperations } from "./case-detail-operations";
 import { CaseDetailTimeline } from "./case-detail-timeline";
 import { CaseDetailRelations } from "./case-detail-relations";
+import { CaseDetailEstimates } from "./case-detail-estimates";
 
 interface AdminCaseDetailPageProps {
   caseId: string;
 }
 
-function getLawyerOptionValue(
-  lawyers: Array<{ id: string; userId?: string; backendLawyerId?: string }>,
-  rawId: string | number | null | undefined,
-) {
-  if (rawId === null || rawId === undefined || rawId === "") return "";
-  const normalizedId = String(rawId);
-  const matched = lawyers.find(
-    (l) => l.id === normalizedId || l.userId === normalizedId || l.backendLawyerId === normalizedId,
+interface AssignmentPayload {
+  lawyerId: string;
+  observations: string;
+}
+
+interface SettingsPayload {
+  subjectId: string;
+  priority: Priority;
+  description: string;
+}
+
+function sortActivities(items: CaseActivityItem[]) {
+  return [...items].sort(
+    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
   );
-  return matched?.id ?? normalizedId;
+}
+
+function isLawyerActivity(item: CaseActivityItem) {
+  const searchableText = `${item.title} ${item.description}`.toLowerCase();
+  return searchableText.includes("abogado");
 }
 
 export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const { data, isLoading, error } = useCaseApiDetail(caseId);
-  const { data: timelineResponse, isLoading: timelineLoading } = useCaseTimeline(caseId);
+  const { data: timelineResponse, isLoading: statusTimelineLoading } = useCaseTimeline(caseId);
+  const { data: lawyerHistoryResponse, isLoading: lawyerTimelineLoading } = useCaseLawyerHistory(caseId);
   const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
   const { data: subjectsResponse } = useSubjects({ remove_pagination: 1 });
   const updateMutation = useUpdateCaseMutation(caseId);
   const assignMutation = useAssignCaseLawyerMutation(caseId);
   const statusMutation = useChangeCaseStatusMutation(caseId);
 
-  const [description, setDescription] = React.useState("");
-  const [priority, setPriority] = React.useState<Priority>("baja");
-  const [subjectId, setSubjectId] = React.useState("");
-  const [lawyerId, setLawyerId] = React.useState("");
-  const [assignObservations, setAssignObservations] = React.useState("");
-  const [statusValue, setStatusValue] = React.useState("1");
-  const [statusObservation, setStatusObservation] = React.useState("");
   const [localEvents, setLocalEvents] = React.useState<CaseActivityItem[]>([]);
   const [mockOverrides, setMockOverrides] = React.useState<{
     description?: string; priority?: Priority; subjectName?: string | null; lawyerId?: string; statusLabel?: string;
   }>({});
-  const hydratedRef = React.useRef<string | null>(null);
 
   const caseDetail = data?.data;
   const subjects = React.useMemo(() => (subjectsResponse?.data ?? []) as ApiSubject[], [subjectsResponse?.data]);
-
-  // Hydration effects
-  React.useEffect(() => {
-    if (!caseDetail) return;
-    const id = String(caseDetail.id);
-    if (hydratedRef.current === id) return;
-    setDescription(mockOverrides.description ?? caseDetail.description ?? "");
-    setPriority(mockOverrides.priority ?? mapApiPriorityToUi(caseDetail.priority) ?? "baja");
-    setLawyerId(getLawyerOptionValue(lawyers, mockOverrides.lawyerId ?? caseDetail.lawyer?.id ?? ""));
-    setStatusValue(String(getCaseStatusOptionByLabel(mockOverrides.statusLabel ?? caseDetail.status)?.value ?? 1));
-    hydratedRef.current = id;
-  }, [caseDetail, lawyers, mockOverrides.description, mockOverrides.lawyerId, mockOverrides.priority, mockOverrides.statusLabel]);
-
-  React.useEffect(() => {
-    if (!caseDetail || subjects.length === 0) return;
-    setSubjectId((cur) => cur || String(getSubjectIdByName(subjects, mockOverrides.subjectName ?? caseDetail.subject) ?? ""));
-  }, [caseDetail, mockOverrides.subjectName, subjects]);
 
   // Derived display values
   const displayedSubjectName = mockOverrides.subjectName ?? caseDetail?.subject ?? null;
   const displayedPriority = mockOverrides.priority ?? (caseDetail ? mapApiPriorityToUi(caseDetail.priority) : null);
   const displayedStatus = mockOverrides.statusLabel ?? caseDetail?.status ?? null;
   const displayedDescription = mockOverrides.description ?? caseDetail?.description ?? null;
+  const statusBadge = mapApiStatusToUi(displayedStatus);
+  const subjectBadge = mapApiSubjectToUi(displayedSubjectName);
+  const displayedSubjectId = React.useMemo(
+    () => String(getSubjectIdByName(subjects, displayedSubjectName) ?? ""),
+    [displayedSubjectName, subjects],
+  );
 
-  const selectedLawyer = React.useMemo(() => lawyers.find((l) => l.id === lawyerId), [lawyerId, lawyers]);
   const displayedLawyer = React.useMemo(() => {
     const targetId = mockOverrides.lawyerId ?? (caseDetail?.lawyer?.id ? String(caseDetail.lawyer.id) : null);
-    if (!targetId) return undefined;
-    return lawyers.find((l) => l.id === targetId || l.userId === targetId || l.backendLawyerId === targetId);
-  }, [caseDetail?.lawyer, lawyers, mockOverrides.lawyerId]);
+    if (!targetId) return null;
 
-  const timeline = React.useMemo(() => {
-    const api = timelineResponse?.data ?? [];
-    if (api.length > 0) {
-      return [...localEvents, ...mapCaseTimelineToFeedItems(api)].sort(
-        (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
-      );
+    const matchedOption = lawyers.find(
+      (lawyer) => lawyer.id === targetId || lawyer.userId === targetId || lawyer.backendLawyerId === targetId,
+    );
+    const isCurrentCaseLawyer = caseDetail?.lawyer ? String(caseDetail.lawyer.id) === targetId : false;
+    const caseLawyerName = isCurrentCaseLawyer
+      ? [caseDetail?.lawyer?.name, caseDetail?.lawyer?.last_name].filter(Boolean).join(" ")
+      : "";
+
+    return {
+      id: matchedOption?.id ?? targetId,
+      name: matchedOption?.name ?? caseLawyerName ?? "Abogado asignado",
+      identification: matchedOption?.identification ?? (isCurrentCaseLawyer ? caseDetail?.lawyer?.identification ?? null : null),
+      isOnDuty: matchedOption?.isOnDuty ?? false,
+    };
+  }, [caseDetail, lawyers, mockOverrides.lawyerId]);
+
+  const lawyerTimeline = React.useMemo(() => {
+    const lawyerItems = mapLawyerHistoryToFeedItems(lawyerHistoryResponse?.data ?? []);
+    const localLawyerEvents = localEvents.filter(isLawyerActivity);
+
+    if (lawyerItems.length === 0 && localLawyerEvents.length === 0 && displayedLawyer) {
+      return [
+        {
+          id: `lawyer-current-${caseId}`,
+          title: "Abogado actual",
+          description: displayedLawyer.identification
+            ? `${displayedLawyer.name} · CI: ${displayedLawyer.identification}`
+            : displayedLawyer.name,
+          timestamp: new Date().toISOString(),
+          isMock: true,
+        },
+      ];
     }
-    return caseDetail ? buildCaseActivityFeed(caseDetail, localEvents) : localEvents;
-  }, [caseDetail, localEvents, timelineResponse?.data]);
+
+    return sortActivities([...lawyerItems, ...localLawyerEvents]);
+  }, [caseId, displayedLawyer, lawyerHistoryResponse?.data, localEvents]);
+
+  const statusTimeline = React.useMemo(() => {
+    const caseTimelineItems = mapCaseTimelineToFeedItems(timelineResponse?.data ?? []);
+    const localStatusEvents = localEvents.filter((item) => !isLawyerActivity(item));
+
+    if (caseTimelineItems.length === 0 && localStatusEvents.length === 0 && displayedStatus) {
+      return [
+        {
+          id: `status-current-${caseId}`,
+          title: displayedStatus,
+          description: "Estado actual del caso.",
+          timestamp: new Date().toISOString(),
+          isMock: true,
+        },
+      ];
+    }
+
+    return sortActivities([...caseTimelineItems, ...localStatusEvents]);
+  }, [caseId, displayedStatus, localEvents, timelineResponse?.data]);
 
   // Handlers
-  async function handleSaveCase() {
-    if (!caseDetail) return;
+  async function handleSaveCase({ subjectId, priority, description }: SettingsPayload): Promise<boolean> {
+    if (!caseDetail) return false;
     const selected = subjects.find((s) => String(s.id) === subjectId);
     const nextSubject = selected?.name ?? displayedSubjectName;
     try {
       await updateMutation.mutateAsync({ client_id: caseDetail.client?.id, subject_id: subjectId || undefined, priority: mapUiPriorityToApi(priority), description });
       setMockOverrides((c) => ({ ...c, description, priority, subjectName: nextSubject }));
       toast.success("Caso actualizado en backend");
+      return true;
     } catch {
       setMockOverrides((c) => ({ ...c, description, priority, subjectName: nextSubject }));
       setLocalEvents((c) => [{ id: `update-${Date.now()}`, title: "Actualización en modo mock", description: "Cambios reflejados localmente.", timestamp: new Date().toISOString(), isMock: true }, ...c]);
       toast.info("Update reflejado localmente como mock");
+      return true;
     }
   }
 
-  async function handleAssignLawyer() {
-    if (!selectedLawyer) return;
+  async function handleAssignLawyer({ lawyerId, observations }: AssignmentPayload): Promise<boolean> {
+    const selectedLawyer = lawyers.find((lawyer) => lawyer.id === lawyerId);
+    if (!selectedLawyer) return false;
+
     try {
-      await assignMutation.mutateAsync({ lawyer_id: Number(selectedLawyer.id), since: new Date().toISOString(), observations: assignObservations || undefined });
+      await assignMutation.mutateAsync({ lawyer_id: Number(selectedLawyer.id), since: new Date().toISOString(), observations: observations || undefined });
       setMockOverrides((c) => ({ ...c, lawyerId }));
-      setAssignObservations("");
       toast.success("Abogado asignado correctamente");
+      return true;
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "No se pudo asignar el abogado.");
+      return false;
     }
   }
 
-  async function handleChangeStatus() {
-    const selected = CASE_STATUS_OPTIONS.find((o) => String(o.value) === statusValue);
-    if (!selected) return;
+  async function handleCancelCase(): Promise<boolean> {
+    if (statusBadge === "cancelado" || statusBadge === "finalizado") return false;
+
     try {
-      await statusMutation.mutateAsync({ status: Number(statusValue), observation: statusObservation || null });
-      setMockOverrides((c) => ({ ...c, statusLabel: selected.label }));
-      setStatusObservation("");
-      toast.success("Estado actualizado correctamente");
+      await statusMutation.mutateAsync({ status: 6, observation: null });
+      setMockOverrides((c) => ({ ...c, statusLabel: "Cancelado" }));
+      toast.success("Caso cancelado correctamente");
+      return true;
     } catch {
-      setMockOverrides((c) => ({ ...c, statusLabel: selected.label }));
-      setLocalEvents((c) => [{ id: `status-${Date.now()}`, title: "Cambio de estado mock", description: `Estado ${selected.label} reflejado localmente.`, timestamp: new Date().toISOString(), isMock: true }, ...c]);
-      toast.info("Cambio de estado reflejado localmente");
+      setMockOverrides((c) => ({ ...c, statusLabel: "Cancelado" }));
+      setLocalEvents((c) => [{ id: `status-${Date.now()}`, title: "Caso cancelado", description: "La cancelación se reflejó localmente en la interfaz.", timestamp: new Date().toISOString(), isMock: true }, ...c]);
+      toast.info("Cancelación reflejada localmente");
+      return true;
     }
   }
 
@@ -186,54 +226,71 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
     <div className="space-y-5">
       <CaseDetailHeader
         caseDetail={caseDetail}
-        statusBadge={mapApiStatusToUi(displayedStatus)}
+        statusBadge={statusBadge}
         displayedStatus={displayedStatus}
         displayedPriority={displayedPriority}
-        subjectBadge={mapApiSubjectToUi(displayedSubjectName)}
+        subjectBadge={subjectBadge}
         displayedSubjectName={displayedSubjectName}
+        actions={(
+          <CaseDetailOperations
+            caseCode={caseDetail.code ?? `CASE-${caseDetail.id}`}
+            initialSubjectId={displayedSubjectId}
+            subjects={subjects}
+            initialPriority={displayedPriority ?? "baja"}
+            initialDescription={displayedDescription ?? ""}
+            onSettingsSubmit={handleSaveCase}
+            settingsPending={updateMutation.isPending}
+            status={statusBadge}
+            onCancelCase={handleCancelCase}
+            cancelPending={statusMutation.isPending}
+          />
+        )}
       />
 
       <CaseDetailProgress displayedStatus={displayedStatus} />
 
-      <CaseDetailInfoCards caseDetail={caseDetail} displayedDescription={displayedDescription} />
+      <CaseDetailInfoCards
+        caseDetail={caseDetail}
+        displayedDescription={displayedDescription}
+        displayedLawyer={displayedLawyer}
+        initialLawyerId={displayedLawyer?.id ?? ""}
+        lawyers={lawyers}
+        lawyersLoading={lawyersLoading}
+        assignPending={assignMutation.isPending}
+        onAssignSubmit={handleAssignLawyer}
+      />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.8fr)]">
-        <div className="space-y-5">
-          <CaseDetailSettings
-            subjectId={subjectId}
-            onSubjectChange={setSubjectId}
-            subjects={subjects}
-            priority={priority}
-            onPriorityChange={setPriority}
-            description={description}
-            onDescriptionChange={setDescription}
-            onSave={handleSaveCase}
-            isPending={updateMutation.isPending}
-          />
+      <div className="grid gap-5 xl:grid-cols-2">
+        <div className="min-w-0">
           <CaseDetailRelations caseDetail={caseDetail} />
         </div>
 
-        <div className="space-y-5">
-          <CaseDetailAssignment
-            displayedLawyerName={displayedLawyer?.name ?? null}
-            lawyerId={lawyerId}
-            onLawyerChange={setLawyerId}
-            lawyers={lawyers}
-            lawyersLoading={lawyersLoading}
-            assignObservations={assignObservations}
-            onObservationsChange={setAssignObservations}
-            onAssign={handleAssignLawyer}
-            isPending={assignMutation.isPending}
+        <div className="min-w-0">
+          <CaseDetailEstimates caseDetail={caseDetail} />
+        </div>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <div className="min-w-0">
+          <CaseDetailTimeline
+            timeline={lawyerTimeline}
+            timelineLoading={lawyerTimelineLoading}
+            title="Timeline de abogados"
+            description="Asignaciones y cambios del responsable legal."
+            emptyMessage="Sin movimientos de abogados registrados."
+            icon={UserCheck}
+            iconClassName="bg-info/10 text-info"
           />
-          <CaseDetailStatus
-            statusValue={statusValue}
-            onStatusChange={setStatusValue}
-            statusObservation={statusObservation}
-            onObservationChange={setStatusObservation}
-            onChangeStatus={handleChangeStatus}
-            isPending={statusMutation.isPending}
+        </div>
+
+        <div className="min-w-0">
+          <CaseDetailTimeline
+            timeline={statusTimeline}
+            timelineLoading={statusTimelineLoading}
+            title="Estatus del caso"
+            description="Cambios de estado y eventos operativos del caso."
+            emptyMessage="Sin cambios de estado registrados."
           />
-          <CaseDetailTimeline timeline={timeline} timelineLoading={timelineLoading} />
         </div>
       </div>
     </div>

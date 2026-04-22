@@ -26,7 +26,7 @@ export function ClientProfileBanner({ client, mockData }: ClientProfileBannerPro
     <div className="space-y-0">
       {/* Back button */}
       <Button asChild variant="ghost" size="sm" className="mb-2 w-fit -ml-2 text-muted-foreground hover:text-foreground">
-        <Link href="/admin/clients">
+        <Link href="/admin/persons/clients">
           <ArrowLeft className="mr-1.5 h-4 w-4" />
           Volver a clientes
         </Link>

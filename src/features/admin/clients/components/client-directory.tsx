@@ -46,6 +46,8 @@ interface ClientDirectoryProps {
   onPageChange: (page: number) => void;
   onCreateClick: () => void;
   total?: number;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 }
 
 type ViewMode = "list" | "grid";
@@ -60,23 +62,37 @@ export function ClientDirectory({
   onPageChange,
   onCreateClick,
   total,
+  searchValue,
+  onSearchChange,
 }: ClientDirectoryProps) {
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const [internalSearchQuery, setInternalSearchQuery] = React.useState("");
   const [selectedClient, setSelectedClient] = React.useState<ApiClient | null>(null);
   const [viewMode, setViewMode] = React.useState<ViewMode>("list");
   const [sortMode, setSortMode] = React.useState<ClientSortMode>("first-name");
   const sectionRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
 
+  const resolvedSearchValue = searchValue ?? internalSearchQuery;
+
+  function handleSearchChange(nextValue: string) {
+    if (onSearchChange) {
+      onSearchChange(nextValue);
+      return;
+    }
+
+    setInternalSearchQuery(nextValue);
+  }
+
   const filteredClients = React.useMemo(() => {
-    if (!searchQuery.trim()) return clients;
-    const q = searchQuery.toLowerCase();
+    if (onSearchChange) return clients;
+    if (!resolvedSearchValue.trim()) return clients;
+    const q = resolvedSearchValue.toLowerCase();
     return clients.filter((c) => {
       const full = getFullName(c).toLowerCase();
       const email = c.email?.toLowerCase() ?? "";
       const ident = c.identification?.toLowerCase() ?? "";
       return full.includes(q) || email.includes(q) || ident.includes(q);
     });
-  }, [clients, searchQuery]);
+  }, [clients, onSearchChange, resolvedSearchValue]);
 
   const orderedClients = React.useMemo(
     () => sortClients(filteredClients, sortMode),
@@ -100,9 +116,9 @@ export function ClientDirectory({
           <div className="relative flex flex-wrap items-center gap-2 mx-auto max-w-2xl">
             <div className="relative flex-1">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground pointer-events-none" />
-              <Input placeholder="Buscar clientes..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 pr-10 h-11 rounded-full border-border/60 bg-muted/40 focus:bg-background shadow-sm text-sm" />
-              {searchQuery && (
-                <button onClick={() => setSearchQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
+              <Input placeholder="Buscar clientes..." value={resolvedSearchValue} onChange={(e) => handleSearchChange(e.target.value)} className="pl-10 pr-10 h-11 rounded-full border-border/60 bg-muted/40 focus:bg-background shadow-sm text-sm" />
+              {resolvedSearchValue && (
+                <button onClick={() => handleSearchChange("")} className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -117,7 +133,7 @@ export function ClientDirectory({
             </p>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
               <span>Orden: {sortMode === "first-name" ? "primer nombre" : "apellido"}</span>
-              {searchQuery && <p>Filtrando por &quot;{searchQuery}&quot;</p>}
+              {resolvedSearchValue && <p>Filtrando por &quot;{resolvedSearchValue}&quot;</p>}
             </div>
           </div>
         </div>
@@ -139,7 +155,7 @@ export function ClientDirectory({
           <div className="flex flex-1 min-w-0 overflow-hidden rounded-xl border border-border/50 bg-background shadow-sm">
             <div className="flex-1 min-w-0 overflow-y-auto">
               {isLoading ? <DirectorySkeleton /> : filteredClients.length === 0 ? (
-                <EmptyState searchQuery={searchQuery} />
+                <EmptyState searchQuery={resolvedSearchValue} />
               ) : viewMode === "list" ? (
                 <ListView groups={groups} selectedClient={selectedClient} setSelectedClient={setSelectedClient} sectionRefs={sectionRefs} />
               ) : (

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getAccountColumns } from "@/features/admin/finance/accounts/components/accounts-table";
 import { CreateAccountDialog } from "@/features/admin/finance/accounts/components/create-account-dialog";
 import {
@@ -16,12 +17,6 @@ import {
 } from "@/shared/hooks/use-accounts";
 import type { ApiAccount, CreateAccountRequest } from "@/shared/lib/api/types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -31,17 +26,20 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminAccountsPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiAccount | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAccount | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useAccountsList();
+  const { data, isLoading } = useAccountsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateAccount();
   const updateMutation = useUpdateAccount();
   const deleteMutation = useDeleteAccount();
 
   const accounts = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -56,9 +54,15 @@ export default function AdminAccountsPage() {
   );
 
   function handleSubmit(values: CreateAccountRequest) {
+    const payload: CreateAccountRequest = {
+      ...values,
+      nro_account: values.nro_account?.trim() ? values.nro_account.trim() : null,
+      bank_id: values.type === "caja" ? null : values.bank_id ?? null,
+    };
+
     if (editTarget) {
       updateMutation.mutate(
-        { id: editTarget.id, data: values },
+        { id: editTarget.id, data: payload },
         {
           onSuccess: () => {
             toast.success("Cuenta actualizada exitosamente");
@@ -73,7 +77,7 @@ export default function AdminAccountsPage() {
         },
       );
     } else {
-      createMutation.mutate(values, {
+      createMutation.mutate(payload, {
         onSuccess: () => {
           toast.success("Cuenta creada exitosamente");
           setCreateOpen(false);
@@ -116,21 +120,13 @@ export default function AdminAccountsPage() {
         </div>
       </div>
 
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Cuentas</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
-
       <GenericDataTable
         columns={columns}
         data={accounts}
         isLoading={isLoading}
         searchPlaceholder="Buscar cuenta..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

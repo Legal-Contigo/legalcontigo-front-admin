@@ -12,6 +12,8 @@ import { Briefcase, CheckCircle2, Clock, Shield } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useCasesStats } from "@/shared/hooks/use-cases";
 
+const metricBadgeClassName = "border px-1.5 sm:px-2.5 shadow-sm";
+
 export function StatsCards() {
     const { stats, isLoading } = useCasesStats();
 
@@ -24,7 +26,10 @@ export function StatsCards() {
                         {isLoading ? <Skeleton className="h-8 w-16" /> : stats.total}
                     </CardTitle>
                     <CardAction>
-                        <Badge variant="outline" className="bg-petroleo/10 text-petroleo border-petroleo/20 px-1.5 sm:px-2.5">
+                        <Badge
+                            variant="outline"
+                            className={`${metricBadgeClassName} bg-petroleo/12 text-petroleo border-petroleo/25 dark:bg-petroleo/18 dark:text-petroleo dark:border-petroleo/30`}
+                        >
                             <Briefcase className="size-3" />
                             <span className="hidden sm:inline ml-1">Total</span>
                         </Badge>
@@ -39,7 +44,10 @@ export function StatsCards() {
                         {isLoading ? <Skeleton className="h-8 w-16" /> : stats.pending}
                     </CardTitle>
                     <CardAction>
-                        <Badge variant="outline" className="bg-warning/15 text-warning border-warning/30 px-1.5 sm:px-2.5">
+                        <Badge
+                            variant="outline"
+                            className={`${metricBadgeClassName} bg-warning/18 text-warning border-warning/30 dark:bg-warning/22 dark:text-warning dark:border-warning/35`}
+                        >
                             <Clock className="size-3" />
                             <span className="hidden sm:inline ml-1">Atención</span>
                         </Badge>
@@ -54,7 +62,10 @@ export function StatsCards() {
                         {isLoading ? <Skeleton className="h-8 w-16" /> : stats.inProgress}
                     </CardTitle>
                     <CardAction>
-                        <Badge variant="outline" className="bg-info/10 text-info border-info/20 px-1.5 sm:px-2.5">
+                        <Badge
+                            variant="outline"
+                            className={`${metricBadgeClassName} bg-info/14 text-info border-info/25 dark:bg-info/20 dark:text-info dark:border-info/30`}
+                        >
                             <Shield className="size-3" />
                             <span className="hidden sm:inline ml-1">Activos</span>
                         </Badge>
@@ -69,7 +80,10 @@ export function StatsCards() {
                         {isLoading ? <Skeleton className="h-8 w-16" /> : stats.completed}
                     </CardTitle>
                     <CardAction>
-                        <Badge variant="outline" className="bg-success/10 text-success border-success/20 px-1.5 sm:px-2.5">
+                        <Badge
+                            variant="outline"
+                            className={`${metricBadgeClassName} bg-success/14 text-success border-success/25 dark:bg-success/20 dark:text-success dark:border-success/30`}
+                        >
                             <CheckCircle2 className="size-3" />
                             <span className="hidden sm:inline ml-1">Cerrados</span>
                         </Badge>

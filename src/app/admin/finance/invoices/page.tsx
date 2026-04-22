@@ -6,16 +6,13 @@ import { FileText, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getInvoiceColumns } from "@/features/admin/finance/invoices/components/invoices-table";
-import { CreateInvoiceDialog } from "@/features/admin/finance/invoices/components/create-invoice-dialog";
 import {
   useInvoicesList,
-  useCreateInvoice,
   useDeleteInvoice,
 } from "@/shared/hooks/use-invoices";
-import { useClients } from "@/shared/hooks/use-clients";
-import { useAccountsList } from "@/shared/hooks/use-accounts";
-import type { ApiInvoice, CreateInvoiceRequest } from "@/shared/lib/api/types";
+import type { ApiInvoice } from "@/shared/lib/api/types";
 import {
   Card,
   CardContent,
@@ -34,41 +31,19 @@ import { Button } from "@/shared/components/ui/button";
 
 export default function AdminInvoicesPage() {
   const router = useRouter();
-  const [createOpen, setCreateOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiInvoice | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useInvoicesList();
-  const createMutation = useCreateInvoice();
+  const { data, isLoading } = useInvoicesList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const deleteMutation = useDeleteInvoice();
-
-  const { data: clientsData } = useClients();
-  const { data: accountsData } = useAccountsList();
 
   const invoices = Array.isArray(data) ? data : data?.data ?? [];
   const total = Array.isArray(data) ? data.length : data?.total ?? 0;
   const paidCount = invoices.filter((i) => i.is_paid).length;
   const pendingCount = total - paidCount;
-
-  const clients = React.useMemo(() => {
-    const raw = Array.isArray(clientsData) ? clientsData : clientsData?.data ?? [];
-    return raw.map((c) => ({
-      id: c.id,
-      name: c.name ?? `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim(),
-    }));
-  }, [clientsData]);
-
-  const accounts = React.useMemo(() => {
-    const raw = Array.isArray(accountsData) ? accountsData : accountsData?.data ?? [];
-    return raw.map((a) => ({ id: a.id, name: a.name, nro_account: a.nro_account }));
-  }, [accountsData]);
-
-  // Payment methods fallback — backend is broken, use static list
-  const paymentMethods = React.useMemo(() => [
-    { id: 1, name: "PAGOMOVIL", has_igtf: false },
-    { id: 2, name: "TRANSFERENCIA", has_igtf: false },
-    { id: 3, name: "ZELLE", has_igtf: true },
-    { id: 4, name: "EFECTIVO", has_igtf: false },
-  ], []);
 
   const columns = React.useMemo(
     () =>
@@ -78,20 +53,8 @@ export default function AdminInvoicesPage() {
         },
         onDelete: (invoice) => setDeleteTarget(invoice),
       }),
-    [],
+    [router],
   );
-
-  function handleCreate(values: CreateInvoiceRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Factura creada exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(error instanceof Error ? error.message : "Error al crear la factura");
-      },
-    });
-  }
 
   function handleDelete() {
     if (!deleteTarget) return;
@@ -154,26 +117,17 @@ export default function AdminInvoicesPage() {
         data={invoices}
         isLoading={isLoading}
         searchPlaceholder="Buscar factura..."
-        searchColumn="number"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
-            onClick={() => setCreateOpen(true)}
+            onClick={() => router.push("/admin/finance/invoices/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Nueva Factura
           </Button>
         }
-      />
-
-      <CreateInvoiceDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onSubmit={handleCreate}
-        isLoading={createMutation.isPending}
-        clients={clients}
-        accounts={accounts}
-        paymentMethods={paymentMethods}
       />
 
       {/* Delete confirmation */}

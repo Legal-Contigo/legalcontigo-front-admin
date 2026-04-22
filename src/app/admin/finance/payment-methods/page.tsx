@@ -6,18 +6,13 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getPaymentMethodColumns } from "@/features/admin/finance/payment-methods/components/payment-methods-table";
 import {
   usePaymentMethodsList,
   useDeletePaymentMethod,
 } from "@/shared/hooks/use-payment-methods";
 import type { ApiPaymentMethod } from "@/shared/lib/api/types";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -28,13 +23,16 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentMethodsPage() {
+  const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPaymentMethod | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = usePaymentMethodsList();
+  const { data, isLoading } = usePaymentMethodsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const deleteMutation = useDeletePaymentMethod();
 
   const methods = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -73,21 +71,13 @@ export default function AdminPaymentMethodsPage() {
         </div>
       </div>
 
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Métodos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
-
       <GenericDataTable
         columns={columns}
         data={methods}
         isLoading={isLoading}
         searchPlaceholder="Buscar método..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

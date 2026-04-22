@@ -52,7 +52,7 @@ export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/admin/clients">Volver a clientes</Link>
+            <Link href="/admin/persons/clients">Volver a clientes</Link>
           </Button>
         </CardContent>
       </Card>

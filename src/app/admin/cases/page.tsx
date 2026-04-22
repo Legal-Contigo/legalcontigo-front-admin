@@ -5,18 +5,20 @@ import { Button } from "@/shared/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { StatsCards } from "@/features/admin/dashboard/components";
 import { CASE_STATUS_FILTERS, CasesTable, type CasesFilterValue } from "@/features/admin/cases/components/cases-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useCasesList, useCasesStats } from "@/shared/hooks/use-cases";
 
 export default function AdminAllCasesPage() {
     const [page, setPage] = React.useState(1);
     const [filter, setFilter] = React.useState<CasesFilterValue>("all");
     const [search, setSearch] = React.useState("");
+    const debouncedSearch = useDebouncedValue(search, 300);
     const selectedFilter = CASE_STATUS_FILTERS.find((item) => item.value === filter);
     const { stats } = useCasesStats();
     const { data, isLoading } = useCasesList({
         page,
         per_page: 15,
-        search: search || undefined,
+        search: debouncedSearch.trim() || undefined,
         status: selectedFilter?.backendStatus,
     });
 

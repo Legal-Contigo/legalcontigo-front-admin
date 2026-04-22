@@ -40,6 +40,8 @@ interface DataTableProps<TData, TValue> {
   isLoading?: boolean;
   searchPlaceholder?: string;
   searchColumn?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
   // Paginación del servidor (manual)
   pageCount?: number;
   currentPage?: number;
@@ -74,6 +76,8 @@ export function GenericDataTable<TData, TValue>({
   isLoading = false,
   searchPlaceholder = "Buscar...",
   searchColumn,
+  searchValue,
+  onSearchChange,
   pageCount,
   currentPage,
   onPageChange,
@@ -106,6 +110,26 @@ export function GenericDataTable<TData, TValue>({
     pageCount: isServerPagination ? pageCount : undefined,
   });
 
+  const resolvedSearchValue = searchValue ?? (
+    searchColumn
+      ? ((table.getColumn(searchColumn)?.getFilterValue() as string) ?? "")
+      : globalFilter
+  );
+
+  function handleSearchChange(nextValue: string) {
+    if (onSearchChange) {
+      onSearchChange(nextValue);
+      return;
+    }
+
+    if (searchColumn) {
+      table.getColumn(searchColumn)?.setFilterValue(nextValue);
+      return;
+    }
+
+    setGlobalFilter(nextValue);
+  }
+
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Header: búsqueda + acciones */}
@@ -114,18 +138,8 @@ export function GenericDataTable<TData, TValue>({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={searchPlaceholder}
-            value={
-              searchColumn
-                ? (table.getColumn(searchColumn)?.getFilterValue() as string) ?? ""
-                : globalFilter
-            }
-            onChange={(e) => {
-              if (searchColumn) {
-                table.getColumn(searchColumn)?.setFilterValue(e.target.value);
-              } else {
-                setGlobalFilter(e.target.value);
-              }
-            }}
+            value={resolvedSearchValue}
+            onChange={(e) => handleSearchChange(e.target.value)}
             className="pl-9"
           />
         </div>
@@ -133,7 +147,7 @@ export function GenericDataTable<TData, TValue>({
       </div>
 
       {/* Tabla */}
-      <div className="rounded-md border overflow-x-auto -mx-3 px-0 sm:mx-0">
+      <div className="overflow-hidden rounded-lg border border-border/60 bg-card shadow-sm">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

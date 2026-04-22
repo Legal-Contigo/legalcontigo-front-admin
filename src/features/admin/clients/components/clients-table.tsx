@@ -1,16 +1,9 @@
 "use client";
 
-import * as React from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
+import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiClient } from "@/shared/lib/api/types";
 
 // ─── Columnas de la tabla ─────────────────────────────────────────────────────
@@ -89,21 +82,17 @@ export const clientColumns: ColumnDef<ApiClient>[] = [
   {
     id: "actions",
     header: "",
-    cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8">
-            <MoreHorizontal className="h-4 w-4" />
-            <span className="sr-only">Abrir menú</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem>
-            <Pencil className="mr-2 h-4 w-4" />
-            Editar
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+    cell: () => (
+      <TableRowActions
+        actions={[
+          {
+            label: "Editar",
+            icon: Pencil,
+            onClick: () => undefined,
+            disabled: true,
+          },
+        ]}
+      />
     ),
   },
 ];

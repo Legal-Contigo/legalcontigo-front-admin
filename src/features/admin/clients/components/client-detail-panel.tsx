@@ -160,7 +160,7 @@ export function ClientDetailPanel({ client, onClose }: ClientDetailPanelProps) {
 
       <div className="px-5 pb-6">
         <Button asChild className="w-full bg-petroleo hover:bg-petroleo/90">
-          <Link href={`/admin/clients/${client.id}`}>
+          <Link href={`/admin/persons/clients/${client.id}`}>
             Ver detalles
           </Link>
         </Button>

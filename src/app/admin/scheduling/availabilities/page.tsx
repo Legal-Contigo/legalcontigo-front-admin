@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getAvailabilityColumns } from "@/features/admin/availabilities/components/availabilities-table";
 import { CreateAvailabilityDialog } from "@/features/admin/availabilities/components/create-availability-dialog";
 import { DeleteConfirmDialog } from "@/features/admin/shared/components/delete-confirm-dialog";
@@ -18,12 +19,15 @@ import type { CreateAvailabilityRequest, ApiAvailability } from "@/shared/lib/ap
 
 export default function AvailabilitiesPage() {
   const [page, setPage] = React.useState(1);
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAvailability | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = useAvailabilities({
     page,
     per_page: 15,
+    search: debouncedSearch.trim() || undefined,
   });
 
   const createMutation = useCreateAvailability();
@@ -31,6 +35,10 @@ export default function AvailabilitiesPage() {
 
   const availabilities = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -93,7 +101,8 @@ export default function AvailabilitiesPage() {
         data={availabilities}
         isLoading={isLoading}
         searchPlaceholder="Buscar disponibilidad..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}

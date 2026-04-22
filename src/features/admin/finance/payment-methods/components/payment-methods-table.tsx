@@ -2,15 +2,8 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
+import { TableRowActions, type TableRowActionItem } from "@/shared/components/table-row-actions";
 import type { ApiPaymentMethod } from "@/shared/lib/api/types";
 
 interface PaymentMethodColumnsOptions {
@@ -42,34 +35,28 @@ export function getPaymentMethodColumns({
     {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <MoreHorizontal className="h-4 w-4" />
-              <span className="sr-only">Abrir menú</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {onEdit && (
-              <DropdownMenuItem onClick={() => onEdit(row.original)}>
-                <Pencil className="mr-2 h-4 w-4" />
-                Editar
-              </DropdownMenuItem>
-            )}
-            {onEdit && onDelete && <DropdownMenuSeparator />}
-            {onDelete && (
-              <DropdownMenuItem
-                className="text-destructive"
-                onClick={() => onDelete(row.original)}
-              >
-                <Trash2 className="mr-2 h-4 w-4" />
-                Eliminar
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
+      cell: ({ row }) => {
+        const actions: TableRowActionItem[] = [];
+
+        if (onEdit) {
+          actions.push({
+            label: "Editar",
+            icon: Pencil,
+            onClick: () => onEdit(row.original),
+          });
+        }
+
+        if (onDelete) {
+          actions.push({
+            label: "Eliminar",
+            icon: Trash2,
+            onClick: () => onDelete(row.original),
+            destructive: true,
+          });
+        }
+
+        return <TableRowActions actions={actions} />;
+      },
     },
   ];
 }

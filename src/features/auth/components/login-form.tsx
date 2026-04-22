@@ -114,7 +114,7 @@ export function LoginForm() {
 
                 {/* Footer branding panel */}
                 <p className="absolute bottom-8 text-xs text-white/30 tracking-wider">
-                    &copy; {new Date().getFullYear()} Legal Contigo — Todos los derechos reservados
+                    &copy; {new Date().getFullYear()} Legal Contigo — Todos los derechos reservados.
                 </p>
             </div>
 

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getSubjectColumns } from "@/features/admin/subjects/components/subjects-table";
 import { CreateSubjectDialog } from "@/features/admin/subjects/components/create-subject-dialog";
 import {
@@ -16,12 +17,6 @@ import {
 } from "@/shared/hooks/use-subjects";
 import type { ApiSubject, CreateSubjectRequest } from "@/shared/lib/api/types";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -31,18 +26,21 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminSubjectsPage() {
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiSubject | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiSubject | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = useSubjectsList();
+  const { data, isLoading } = useSubjectsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const createMutation = useCreateSubject();
   const updateMutation = useUpdateSubject();
   const deleteMutation = useDeleteSubject();
 
   // Subjects puede venir paginado o como array directo
   const subjects = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -122,23 +120,14 @@ export default function AdminSubjectsPage() {
         </div>
       </div>
 
-      {/* Stats */}
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Materias</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
-
       {/* Tabla */}
       <GenericDataTable
         columns={columns}
         data={subjects}
         isLoading={isLoading}
         searchPlaceholder="Buscar materia..."
-        searchColumn="name"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
             onClick={() => {

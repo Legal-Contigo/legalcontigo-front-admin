@@ -1,26 +1,21 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getPaymentColumns } from "@/features/admin/finance/payments/components/payments-table";
 import { CreatePaymentDialog } from "@/features/admin/finance/payments/components/create-payment-dialog";
 import {
   usePaymentsList,
-  useCreatePayment,
   useUpdatePayment,
   useDeletePayment,
 } from "@/shared/hooks/use-payment-records";
 import type { ApiPayment, CreatePaymentRequest } from "@/shared/lib/api/types";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -31,17 +26,20 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentsPage() {
+  const router = useRouter();
+  const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPayment | null>(null);
+  const debouncedSearch = useDebouncedValue(search, 300);
 
-  const { data, isLoading } = usePaymentsList();
-  const createMutation = useCreatePayment();
+  const { data, isLoading } = usePaymentsList({
+    search: debouncedSearch.trim() || undefined,
+  });
   const updateMutation = useUpdatePayment();
   const deleteMutation = useDeletePayment();
 
   const payments = Array.isArray(data) ? data : data?.data ?? [];
-  const total = Array.isArray(data) ? data.length : data?.total ?? 0;
 
   const columns = React.useMemo(
     () =>
@@ -56,35 +54,23 @@ export default function AdminPaymentsPage() {
   );
 
   function handleSubmit(values: CreatePaymentRequest) {
-    if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: values },
-        {
-          onSuccess: () => {
-            toast.success("Pago actualizado exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error ? error.message : "Error al actualizar el pago",
-            );
-          },
-        },
-      );
-    } else {
-      createMutation.mutate(values, {
+    if (!editTarget) return;
+
+    updateMutation.mutate(
+      { id: editTarget.id, data: values },
+      {
         onSuccess: () => {
-          toast.success("Pago registrado exitosamente");
+          toast.success("Pago actualizado exitosamente");
           setCreateOpen(false);
+          setEditTarget(null);
         },
         onError: (error) => {
           toast.error(
-            error instanceof Error ? error.message : "Error al registrar el pago",
+            error instanceof Error ? error.message : "Error al actualizar el pago",
           );
         },
-      });
-    }
+      },
+    );
   }
 
   function handleDelete() {
@@ -116,27 +102,16 @@ export default function AdminPaymentsPage() {
         </div>
       </div>
 
-      <Card className="max-w-xs">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total Pagos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{total}</div>
-        </CardContent>
-      </Card>
-
       <GenericDataTable
         columns={columns}
         data={payments}
         isLoading={isLoading}
         searchPlaceholder="Buscar pago..."
-        searchColumn="code"
+        searchValue={search}
+        onSearchChange={setSearch}
         headerActions={
           <Button
-            onClick={() => {
-              setEditTarget(null);
-              setCreateOpen(true);
-            }}
+            onClick={() => router.push("/admin/finance/payments/new")}
             className="bg-petroleo hover:bg-petroleo/90"
           >
             <Plus className="mr-2 h-4 w-4" />
@@ -152,7 +127,7 @@ export default function AdminPaymentsPage() {
           if (!open) setEditTarget(null);
         }}
         onSubmit={handleSubmit}
-        isLoading={createMutation.isPending || updateMutation.isPending}
+        isLoading={updateMutation.isPending}
         editData={
           editTarget
             ? {

@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "engram": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        ".vscode/run-engram-mcp.cjs"
+      ]
+    }
+  }
+}

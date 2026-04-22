@@ -79,6 +79,17 @@ export interface ApiCaseTimelineItem {
   created_at: string | null;
 }
 
+export interface ApiCaseLawyerHistory {
+  id: number;
+  case: { id: number; code: string | null };
+  lawyer: { id: number; code_inpre: string | null; name: string | null };
+  since: string | null;
+  until: string | null;
+  observations: string | null;
+  created_by: string | null;
+  created_at: string | null;
+}
+
 export interface ApiCaseListClient {
   id: number;
   name: string | null;
@@ -394,6 +405,7 @@ export interface CodePhoneResponse {
 export interface PaginationParams {
   page?: number;
   per_page?: number;
+  search?: string;
 }
 
 export interface CaseActivityParams {
@@ -420,6 +432,7 @@ export interface GuardsParams extends PaginationParams {
 }
 
 export interface SubjectsParams {
+  search?: string;
   remove_pagination?: 0 | 1;
 }
 
@@ -480,7 +493,7 @@ export interface ApiAccountDetail {
 export interface CreateAccountRequest {
   name: string;
   type: AccountType;
-  nro_account: string;
+  nro_account?: string | null;
   bank_id?: number | null;
   description?: string | null;
 }
@@ -488,7 +501,7 @@ export interface CreateAccountRequest {
 export interface UpdateAccountRequest {
   name?: string;
   type?: AccountType;
-  nro_account?: string;
+  nro_account?: string | null;
   bank_id?: number | null;
   description?: string | null;
 }
@@ -548,7 +561,7 @@ export interface CreatePaymentRequest {
   description?: string | null;
 }
 
-export interface UpdatePaymentRequest extends Partial<CreatePaymentRequest> {}
+export type UpdatePaymentRequest = Partial<CreatePaymentRequest>;
 
 export interface PaymentsParams extends PaginationParams {
   search?: string;
@@ -573,7 +586,7 @@ export interface UpdatePaymentMethodRequest {
   is_active?: boolean;
 }
 
-export interface PaymentMethodsParams extends PaginationParams {}
+export type PaymentMethodsParams = PaginationParams;
 
 // ─── Services ─────────────────────────────────────────────────────────────────
 export interface ApiService {

@@ -12,6 +12,16 @@ interface CaseDetailRelationsProps {
 export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
   const hasParent = !!caseDetail.parent;
   const hasChildren = (caseDetail.sub_cases?.length ?? 0) > 0;
+  const title = hasParent && !hasChildren
+    ? "Caso principal"
+    : hasChildren && !hasParent
+      ? "Sub casos"
+      : "Caso principal y sub casos";
+  const description = hasParent && !hasChildren
+    ? "Este sub caso depende de un caso principal."
+    : hasChildren && !hasParent
+      ? "Derivaciones registradas desde este caso principal."
+      : "Vínculos jerárquicos registrados para este caso.";
 
   if (!hasParent && !hasChildren) return null;
 
@@ -22,8 +32,8 @@ export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
           <GitBranch className="h-4 w-4" />
         </div>
         <div>
-          <p className="text-sm font-semibold text-foreground">Relaciones</p>
-          <p className="text-xs text-muted-foreground">Vínculos padre/hijo del caso</p>
+          <p className="text-sm font-semibold text-foreground">{title}</p>
+          <p className="text-xs text-muted-foreground">{description}</p>
         </div>
       </div>
 
@@ -31,28 +41,26 @@ export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
         {hasParent && (
           <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3 py-2.5">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Caso padre</p>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Caso principal</p>
               <p className="text-sm font-semibold text-foreground">{caseDetail.parent!.code ?? `CASE-${caseDetail.parent!.id}`}</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/admin/case/${caseDetail.parent!.id}`}>
-                Ver
+              <Link href={`/admin/cases/${caseDetail.parent!.id}`}>
+                Abrir principal
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>
             </Button>
           </div>
         )}
 
-        {hasChildren && caseDetail.sub_cases?.map((subCase) => (
+        {hasChildren && caseDetail.sub_cases?.map((subCase, index) => (
           <div key={subCase.id} className="flex items-center justify-between gap-3 rounded-lg border border-border/40 px-3 py-2.5">
             <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Sub caso {index + 1}</p>
               <p className="text-sm font-semibold text-foreground">{subCase.code ?? `SUB-${subCase.id}`}</p>
-              <p className="text-xs text-muted-foreground">
-                {subCase.status ?? "Sin estado"} · {subCase.priority ?? "Sin prioridad"}
-              </p>
             </div>
             <Button asChild size="sm" variant="outline">
-              <Link href={`/admin/case/${subCase.id}`}>
+              <Link href={`/admin/cases/${subCase.id}`}>
                 Abrir
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>

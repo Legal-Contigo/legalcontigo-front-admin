@@ -11,7 +11,7 @@ import type {
 } from "./types";
 
 export async function getInvoices(params?: InvoicesParams) {
-  return apiClient.get<PaginatedResponse<ApiInvoice>>("/invoices", { params });
+  return apiClient.get<PaginatedResponse<ApiInvoice>>("/invoices", params as Record<string, unknown>);
 }
 
 export async function getInvoice(id: string | number) {
