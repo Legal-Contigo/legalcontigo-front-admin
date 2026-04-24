@@ -57,9 +57,9 @@ export function PreRegisterForm() {
           name="fullName"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-petroleo font-semibold">Nombre y apellido</FormLabel>
+              <FormLabel className="text-gold font-semibold">Nombre y apellido</FormLabel>
               <FormControl>
-                <Input placeholder="Ej. Juan Pérez" {...field} className="h-11 border-gray-300 focus:border-petroleo focus:ring-petroleo" />
+                <Input placeholder="Ej. Juan Pérez" {...field} className="h-11 border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-gold focus:ring-gold" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -71,9 +71,9 @@ export function PreRegisterForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-petroleo font-semibold">Correo electrónico</FormLabel>
+              <FormLabel className="text-gold font-semibold">Correo electrónico</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="tucorreo@ejemplo.com" {...field} className="h-11 border-gray-300 focus:border-petroleo focus:ring-petroleo" />
+                <Input type="email" placeholder="tucorreo@ejemplo.com" {...field} className="h-11 border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-gold focus:ring-gold" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -85,9 +85,9 @@ export function PreRegisterForm() {
           name="phone"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-petroleo font-semibold">Teléfono</FormLabel>
+              <FormLabel className="text-gold font-semibold">Teléfono</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="+58 412 123 4567" {...field} className="h-11 border-gray-300 focus:border-petroleo focus:ring-petroleo" />
+                <Input type="tel" placeholder="+58 412 123 4567" {...field} className="h-11 border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-gold focus:ring-gold" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -99,15 +99,15 @@ export function PreRegisterForm() {
           name="acceptTerms"
           render={({ field }) => (
             <FormItem className="space-y-1.5">
-              <div className="flex flex-row items-start space-x-3 space-y-0 rounded-xl border border-gray-200 p-3.5 shadow-sm">
+              <div className="flex flex-row items-start space-x-3 space-y-0 rounded-xl border border-border p-3.5 shadow-sm">
               <FormControl>
                 <Checkbox
                   checked={field.value}
                   onCheckedChange={(checked) => field.onChange(checked === true)}
-                  className="data-[state=checked]:bg-petroleo data-[state=checked]:text-white mt-1 border-gray-300"
+                  className="data-[state=checked]:bg-gold data-[state=checked]:text-white mt-1 border-border"
                 />
               </FormControl>
-              <div className="space-y-1 leading-none text-sm text-gray-600">
+              <div className="space-y-1 leading-none text-sm text-muted-foreground">
                 <FormLabel className="font-normal cursor-pointer text-sm leading-snug">
                   Acepto que Escritorio Legal Contigo S.C me contacte y envíe la información, además acepto sus políticas y condiciones de uso.
                 </FormLabel>
@@ -126,8 +126,8 @@ export function PreRegisterForm() {
           <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
         </Button>
 
-        <p className="text-center text-[11px] text-gray-500 mt-2 flex items-center justify-center gap-1.5">
-          <LockKeyhole className="h-3.5 w-3.5 text-petroleo" />
+        <p className="text-center text-[11px] text-muted-foreground mt-2 flex items-center justify-center gap-1.5">
+          <LockKeyhole className="h-3.5 w-3.5 text-gold" />
           Respetamos tu privacidad. Nunca compartiremos tu información.
         </p>
       </form>
