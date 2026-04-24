@@ -21,7 +21,7 @@ export default auth((req) => {
     const isLoggedIn = hasSession && !isTokenExpired;
 
     // Public routes
-    const publicRoutes = ["/login"];
+    const publicRoutes = ["/login", "/register"];
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
 
     // API routes — allow all
