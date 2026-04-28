@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ClipboardList, Plus } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
@@ -81,15 +81,6 @@ export function AdminEstimatesPage() {
         searchPlaceholder="Buscar presupuesto..."
         searchValue={search}
         onSearchChange={setSearch}
-        headerActions={
-          <Button
-            onClick={() => router.push("/admin/finance/estimates/new")}
-            className="bg-petroleo hover:bg-petroleo/90"
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Nuevo Presupuesto
-          </Button>
-        }
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
