@@ -49,7 +49,7 @@ export function CaseDetailTimeline({
   const latestItem = timeline[0];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card shadow-sm">
+    <div className="h-full min-h-[35rem] rounded-xl border border-border/50 bg-card shadow-sm flex flex-col">
       {/* Header */}
       <div className="flex items-center gap-3 border-b border-border/50 px-4 py-3.5">
         <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", iconClassName)}>
@@ -77,7 +77,7 @@ export function CaseDetailTimeline({
       </div>
 
       {/* Timeline */}
-      <div className="p-4">
+      <div className="flex-1 p-4">
         {timelineLoading && timeline.length === 0 ? (
           <div className="space-y-3">
             <Skeleton className="h-16 w-full" />
@@ -117,7 +117,9 @@ export function CaseDetailTimeline({
             </div>
           </ScrollArea>
         ) : (
-          <p className="text-sm text-muted-foreground text-center py-6">{emptyMessage}</p>
+          <div className="flex h-full items-center justify-center">
+            <p className="text-sm text-muted-foreground text-center py-6">{emptyMessage}</p>
+          </div>
         )}
       </div>
     </div>

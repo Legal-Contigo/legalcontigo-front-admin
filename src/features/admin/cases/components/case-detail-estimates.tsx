@@ -127,7 +127,7 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card shadow-sm">
+    <div className="h-full flex flex-col rounded-xl border border-border/50 bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-border/50 px-4 py-3.5">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-petroleo/10 text-petroleo dark:bg-primary/15 dark:text-primary">
@@ -148,16 +148,21 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
         </Button>
       </div>
 
-      <div className="p-4 space-y-3">
+      <div className="flex-1 p-4 space-y-3">
         {estimatesLoading ? (
           <>
             <Skeleton className="h-14 w-full rounded-lg" />
             <Skeleton className="h-14 w-full rounded-lg" />
           </>
         ) : estimates.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            No hay cotizaciones pendientes de servicios extra para este caso.
-          </p>
+          <div className="rounded-lg border border-dashed border-border/50 bg-muted/20 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-foreground">
+              No hay cotizaciones pendientes de servicios extra
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Cuando existan servicios adicionales, aparecerán aquí.
+            </p>
+          </div>
         ) : (
           estimates.map((estimate) => {
             const status = STATUS_MAP[estimate.status] ?? { label: "Desconocido", variant: "outline" as const };
