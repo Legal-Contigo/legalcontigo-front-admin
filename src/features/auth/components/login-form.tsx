@@ -193,12 +193,16 @@ export function LoginForm() {
                                 <Label htmlFor="password" className="text-foreground/80 text-sm font-medium">
                                     Contraseña
                                 </Label>
-                                <a
-                                    href="#"
-                                    className="text-xs text-gold-dark hover:text-gold-dark/80 font-medium transition-colors"
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    className="h-auto px-0 py-0 text-xs font-medium text-gold-dark hover:bg-transparent hover:text-gold-dark/80"
+                                    
+                                    title="Próximamente"
                                 >
                                     ¿Olvidaste tu contraseña?
-                                </a>
+                                </Button>
                             </div>
                             <div className="relative group">
                                 <IconLock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground transition-colors group-focus-within:text-gold-dark" />

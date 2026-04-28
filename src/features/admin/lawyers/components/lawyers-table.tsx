@@ -11,6 +11,15 @@ interface LawyerColumnsOptions {
   onDelete?: (lawyer: ApiLawyer) => void;
 }
 
+const activeBadgeClass =
+  "border shadow-sm bg-emerald-100/95 text-emerald-950 border-emerald-300/80 dark:bg-emerald-500/20 dark:text-emerald-100 dark:border-emerald-400/35";
+
+const inactiveBadgeClass =
+  "border shadow-sm bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20";
+
+const neutralBadgeClass =
+  "border shadow-sm bg-card/95 text-card-foreground border-border/80 dark:bg-card/90 dark:text-card-foreground dark:border-border";
+
 export function getLawyerColumns({
   onEdit,
   onDelete,
@@ -46,7 +55,7 @@ export function getLawyerColumns({
       header: "INPRE",
       meta: { className: "hidden lg:table-cell" },
       cell: ({ row }) => (
-        <Badge variant="outline" className="font-mono">
+        <Badge variant="outline" className={`font-mono ${neutralBadgeClass}`}>
           {row.original.code_inpre || "—"}
         </Badge>
       ),
@@ -59,7 +68,7 @@ export function getLawyerColumns({
         return (
           <Badge
             variant={active ? "default" : "secondary"}
-            className={active ? "bg-green-500/10 text-green-700 border-green-200" : ""}
+            className={active ? activeBadgeClass : inactiveBadgeClass}
           >
             {active ? "Activo" : "Inactivo"}
           </Badge>

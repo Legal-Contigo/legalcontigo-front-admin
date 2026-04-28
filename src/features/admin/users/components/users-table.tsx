@@ -11,6 +11,12 @@ interface UserColumnsOptions {
   onDelete?: (user: ApiAdminUser) => void;
 }
 
+const activeBadgeClass =
+  "border shadow-sm bg-emerald-100/95 text-emerald-950 border-emerald-300/80 dark:bg-emerald-500/20 dark:text-emerald-100 dark:border-emerald-400/35";
+
+const inactiveBadgeClass =
+  "border shadow-sm bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20";
+
 export function getUserColumns({
   onEdit,
   onDelete,
@@ -58,11 +64,7 @@ export function getUserColumns({
         return (
           <Badge
             variant="outline"
-            className={
-              isActive
-                ? "bg-green-500/10 text-green-700 border-green-200"
-                : "bg-red-500/10 text-red-700 border-red-200"
-            }
+            className={isActive ? activeBadgeClass : inactiveBadgeClass}
           >
             {isActive ? "Activo" : "Inactivo"}
           </Badge>
