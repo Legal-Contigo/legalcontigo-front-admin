@@ -17,6 +17,14 @@ export function getUserColumns({
 }: UserColumnsOptions = {}): ColumnDef<ApiAdminUser>[] {
   return [
     {
+      accessorKey: "id",
+      header: "ID",
+      cell: ({ row }) => (
+        <span className="font-mono text-xs text-muted-foreground">{row.original.id}</span>
+      ),
+      meta: { className: "w-20" },
+    },
+    {
       accessorKey: "name",
       header: "Nombre",
       cell: ({ row }) => {

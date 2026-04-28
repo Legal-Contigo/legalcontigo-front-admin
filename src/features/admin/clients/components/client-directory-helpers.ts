@@ -1,6 +1,6 @@
 import type { ApiClient } from "@/shared/lib/api/types";
 
-export type ClientSortMode = "first-name" | "last-name";
+export type ClientSortMode = "id" | "first-name" | "last-name";
 
 // ─── Avatar colours ───────────────────────────────────────────────────────────
 
@@ -46,6 +46,8 @@ function getPrimarySortValue(client: ApiClient, sortMode: ClientSortMode) {
 }
 
 export function sortClients(clients: ApiClient[], sortMode: ClientSortMode) {
+  if (sortMode === "id") return [...clients];
+
   return [...clients].sort((clientA, clientB) => {
     const primaryCompare = getPrimarySortValue(clientA, sortMode).localeCompare(
       getPrimarySortValue(clientB, sortMode),
@@ -59,6 +61,17 @@ export function sortClients(clients: ApiClient[], sortMode: ClientSortMode) {
       sensitivity: "base",
     });
   });
+}
+
+export function getSortModeLabel(sortMode: ClientSortMode) {
+  switch (sortMode) {
+    case "id":
+      return "ID";
+    case "first-name":
+      return "primer nombre";
+    case "last-name":
+      return "apellido";
+  }
 }
 
 export function getGenderLabel(g: string) {

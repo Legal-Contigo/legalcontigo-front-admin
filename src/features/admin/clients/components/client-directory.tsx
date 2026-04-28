@@ -13,8 +13,6 @@ import {
   LayoutGrid,
   LayoutList,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/shared/components/ui/avatar";
-import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import {
@@ -27,13 +25,13 @@ import { cn } from "@/shared/lib/utils";
 import type { ApiClient } from "@/shared/lib/api/types";
 import {
   getFullName,
-  getInitials,
-  getAvatarColor,
   groupByAlphabet,
   getAlphabetLetters,
   sortClients,
+  getSortModeLabel,
   type ClientSortMode,
 } from "./client-directory-helpers";
+import { FlatListView, GroupedListView, GridView } from "./client-directory-list";
 import { DirectorySkeleton, ClientDetailPanel } from "./client-detail-panel";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -68,7 +66,7 @@ export function ClientDirectory({
   const [internalSearchQuery, setInternalSearchQuery] = React.useState("");
   const [selectedClient, setSelectedClient] = React.useState<ApiClient | null>(null);
   const [viewMode, setViewMode] = React.useState<ViewMode>("list");
-  const [sortMode, setSortMode] = React.useState<ClientSortMode>("first-name");
+  const [sortMode, setSortMode] = React.useState<ClientSortMode>("id");
   const sectionRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
 
   const resolvedSearchValue = searchValue ?? internalSearchQuery;
@@ -100,10 +98,13 @@ export function ClientDirectory({
   );
 
   const groups = React.useMemo(
-    () => groupByAlphabet(orderedClients, sortMode),
+    () => (sortMode === "id" ? null : groupByAlphabet(orderedClients, sortMode)),
     [orderedClients, sortMode],
   );
-  const alphabetLetters = React.useMemo(() => getAlphabetLetters(groups), [groups]);
+  const alphabetLetters = React.useMemo(
+    () => (groups ? getAlphabetLetters(groups) : []),
+    [groups],
+  );
   const scrollToLetter = (letter: string) => {
     sectionRefs.current.get(letter)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -132,7 +133,7 @@ export function ClientDirectory({
               {total != null && filteredClients.length !== total && <span> de {total} total</span>}
             </p>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span>Orden: {sortMode === "first-name" ? "primer nombre" : "apellido"}</span>
+              <span>Orden: {getSortModeLabel(sortMode)}</span>
               {resolvedSearchValue && <p>Filtrando por &quot;{resolvedSearchValue}&quot;</p>}
             </div>
           </div>
@@ -141,15 +142,16 @@ export function ClientDirectory({
         {/* Content */}
         <div className="flex flex-1 min-h-0 mt-1">
           {/* Alphabet sidebar */}
-          <div className="hidden md:flex flex-col items-center w-7 shrink-0 py-1 mr-1 select-none">
-            {alphabetLetters.map(({ letter, active }) => (
-              <button key={letter} onClick={() => active && scrollToLetter(letter)} disabled={!active}
-                className={cn("text-[10px] font-bold leading-none py-0.75 w-full text-center rounded-sm transition-colors",
-                  active ? "text-petroleo hover:bg-petroleo/10 cursor-pointer" : "text-muted-foreground/30 cursor-default"
-                )}
-              >{letter}</button>
-            ))}
-          </div>
+          {sortMode !== "id" && (
+            <div className="hidden md:flex flex-col items-center w-7 shrink-0 py-1 mr-1 select-none">
+              {alphabetLetters.map(({ letter, active }) => (
+                <button key={letter} onClick={() => active && scrollToLetter(letter)} disabled={!active}
+                  className={"text-[10px] font-bold leading-none py-0.75 w-full text-center rounded-sm transition-colors " +
+                    (active ? "text-petroleo hover:bg-petroleo/10 cursor-pointer" : "text-muted-foreground/30 cursor-default")}
+                >{letter}</button>
+              ))}
+            </div>
+          )}
 
           {/* Main list / grid + detail panel */}
           <div className="flex flex-1 min-w-0 overflow-hidden rounded-xl border border-border/50 bg-background shadow-sm">
@@ -157,7 +159,20 @@ export function ClientDirectory({
               {isLoading ? <DirectorySkeleton /> : filteredClients.length === 0 ? (
                 <EmptyState searchQuery={resolvedSearchValue} />
               ) : viewMode === "list" ? (
-                <ListView groups={groups} selectedClient={selectedClient} setSelectedClient={setSelectedClient} sectionRefs={sectionRefs} />
+                sortMode === "id" ? (
+                  <FlatListView
+                    clients={orderedClients}
+                    selectedClient={selectedClient}
+                    setSelectedClient={setSelectedClient}
+                  />
+                ) : (
+                  <GroupedListView
+                    groups={groups ?? new Map()}
+                    selectedClient={selectedClient}
+                    setSelectedClient={setSelectedClient}
+                    sectionRefs={sectionRefs}
+                  />
+                )
               ) : (
                 <GridView clients={orderedClients} selectedClient={selectedClient} setSelectedClient={setSelectedClient} />
               )}
@@ -198,8 +213,9 @@ export function ClientDirectory({
 function SortModeToggle({ sortMode, setSortMode }: { sortMode: ClientSortMode; setSortMode: (v: ClientSortMode) => void }) {
   return (
     <div className="flex items-center rounded-lg border border-border/60 bg-background p-0.5 shadow-sm">
-      <button onClick={() => setSortMode("first-name")} className={cn("px-2.5 py-1.5 text-xs rounded-md transition-all", sortMode === "first-name" ? "bg-petroleo text-white shadow-sm" : "text-muted-foreground hover:text-foreground")}>Nombre</button>
-      <button onClick={() => setSortMode("last-name")} className={cn("px-2.5 py-1.5 text-xs rounded-md transition-all", sortMode === "last-name" ? "bg-petroleo text-white shadow-sm" : "text-muted-foreground hover:text-foreground")}>Apellido</button>
+      <button onClick={() => setSortMode("id")} className={sortMode === "id" ? "px-2.5 py-1.5 text-xs rounded-md transition-all bg-petroleo text-white shadow-sm" : "px-2.5 py-1.5 text-xs rounded-md transition-all text-muted-foreground hover:text-foreground"}>ID</button>
+      <button onClick={() => setSortMode("first-name")} className={sortMode === "first-name" ? "px-2.5 py-1.5 text-xs rounded-md transition-all bg-petroleo text-white shadow-sm" : "px-2.5 py-1.5 text-xs rounded-md transition-all text-muted-foreground hover:text-foreground"}>Nombre</button>
+      <button onClick={() => setSortMode("last-name")} className={sortMode === "last-name" ? "px-2.5 py-1.5 text-xs rounded-md transition-all bg-petroleo text-white shadow-sm" : "px-2.5 py-1.5 text-xs rounded-md transition-all text-muted-foreground hover:text-foreground"}>Apellido</button>
     </div>
   );
 }
@@ -227,74 +243,6 @@ function EmptyState({ searchQuery }: { searchQuery: string }) {
       <p className="text-xs text-muted-foreground mt-1.5 max-w-xs">
         {searchQuery ? `No se encontraron clientes para "${searchQuery}"` : "Los clientes registrados aparecerán aquí"}
       </p>
-    </div>
-  );
-}
-
-function ListView({ groups, selectedClient, setSelectedClient, sectionRefs }: {
-  groups: Map<string, ApiClient[]>; selectedClient: ApiClient | null;
-  setSelectedClient: (c: ApiClient | null) => void;
-  sectionRefs: React.RefObject<Map<string, HTMLDivElement>>;
-}) {
-  return (
-    <div className="divide-y divide-border/30">
-      {Array.from(groups.entries()).map(([letter, groupClients]) => (
-        <div key={letter} ref={(el) => { if (el) sectionRefs.current?.set(letter, el); }}>
-          <div className="sticky top-0 z-5 bg-muted/50 backdrop-blur-sm px-4 py-1.5 border-b border-border/20">
-            <span className="text-sm font-bold text-petroleo">{letter}</span>
-          </div>
-          {groupClients.map((client) => {
-            const fullName = getFullName(client);
-            const initials = getInitials(client);
-            const color = getAvatarColor(fullName);
-            const isSelected = selectedClient?.id === client.id;
-            return (
-              <button key={client.id} onClick={() => setSelectedClient(isSelected ? null : client)}
-                className={cn("w-full flex items-center gap-4 px-4 py-3 text-left transition-colors relative group", isSelected ? "bg-petroleo/5" : "hover:bg-muted/50")}
-              >
-                <Avatar size="lg"><AvatarFallback className="text-sm font-bold" style={{ backgroundColor: color.bg, color: color.text }}>{initials}</AvatarFallback></Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate">{fullName}</p>
-                  <p className="text-xs text-muted-foreground truncate mt-0.5">{client.email}</p>
-                </div>
-                <div className="hidden sm:flex items-center gap-2 shrink-0">
-                  <Badge variant="outline" className="text-[10px] h-5 px-1.5 font-medium">{client.type}-{client.identification}</Badge>
-                </div>
-                {isSelected && <div className="absolute left-0 top-0 bottom-0 w-0.75 bg-petroleo rounded-r-full" />}
-              </button>
-            );
-          })}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function GridView({ clients, selectedClient, setSelectedClient }: {
-  clients: ApiClient[]; selectedClient: ApiClient | null;
-  setSelectedClient: (c: ApiClient | null) => void;
-}) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4">
-      {clients.map((client) => {
-          const fullName = getFullName(client);
-          const initials = getInitials(client);
-          const color = getAvatarColor(fullName);
-          const isSelected = selectedClient?.id === client.id;
-          return (
-            <button key={client.id} onClick={() => setSelectedClient(isSelected ? null : client)}
-              className={cn("flex flex-col items-center gap-2 p-4 rounded-xl border border-border/40 transition-all text-center group",
-                isSelected ? "bg-petroleo/5 border-petroleo/30 shadow-sm" : "hover:bg-muted/50 hover:shadow-sm"
-              )}
-            >
-              <div className="h-14 w-14 rounded-full flex items-center justify-center text-lg font-bold shadow-sm" style={{ backgroundColor: color.bg, color: color.text }}>{initials}</div>
-              <div className="min-w-0 w-full">
-                <p className="text-sm font-semibold text-foreground truncate">{client.name} {client.last_name}</p>
-                <p className="text-[11px] text-muted-foreground truncate mt-0.5">{client.email}</p>
-              </div>
-            </button>
-          );
-        })}
     </div>
   );
 }
