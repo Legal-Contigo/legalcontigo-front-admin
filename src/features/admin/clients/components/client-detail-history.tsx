@@ -10,7 +10,8 @@ interface ClientDetailHistoryProps {
   mockData: ClientDetailMockBundle;
 }
 
-function formatDate(value: string) {
+function formatDate(value: string | null) {
+  if (!value) return "No disponible";
   return new Date(value).toLocaleDateString("es-VE", {
     year: "numeric",
     month: "short",
