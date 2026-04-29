@@ -15,9 +15,11 @@ import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useApiLawyerOptions } from "@/shared/hooks/use-api-lawyer-options";
 import { useSubjects } from "@/shared/hooks/use-catalogs";
+import { useEstimatesList } from "@/shared/hooks/use-estimates";
 import {
   useAssignCaseLawyerMutation,
   useCaseApiDetail,
+  useCasesList,
   useCaseLawyerHistory,
   useCaseTimeline,
   useChangeCaseStatusMutation,
@@ -68,6 +70,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const { data: lawyerHistoryResponse, isLoading: lawyerTimelineLoading } = useCaseLawyerHistory(caseId);
   const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
   const { data: subjectsResponse } = useSubjects({ remove_pagination: 1 });
+  const { data: acceptedEstimatesResponse } = useEstimatesList({ per_page: 100, status: 3 });
   const updateMutation = useUpdateCaseMutation(caseId);
   const assignMutation = useAssignCaseLawyerMutation(caseId);
   const statusMutation = useChangeCaseStatusMutation(caseId);
@@ -79,6 +82,47 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
 
   const caseDetail = data?.data;
   const subjects = React.useMemo(() => (subjectsResponse?.data ?? []) as ApiSubject[], [subjectsResponse?.data]);
+  const acceptedEstimates = React.useMemo(
+    () => (Array.isArray(acceptedEstimatesResponse) ? acceptedEstimatesResponse : acceptedEstimatesResponse?.data ?? []),
+    [acceptedEstimatesResponse],
+  );
+  const inferredParentCode = React.useMemo(() => {
+    if (!caseDetail || caseDetail.parent_id || caseDetail.parent || !caseDetail.code) {
+      return null;
+    }
+
+    const estimate = acceptedEstimates.find(
+      (item) => item.belong_to_case === caseDetail.code && item.come_from_case,
+    );
+
+    return estimate?.come_from_case ?? null;
+  }, [acceptedEstimates, caseDetail]);
+  const { data: inferredParentCasesResponse } = useCasesList({
+    per_page: 20,
+    search: inferredParentCode ?? "__no_parent_case__",
+  });
+  const resolvedParentCase = React.useMemo(() => {
+    if (caseDetail?.parent_id || caseDetail?.parent) {
+      return {
+        id: caseDetail.parent_id ?? caseDetail.parent?.id ?? 0,
+        code: caseDetail.parent?.code ?? null,
+      };
+    }
+
+    if (!inferredParentCode) {
+      return null;
+    }
+
+    const candidates = inferredParentCasesResponse?.data ?? [];
+    const inferredParent = candidates.find((item) => item.code === inferredParentCode);
+
+    return inferredParent
+      ? {
+          id: inferredParent.id,
+          code: inferredParent.code ?? inferredParentCode,
+        }
+      : null;
+  }, [caseDetail?.parent, caseDetail?.parent_id, inferredParentCasesResponse?.data, inferredParentCode]);
 
   // Derived display values
   const displayedSubjectName = mockOverrides.subjectName ?? caseDetail?.subject ?? null;
@@ -226,6 +270,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
     <div className="space-y-5">
       <CaseDetailHeader
         caseDetail={caseDetail}
+        parentCase={resolvedParentCase}
         statusBadge={statusBadge}
         displayedStatus={displayedStatus}
         displayedPriority={displayedPriority}
@@ -262,7 +307,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
 
       <div className="grid gap-5 xl:grid-cols-2">
         <div className="min-w-0">
-          <CaseDetailRelations caseDetail={caseDetail} />
+          <CaseDetailRelations caseDetail={caseDetail} parentCase={resolvedParentCase} />
         </div>
 
         <div className="min-w-0">

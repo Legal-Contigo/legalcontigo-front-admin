@@ -7,10 +7,18 @@ import type { ApiCaseDetail } from "@/shared/lib/api/types";
 
 interface CaseDetailRelationsProps {
   caseDetail: ApiCaseDetail;
+  parentCase?: { id: number; code: string | null } | null;
 }
 
-export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
-  const hasParent = !!caseDetail.parent;
+export function CaseDetailRelations({ caseDetail, parentCase }: CaseDetailRelationsProps) {
+  const resolvedParentCase = parentCase ?? (caseDetail.parent_id || caseDetail.parent
+    ? {
+        id: caseDetail.parent_id ?? caseDetail.parent?.id ?? 0,
+        code: caseDetail.parent?.code ?? null,
+      }
+    : null);
+  const parentCaseId = resolvedParentCase?.id ?? null;
+  const hasParent = !!parentCaseId;
   const subCases = caseDetail.sub_cases ?? [];
   const hasChildren = subCases.length > 0;
   const title = hasParent && hasChildren
@@ -43,10 +51,10 @@ export function CaseDetailRelations({ caseDetail }: CaseDetailRelationsProps) {
           <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/30 px-3 py-2.5">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Caso principal</p>
-              <p className="text-sm font-semibold text-foreground">{caseDetail.parent!.code ?? `CASE-${caseDetail.parent!.id}`}</p>
+              <p className="text-sm font-semibold text-foreground">{resolvedParentCase?.code ?? `CASE-${parentCaseId}`}</p>
             </div>
             <Button asChild variant="outline" size="sm">
-              <Link href={`/admin/cases/${caseDetail.parent!.id}`}>
+              <Link href={`/admin/cases/${parentCaseId}`}>
                 Abrir principal
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>

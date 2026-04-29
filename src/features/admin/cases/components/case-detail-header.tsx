@@ -10,6 +10,7 @@ import type { CaseStatus, CaseSubject, Priority } from "@/shared/lib/types";
 
 interface CaseDetailHeaderProps {
   caseDetail: ApiCaseDetail;
+  parentCase?: { id: number; code: string | null } | null;
   statusBadge: CaseStatus | null;
   displayedStatus: string | null;
   displayedPriority: Priority | null;
@@ -20,6 +21,7 @@ interface CaseDetailHeaderProps {
 
 export function CaseDetailHeader({
   caseDetail,
+  parentCase,
   statusBadge,
   displayedStatus,
   displayedPriority,
@@ -28,6 +30,14 @@ export function CaseDetailHeader({
   actions,
 }: CaseDetailHeaderProps) {
   const code = caseDetail.code ?? `CASE-${caseDetail.id}`;
+  const resolvedParentCase = parentCase ?? (caseDetail.parent_id || caseDetail.parent
+    ? {
+        id: caseDetail.parent_id ?? caseDetail.parent?.id ?? 0,
+        code: caseDetail.parent?.code ?? null,
+      }
+    : null);
+  const parentCaseId = resolvedParentCase?.id ?? null;
+  const hasParentCase = !!parentCaseId;
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-petroleo via-petroleo/95 to-petroleo/80 px-6 py-6 shadow-lg dark:from-card dark:via-card dark:to-card/90">
@@ -54,13 +64,13 @@ export function CaseDetailHeader({
           </div>
         </div>
 
-        {actions || (!caseDetail.isMain && caseDetail.parent) ? (
+        {actions || hasParentCase ? (
           <div className="flex w-full flex-col gap-3 lg:w-auto lg:max-w-sm lg:items-end lg:self-center">
             {actions}
 
-            {!caseDetail.isMain && caseDetail.parent ? (
+            {hasParentCase ? (
               <Button asChild variant="secondary" size="sm" className="w-fit">
-                <Link href={`/admin/cases/${caseDetail.parent.id}`}>
+                <Link href={`/admin/cases/${parentCaseId}`}>
                   Ir al caso padre
                   <ExternalLink className="ml-1 h-3.5 w-3.5" />
                 </Link>
