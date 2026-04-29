@@ -12,11 +12,21 @@ import { useServicesList } from "@/shared/hooks/use-services";
 import { getFallbackPaymentMethods } from "./invoice-create-schema";
 
 export function useInvoiceFormOptions() {
+  const [clientSearch, setClientSearch] = React.useState("");
   const [paymentSearch, setPaymentSearch] = React.useState("");
+  const [clientLabelsById, setClientLabelsById] = React.useState<Record<string, string>>({});
+  const debouncedClientSearch = useDebouncedValue(clientSearch, 300);
   const debouncedPaymentSearch = useDebouncedValue(paymentSearch, 300);
 
-  const { data: servicesData } = useServicesList({ per_page: 100 });
-  const { data: clientsData } = useClients({ per_page: 100 });
+  const { data: servicesData } = useServicesList({ per_page: 9999 });
+  const {
+    data: clientsData,
+    isLoading: isClientsLoading,
+    isFetching: isClientsFetching,
+  } = useClients({
+    per_page: 20,
+    search: debouncedClientSearch.trim() || undefined,
+  });
   const { data: accountsData } = useAccountsList({ per_page: 100 });
   const { data: paymentMethodsData } = usePaymentMethodsList({ per_page: 100 });
   const { data: paymentsData, isLoading: isPaymentsLoading } = usePaymentsList({
@@ -37,6 +47,22 @@ export function useInvoiceFormOptions() {
           .join(" "),
     }));
   }, [clientsData]);
+
+  React.useEffect(() => {
+    if (clients.length === 0) {
+      return;
+    }
+
+    setClientLabelsById((current) => {
+      const next = { ...current };
+
+      for (const client of clients) {
+        next[String(client.id)] = client.name;
+      }
+
+      return next;
+    });
+  }, [clients]);
 
   const accounts = React.useMemo(() => {
     const raw = Array.isArray(accountsData) ? accountsData : accountsData?.data ?? [];
@@ -79,6 +105,10 @@ export function useInvoiceFormOptions() {
   return {
     services,
     clients,
+    clientLabelsById,
+    clientSearch,
+    setClientSearch,
+    isClientsLoading: isClientsLoading || isClientsFetching,
     accounts,
     paymentMethods,
     existingPayments,

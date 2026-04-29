@@ -6,7 +6,7 @@ export const invoiceItemSchema = z.object({
   service_id: z.number({ message: "Servicio requerido" }),
   quantity: z.number().min(0.01, "Requerido"),
   exempt: z.number().min(0, "Mínimo 0"),
-  total: z.number().min(0, "Requerido"),
+  amount: z.number().min(0, "Requerido"),
 });
 
 export const invoiceTaxSchema = z.object({
@@ -135,7 +135,7 @@ export function getDefaultInvoiceFormValues(): InvoiceFormValues {
     client_id: undefined as unknown as number,
     dollar: 0,
     dollar_date: new Date().toISOString().split("T")[0],
-    items: [{ service_id: undefined as unknown as number, quantity: 1, exempt: 0, total: 0 }],
+    items: [{ service_id: undefined as unknown as number, quantity: 1, exempt: 0, amount: 0 }],
     taxes: KNOWN_TAXES.map((tax) => ({
       tax_id: tax.tax_id,
       enabled: false,
@@ -154,7 +154,7 @@ export function buildInvoiceCalculatePayload(values: InvoiceFormValues) {
 
   return {
     dollar: values.dollar,
-    items: values.items.map((item) => ({ total: item.total, exempt: item.exempt })),
+    items: values.items.map((item) => ({ total: item.amount, exempt: item.exempt })),
     taxes: taxes.length > 0 ? taxes : undefined,
   };
 }
@@ -178,7 +178,7 @@ export function buildCreateInvoicePayload(
       service_id: item.service_id,
       quantity: item.quantity,
       exempt: item.exempt,
-      amount: item.total,
+      amount: item.amount,
     })),
     taxes:
       taxes.length > 0

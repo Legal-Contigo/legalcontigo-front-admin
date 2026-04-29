@@ -55,7 +55,7 @@ export function CreateInvoiceDialog({
   isLoading = false,
   clients,
 }: CreateInvoiceDialogProps) {
-  const { data: servicesData } = useServicesList({ per_page: 100 });
+  const { data: servicesData } = useServicesList({ per_page: 9999 });
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
   const calculateMutation = useCalculateInvoice();
   const [calcResult, setCalcResult] = React.useState<CalculateInvoiceResponse["data"] | null>(null);

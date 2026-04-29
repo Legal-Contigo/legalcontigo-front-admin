@@ -47,7 +47,14 @@ export function CreateInvoicePage() {
   const createMutation = useCreateInvoice();
   const calculateMutation = useCalculateInvoice();
   const [calcResult, setCalcResult] = React.useState<CalculateInvoiceResponse["data"] | null>(null);
-  const { services, clients } = useInvoiceFormOptions();
+  const {
+    services,
+    clients,
+    clientLabelsById,
+    clientSearch,
+    setClientSearch,
+    isClientsLoading,
+  } = useInvoiceFormOptions();
 
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema),
@@ -60,8 +67,10 @@ export function CreateInvoicePage() {
   const watchedClientId = useWatch({ control: form.control, name: "client_id" });
 
   const itemsCount = watchedItems.length;
-  const itemsDraftTotal = watchedItems.reduce((sum, item) => sum + (item.total || 0), 0);
-  const selectedClient = clients.find((client) => Number(client.id) === watchedClientId);
+  const itemsDraftTotal = watchedItems.reduce((sum, item) => sum + (item.amount || 0), 0);
+  const selectedClientName = watchedClientId
+    ? clientLabelsById[String(watchedClientId)]
+    : undefined;
 
   function handleCalculate() {
     calculateMutation.mutate(buildInvoiceCalculatePayload(form.getValues()), {
@@ -102,64 +111,9 @@ export function CreateInvoicePage() {
           backHref="/admin/finance/invoices"
           backLabel="Volver a facturas"
           icon={FileText}
-        >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_360px] xl:items-start">
-            <Card className="min-w-0">
-              <CardHeader>
-                <CardTitle>Datos principales</CardTitle>
-                <CardDescription>
-                  Base de la factura: cliente, tasa de referencia e impuestos aplicables.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="min-w-0 space-y-6">
-                <InvoicePrimaryFields control={form.control} clients={clients} />
-
-                <Separator />
-
-                <InvoiceTaxesSection control={form.control} />
-              </CardContent>
-            </Card>
-
-            <Card className="min-w-0 min-h-76.25">
-              <CardHeader className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <CardTitle>Items y servicios</CardTitle>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="shrink-0"
-                    onClick={() =>
-                      itemsField.append({
-                        service_id: undefined as unknown as number,
-                        quantity: 1,
-                        exempt: 0,
-                        total: 0,
-                      })
-                    }
-                  >
-                    <Plus className="mr-1 h-3 w-3" />
-                    Item
-                  </Button>
-                </div>
-                <CardDescription>
-                  Detalle de conceptos facturados. Agregue tantas líneas como necesite antes de calcular.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="min-w-0">
-                <InvoiceItemsSection
-                  fields={itemsField.fields}
-                  append={itemsField.append}
-                  remove={itemsField.remove}
-                  control={form.control}
-                  services={services}
-                  heading={null}
-                  showAddButton={false}
-                />
-              </CardContent>
-            </Card>
-
-            <Card className="min-w-0 xl:sticky xl:top-6">
+          layoutClassName="xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start"
+          aside={
+            <Card>
               <CardHeader>
                 <CardTitle className="text-base">Resumen y acciones</CardTitle>
                 <CardDescription>
@@ -171,7 +125,7 @@ export function CreateInvoicePage() {
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Cliente</span>
                     <span className="max-w-45 truncate text-right font-medium">
-                      {selectedClient?.name ?? "Sin seleccionar"}
+                      {selectedClientName ?? "Sin seleccionar"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
@@ -216,6 +170,70 @@ export function CreateInvoicePage() {
                   Crear Factura
                 </Button>
               </CardFooter>
+            </Card>
+          }
+        >
+          <div className="space-y-4">
+            <Card className="min-w-0">
+              <CardHeader>
+                <CardTitle>Datos principales</CardTitle>
+                <CardDescription>
+                  Base de la factura: cliente, tasa de referencia e impuestos aplicables.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0 space-y-4">
+                <InvoicePrimaryFields
+                  control={form.control}
+                  clients={clients}
+                  clientLabelsById={clientLabelsById}
+                  clientSearch={clientSearch}
+                  onClientSearchChange={setClientSearch}
+                  isClientsLoading={isClientsLoading}
+                />
+
+                <Separator />
+
+                <InvoiceTaxesSection control={form.control} />
+              </CardContent>
+            </Card>
+
+            <Card className="min-w-0 min-h-76.25">
+              <CardHeader className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <CardTitle>Items y servicios</CardTitle>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={() =>
+                      itemsField.append({
+                        service_id: undefined as unknown as number,
+                        quantity: 1,
+                        exempt: 0,
+                        amount: 0,
+                      })
+                    }
+                  >
+                    <Plus className="mr-1 h-3 w-3" />
+                    Item
+                  </Button>
+                </div>
+                <CardDescription>
+                  Detalle de conceptos facturados. Agregue tantas líneas como necesite antes de calcular.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0">
+                <InvoiceItemsSection
+                  fields={itemsField.fields}
+                  append={itemsField.append}
+                  remove={itemsField.remove}
+                  control={form.control}
+                  services={services}
+                  heading={null}
+                  showAddButton={false}
+                />
+              </CardContent>
             </Card>
           </div>
         </AdminFormPageShell>

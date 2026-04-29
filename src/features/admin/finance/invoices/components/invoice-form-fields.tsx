@@ -12,16 +12,27 @@ import {
   FormMessage,
 } from "@/shared/components/ui/form";
 import { Input } from "@/shared/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 
 import { parseInvoiceFormDate, type ClientOption, type InvoiceFormValues } from "./invoice-create-schema";
+import { InvoiceOptionCombobox } from "./invoice-option-combobox";
 
 interface InvoicePrimaryFieldsProps {
   control: Control<InvoiceFormValues>;
   clients: ClientOption[];
+  clientLabelsById?: Record<string, string>;
+  clientSearch?: string;
+  onClientSearchChange?: (value: string) => void;
+  isClientsLoading?: boolean;
 }
 
-export function InvoicePrimaryFields({ control, clients }: InvoicePrimaryFieldsProps) {
+export function InvoicePrimaryFields({
+  control,
+  clients,
+  clientLabelsById,
+  clientSearch,
+  onClientSearchChange,
+  isClientsLoading = false,
+}: InvoicePrimaryFieldsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <FormField
@@ -30,23 +41,34 @@ export function InvoicePrimaryFields({ control, clients }: InvoicePrimaryFieldsP
         render={({ field }) => (
           <FormItem className="min-w-0">
             <FormLabel>Cliente *</FormLabel>
-            <Select
-              onValueChange={(value) => field.onChange(Number(value))}
-              value={field.value?.toString() ?? ""}
-            >
-              <FormControl>
-                <SelectTrigger className="w-full min-w-0">
-                  <SelectValue placeholder="Seleccionar..." />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                {clients.map((client) => (
-                  <SelectItem key={client.id} value={String(client.id)}>
-                    {client.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <InvoiceOptionCombobox
+                options={clients.map((client) => ({
+                  id: client.id,
+                  label: client.name,
+                  keywords: client.name,
+                }))}
+                value={field.value}
+                onSelect={(value) => {
+                  field.onChange(Number(value));
+                  onClientSearchChange?.("");
+                }}
+                selectedLabel={
+                  field.value ? clientLabelsById?.[String(field.value)] : undefined
+                }
+                placeholder="Buscar cliente..."
+                searchPlaceholder="Buscar cliente por nombre..."
+                emptyText={
+                  clientSearch?.trim()
+                    ? "No se encontraron clientes con esa búsqueda."
+                    : "Escriba para buscar clientes."
+                }
+                search={clientSearch}
+                onSearchChange={onClientSearchChange}
+                isLoading={isClientsLoading}
+                loadingText="Buscando clientes..."
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )}

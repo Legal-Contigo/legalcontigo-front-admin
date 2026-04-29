@@ -11,9 +11,9 @@ import {
   FormLabel,
 } from "@/shared/components/ui/form";
 import { Input } from "@/shared/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 
 import type { InvoiceFormValues } from "./invoice-create-schema";
+import { InvoiceOptionCombobox } from "./invoice-option-combobox";
 
 interface InvoiceItemsSectionProps {
   fields: { id: string }[];
@@ -52,7 +52,7 @@ export function InvoiceItemsSection({
                   service_id: undefined as unknown as number,
                   quantity: 1,
                   exempt: 0,
-                  total: 0,
+                  amount: 0,
                 })
               }
             >
@@ -75,23 +75,20 @@ export function InvoiceItemsSection({
               render={({ field: currentField }) => (
                 <FormItem className="min-w-0">
                   <FormLabel className="text-xs">Servicio</FormLabel>
-                  <Select
-                    onValueChange={(value) => currentField.onChange(Number(value))}
-                    value={currentField.value?.toString() ?? ""}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full min-w-0 text-xs">
-                        <SelectValue placeholder="Seleccionar..." />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {services.map((service) => (
-                        <SelectItem key={service.id} value={String(service.id)}>
-                          {service.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormControl>
+                    <InvoiceOptionCombobox
+                      options={services.map((service) => ({
+                        id: service.id,
+                        label: service.name,
+                        keywords: service.name,
+                      }))}
+                      value={currentField.value}
+                      onSelect={(value) => currentField.onChange(Number(value))}
+                      placeholder="Seleccionar servicio..."
+                      searchPlaceholder="Buscar servicio..."
+                      emptyText="No se encontraron servicios."
+                    />
+                  </FormControl>
                 </FormItem>
               )}
             />
@@ -142,10 +139,10 @@ export function InvoiceItemsSection({
           <div className="min-w-0 lg:col-span-3">
             <FormField
               control={control}
-              name={`items.${index}.total`}
+              name={`items.${index}.amount`}
               render={({ field: currentField }) => (
                 <FormItem className="min-w-0">
-                  <FormLabel className="text-xs">Total</FormLabel>
+                  <FormLabel className="text-xs">Monto</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
