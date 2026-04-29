@@ -9,7 +9,10 @@ import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
 import { usePaymentsList } from "@/shared/hooks/use-payment-records";
 import { useServicesList } from "@/shared/hooks/use-services";
 
-import { getFallbackPaymentMethods } from "./invoice-create-schema";
+import {
+  formatInvoiceClientOptionLabel,
+  getFallbackPaymentMethods,
+} from "./invoice-create-schema";
 
 export function useInvoiceFormOptions() {
   const [clientSearch, setClientSearch] = React.useState("");
@@ -45,6 +48,7 @@ export function useInvoiceFormOptions() {
         [client.name, client.second_name, client.last_name, client.second_last_name]
           .filter(Boolean)
           .join(" "),
+      email: client.email,
     }));
   }, [clientsData]);
 
@@ -57,7 +61,7 @@ export function useInvoiceFormOptions() {
       const next = { ...current };
 
       for (const client of clients) {
-        next[String(client.id)] = client.name;
+        next[String(client.id)] = formatInvoiceClientOptionLabel(client);
       }
 
       return next;

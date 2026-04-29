@@ -104,7 +104,7 @@ export function InvoiceOptionCombobox({
                 >
                   <Check
                     className={cn(
-                      "mr-2 h-4 w-4 shrink-0",
+                      "h-4 w-4 shrink-0",
                       String(option.id) === String(value) ? "opacity-100" : "opacity-0",
                     )}
                   />

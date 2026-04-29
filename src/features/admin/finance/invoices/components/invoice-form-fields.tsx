@@ -13,7 +13,12 @@ import {
 } from "@/shared/components/ui/form";
 import { Input } from "@/shared/components/ui/input";
 
-import { parseInvoiceFormDate, type ClientOption, type InvoiceFormValues } from "./invoice-create-schema";
+import {
+  formatInvoiceClientOptionLabel,
+  parseInvoiceFormDate,
+  type ClientOption,
+  type InvoiceFormValues,
+} from "./invoice-create-schema";
 import { InvoiceOptionCombobox } from "./invoice-option-combobox";
 
 interface InvoicePrimaryFieldsProps {
@@ -45,8 +50,8 @@ export function InvoicePrimaryFields({
               <InvoiceOptionCombobox
                 options={clients.map((client) => ({
                   id: client.id,
-                  label: client.name,
-                  keywords: client.name,
+                  label: formatInvoiceClientOptionLabel(client),
+                  keywords: [client.name, client.email].filter(Boolean).join(" "),
                 }))}
                 value={field.value}
                 onSelect={(value) => {

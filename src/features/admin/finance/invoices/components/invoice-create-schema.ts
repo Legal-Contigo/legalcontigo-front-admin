@@ -74,6 +74,11 @@ export const KNOWN_TAXES = [
 export interface ClientOption {
   id: string | number;
   name: string;
+  email?: string | null;
+}
+
+export function formatInvoiceClientOptionLabel(client: Pick<ClientOption, "name" | "email">) {
+  return client.email ? `${client.name} - ${client.email}` : client.name;
 }
 
 export interface AccountOption {
