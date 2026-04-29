@@ -11,13 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useLeads } from "@/shared/hooks/use-leads";
 
@@ -98,23 +91,6 @@ export default function AdminLeadsPage() {
         pageCount={pageCount}
         currentPage={page}
         onPageChange={setPage}
-        headerActions={
-          <Select
-            value={validityFilter}
-            onValueChange={(value) =>
-              setValidityFilter(value as LeadValidityFilter)
-            }
-          >
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Estado" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
-              <SelectItem value="valid">Válidos</SelectItem>
-              <SelectItem value="invalid">Pendientes</SelectItem>
-            </SelectContent>
-          </Select>
-        }
       />
     </div>
   );

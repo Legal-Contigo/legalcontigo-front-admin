@@ -44,21 +44,6 @@ export function getLeadColumns(): ColumnDef<ApiLead>[] {
       cell: ({ row }) => row.original.phone ?? "Sin teléfono",
     },
     {
-      accessorKey: "is_valid",
-      header: "Estado",
-      cell: ({ row }) => (
-        <Badge
-          variant="outline"
-          className={row.original.is_valid
-            ? "border-emerald-200 bg-emerald-500/10 text-emerald-700"
-            : "border-amber-200 bg-amber-500/10 text-amber-700"
-          }
-        >
-          {row.original.is_valid ? "Válido" : "Pendiente"}
-        </Badge>
-      ),
-    },
-    {
       accessorKey: "created_at",
       header: "Creado",
       cell: ({ row }) => formatDate(row.original.created_at),
