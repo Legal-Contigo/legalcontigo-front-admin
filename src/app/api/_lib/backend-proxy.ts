@@ -54,10 +54,21 @@ function buildUpstreamUrl(baseUrl: string, pathSegments: string[], search: strin
     : `${normalizedBaseUrl}${search}`;
 }
 
+function isSecureRequest(request: NextRequest): boolean {
+  const forwardedProto = request.headers.get("x-forwarded-proto");
+
+  if (forwardedProto) {
+    return forwardedProto.split(",")[0]?.trim() === "https";
+  }
+
+  return request.nextUrl.protocol === "https:";
+}
+
 async function getBackendSessionToken(request: NextRequest): Promise<string | null> {
   const token = await getToken({
     req: request,
     secret: AUTH_SECRET,
+    secureCookie: isSecureRequest(request),
   });
   return typeof token?.apiToken === "string" ? token.apiToken : null;
 }
