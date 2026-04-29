@@ -3,6 +3,7 @@ import type {
   PaginatedResponse,
   ApiInvoice,
   ApiInvoiceDetail,
+  AddInvoicePaymentRequest,
   CreateInvoiceRequest,
   UpdateInvoiceRequest,
   InvoicesParams,
@@ -20,6 +21,16 @@ export async function getInvoice(id: string | number) {
 
 export async function createInvoice(data: CreateInvoiceRequest) {
   return apiClient.post("/invoices", data);
+}
+
+export async function addInvoicePayment(
+  id: string | number,
+  data: AddInvoicePaymentRequest,
+) {
+  return apiClient.post<{ data: ApiInvoiceDetail; message: string }>(
+    `/invoices/${id}/payment`,
+    data,
+  );
 }
 
 export async function updateInvoice(id: string | number, data: UpdateInvoiceRequest) {

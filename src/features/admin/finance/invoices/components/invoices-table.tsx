@@ -2,7 +2,7 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Eye, Trash2, CheckCircle, XCircle } from "lucide-react";
+import { Eye, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiInvoice } from "@/shared/lib/api/types";
 
@@ -13,6 +13,26 @@ function formatCurrency(value: string | number) {
     currency: "USD",
     maximumFractionDigits: 2,
   }).format(num);
+}
+
+function renderInvoiceStatus(invoice: ApiInvoice) {
+  if (invoice.cancelled || invoice.status === "Cancelada") {
+    return <Badge variant="destructive">Cancelada</Badge>;
+  }
+
+  if (invoice.status === "Pagada") {
+    return (
+      <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+        Pagada
+      </Badge>
+    );
+  }
+
+  return (
+    <Badge variant="outline" className="border-amber-300 text-amber-700">
+      Pendiente
+    </Badge>
+  );
 }
 
 interface InvoiceColumnsOptions {
@@ -38,14 +58,14 @@ export function getInvoiceColumns({
       accessorKey: "number",
       header: "Nro. Factura",
       cell: ({ row }) => (
-        <span className="font-mono font-medium">{row.original.number}</span>
+        <span className="font-mono font-medium">{row.original.number ?? "Por asignar"}</span>
       ),
     },
     {
       accessorKey: "nro_control",
       header: "Nro. Control",
       cell: ({ row }) => (
-        <span className="font-mono text-sm">{row.original.nro_control}</span>
+        <span className="font-mono text-sm">{row.original.nro_control ?? "Pendiente"}</span>
       ),
     },
     {
@@ -61,33 +81,14 @@ export function getInvoiceColumns({
       ),
     },
     {
-      accessorKey: "total_to_pay",
-      header: "Por Pagar",
-      cell: ({ row }) => formatCurrency(row.original.total_to_pay),
+      accessorKey: "dollar",
+      header: "Tasa",
+      cell: ({ row }) => formatCurrency(row.original.dollar),
     },
     {
-      accessorKey: "is_paid",
-      header: "Pagada",
-      cell: ({ row }) =>
-        row.original.is_paid ? (
-          <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-            <CheckCircle className="mr-1 h-3 w-3" /> Sí
-          </Badge>
-        ) : (
-          <Badge variant="outline" className="text-amber-600">
-            <XCircle className="mr-1 h-3 w-3" /> No
-          </Badge>
-        ),
-    },
-    {
-      accessorKey: "cancelled",
+      accessorKey: "status",
       header: "Estado",
-      cell: ({ row }) =>
-        row.original.cancelled ? (
-          <Badge variant="destructive">Anulada</Badge>
-        ) : (
-          <Badge variant="default">Activa</Badge>
-        ),
+      cell: ({ row }) => renderInvoiceStatus(row.original),
     },
     {
       accessorKey: "date",

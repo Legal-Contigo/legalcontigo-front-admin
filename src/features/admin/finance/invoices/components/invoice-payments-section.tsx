@@ -19,17 +19,17 @@ import {
   createInvoicePaymentDefault,
   type AccountOption,
   type ExistingPaymentOption,
-  type InvoiceFormValues,
+  type InvoicePaymentsFormValues,
   type PaymentMethodOption,
 } from "./invoice-create-schema";
 
 interface InvoicePaymentsSectionProps {
   fields: { id: string }[];
-  payments: InvoiceFormValues["payments"];
-  append: (value: InvoiceFormValues["payments"][0]) => void;
+  payments: InvoicePaymentsFormValues["payments"];
+  append: (value: InvoicePaymentsFormValues["payments"][0]) => void;
   remove: (index: number) => void;
-  control: Control<InvoiceFormValues>;
-  setValue: UseFormSetValue<InvoiceFormValues>;
+  control: Control<InvoicePaymentsFormValues>;
+  setValue: UseFormSetValue<InvoicePaymentsFormValues>;
   accounts: AccountOption[];
   paymentMethods: PaymentMethodOption[];
   existingPayments?: ExistingPaymentOption[];
@@ -162,52 +162,50 @@ export function InvoicePaymentsSection({
             ) : null}
 
             {paymentSource === "existing" ? (
-              <>
-                <FormField
-                  control={control}
-                  name={`payments.${index}.payment_id`}
-                  render={({ field: currentField }) => (
-                    <FormItem className="min-w-0">
-                      <FormLabel className="text-xs">Pago existente</FormLabel>
-                      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                        <div className="min-w-0">
-                          <FormControl>
-                            <ExistingPaymentCombobox
-                              payments={existingPayments}
-                              value={currentField.value}
-                              search={paymentSearch}
-                              onSearchChange={paymentSearchHandler}
-                              isLoading={isPaymentsLoading}
-                              onSelect={(paymentId) => {
-                                const selected = existingPayments.find((payment) => payment.id === paymentId);
-                                currentField.onChange(paymentId);
-                                setValue(`payments.${index}.amount`, selected?.amount ?? 0);
-                                setValue(`payments.${index}.reference`, selected?.reference ?? "");
-                              }}
-                            />
-                          </FormControl>
-                        </div>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon"
-                              className="h-9 w-9 shrink-0"
-                              aria-label="Ver detalle del pago seleccionado"
-                            >
-                              <CircleHelp className="h-4 w-4" />
-                            </Button>
-                          </TooltipTrigger>
-                          <TooltipContent side="top" align="end" className="max-w-80">
-                            <p>{existingPaymentSummary}</p>
-                          </TooltipContent>
-                        </Tooltip>
+              <FormField
+                control={control}
+                name={`payments.${index}.payment_id`}
+                render={({ field: currentField }) => (
+                  <FormItem className="min-w-0">
+                    <FormLabel className="text-xs">Pago existente</FormLabel>
+                    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                      <div className="min-w-0">
+                        <FormControl>
+                          <ExistingPaymentCombobox
+                            payments={existingPayments}
+                            value={currentField.value}
+                            search={paymentSearch}
+                            onSearchChange={paymentSearchHandler}
+                            isLoading={isPaymentsLoading}
+                            onSelect={(paymentId) => {
+                              const selected = existingPayments.find((payment) => payment.id === paymentId);
+                              currentField.onChange(paymentId);
+                              setValue(`payments.${index}.amount`, selected?.amount ?? 0);
+                              setValue(`payments.${index}.reference`, selected?.reference ?? "");
+                            }}
+                          />
+                        </FormControl>
                       </div>
-                    </FormItem>
-                  )}
-                />
-              </>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-9 w-9 shrink-0"
+                            aria-label="Ver detalle del pago seleccionado"
+                          >
+                            <CircleHelp className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="end" className="max-w-80">
+                          <p>{existingPaymentSummary}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                  </FormItem>
+                )}
+              />
             ) : (
               <>
                 <FormField
@@ -304,6 +302,7 @@ export function InvoicePaymentsSection({
                 )}
               />
             </div>
+
             <div className="flex justify-end">
               {fields.length > 1 ? (
                 <Button

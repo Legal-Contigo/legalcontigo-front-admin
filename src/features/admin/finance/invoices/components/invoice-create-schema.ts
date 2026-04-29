@@ -48,17 +48,21 @@ export const invoicePaymentSchema = z.object({
   }
 });
 
+export const invoicePaymentsFormSchema = z.object({
+  payments: z.array(invoicePaymentSchema).min(1, "Al menos un pago"),
+});
+
 export const invoiceFormSchema = z.object({
   client_id: z.number({ message: "Cliente requerido" }),
   dollar: z.number().min(0.01, "Tasa requerida"),
   dollar_date: z.string().min(1, "Fecha requerida"),
   items: z.array(invoiceItemSchema).min(1, "Al menos un item"),
   taxes: z.array(invoiceTaxSchema),
-  payments: z.array(invoicePaymentSchema).min(1, "Al menos un pago"),
 });
 
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>;
-export type InvoicePaymentFormValue = InvoiceFormValues["payments"][number];
+export type InvoicePaymentsFormValues = z.infer<typeof invoicePaymentsFormSchema>;
+export type InvoicePaymentFormValue = z.infer<typeof invoicePaymentSchema>;
 export type InvoicePaymentSource = InvoicePaymentFormValue["source"];
 
 export const KNOWN_TAXES = [
@@ -107,7 +111,7 @@ export function getFallbackPaymentMethods() {
 
 export function createInvoicePaymentDefault(
   source: InvoicePaymentSource = "existing",
-): InvoiceFormValues["payments"][0] {
+): InvoicePaymentFormValue {
   return {
     source,
     payment_id: undefined,
@@ -118,9 +122,15 @@ export function createInvoicePaymentDefault(
   };
 }
 
-export function getDefaultInvoiceFormValues(
+export function getDefaultInvoicePaymentsFormValues(
   paymentSource: InvoicePaymentSource = "existing",
-): InvoiceFormValues {
+): InvoicePaymentsFormValues {
+  return {
+    payments: [createInvoicePaymentDefault(paymentSource)],
+  };
+}
+
+export function getDefaultInvoiceFormValues(): InvoiceFormValues {
   return {
     client_id: undefined as unknown as number,
     dollar: 0,
@@ -131,7 +141,6 @@ export function getDefaultInvoiceFormValues(
       enabled: false,
       percentage: tax.percentage,
     })),
-    payments: [createInvoicePaymentDefault(paymentSource)],
   };
 }
 
@@ -143,21 +152,10 @@ export function buildInvoiceCalculatePayload(values: InvoiceFormValues) {
       ...(tax.percentage ? { percentage: tax.percentage } : {}),
     }));
 
-  const payments = values.payments
-    .filter((payment) => payment.amount > 0)
-    .map((payment) => ({
-      ...(payment.payment_id ? { payment_id: payment.payment_id } : {}),
-      ...(payment.account_id ? { account_id: payment.account_id } : {}),
-      ...(payment.payment_method_id ? { payment_method_id: payment.payment_method_id } : {}),
-      amount: payment.amount,
-      ...(payment.reference ? { reference: payment.reference } : {}),
-    }));
-
   return {
     dollar: values.dollar,
     items: values.items.map((item) => ({ total: item.total, exempt: item.exempt })),
     taxes: taxes.length > 0 ? taxes : undefined,
-    payments: payments.length > 0 ? payments : undefined,
   };
 }
 
@@ -166,24 +164,6 @@ export function buildCreateInvoicePayload(
   calcResult: CalculateInvoiceResponse["data"],
 ): CreateInvoiceRequest {
   const taxes = values.taxes.filter((tax) => tax.enabled);
-  const payments = values.payments
-    .filter((payment) => payment.amount > 0)
-    .map((payment) => {
-      const calculatedPayment = calcResult.payments.find(
-        (item) =>
-          (payment.payment_id ? item.payment_id === payment.payment_id : false) ||
-          (!payment.payment_id && item.payment_method_id === payment.payment_method_id),
-      );
-
-      return {
-        ...(payment.payment_id ? { payment_id: payment.payment_id } : {}),
-        ...(payment.account_id ? { account_id: payment.account_id } : {}),
-        ...(payment.payment_method_id ? { payment_method_id: payment.payment_method_id } : {}),
-        amount: payment.amount,
-        reference: payment.reference ?? "",
-        igtf: calculatedPayment?.igtf ?? 0,
-      };
-    });
 
   return {
     client_id: values.client_id,
@@ -198,9 +178,8 @@ export function buildCreateInvoicePayload(
       service_id: item.service_id,
       quantity: item.quantity,
       exempt: item.exempt,
-      total: item.total,
+      amount: item.total,
     })),
-    payments,
     taxes:
       taxes.length > 0
         ? calcResult.taxes.map((tax) => ({

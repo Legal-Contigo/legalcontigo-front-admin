@@ -641,18 +641,21 @@ export interface TaxesParams extends PaginationParams {
 }
 
 // ─── Invoices ─────────────────────────────────────────────────────────────────
+export type InvoiceStatusLabel = "Pendiente" | "Pagada" | "Cancelada";
+
 export interface ApiInvoice {
   id: number;
-  number: string;
-  nro_control: string;
+  number: string | null;
+  nro_control: string | null;
   series: string | null;
   client: string | null;
   total: string | number;
-  total_to_pay: string | number;
+  dollar: string | number;
+  dollar_date: string | null;
   cancelled: boolean;
   printed: boolean;
   date: string;
-  is_paid: boolean;
+  status: InvoiceStatusLabel;
 }
 
 export interface ApiInvoiceItem {
@@ -663,7 +666,7 @@ export interface ApiInvoiceItem {
 }
 
 export interface ApiInvoicePayment {
-  id: number;
+  id: number | null;
   code: string | null;
   reference: string | null;
   account: string | null;
@@ -682,8 +685,8 @@ export interface ApiInvoiceTax {
 
 export interface ApiInvoiceDetail {
   id: number;
-  number: string;
-  nro_control: string;
+  number: string | null;
+  nro_control: string | null;
   series: string | null;
   client_id: number;
   client_name: string | null;
@@ -705,7 +708,7 @@ export interface CreateInvoiceItemPayload {
   service_id: number;
   quantity: number;
   exempt: number;
-  total: number;
+  amount: number;
 }
 
 export interface CreateInvoicePaymentPayload {
@@ -714,7 +717,13 @@ export interface CreateInvoicePaymentPayload {
   payment_method_id?: number;
   amount: number;
   reference?: string;
-  igtf: number;
+  igtf?: number;
+  dollar?: number;
+  dollar_date?: string;
+}
+
+export interface AddInvoicePaymentRequest {
+  payments: CreateInvoicePaymentPayload[];
 }
 
 export interface CreateInvoiceTaxPayload {
@@ -733,7 +742,6 @@ export interface CreateInvoiceRequest {
   total_to_pay: number;
   dollar: number;
   dollar_date: string;
-  payments: CreateInvoicePaymentPayload[];
   items: CreateInvoiceItemPayload[];
   taxes?: CreateInvoiceTaxPayload[];
 }

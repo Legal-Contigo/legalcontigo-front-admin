@@ -6,12 +6,14 @@ import {
   getInvoices,
   getInvoice,
   createInvoice,
+  addInvoicePayment,
   updateInvoice,
   deleteInvoice,
   calculateInvoice,
 } from "@/shared/lib/api/invoices";
 import type {
   InvoicesParams,
+  AddInvoicePaymentRequest,
   CreateInvoiceRequest,
   UpdateInvoiceRequest,
   CalculateInvoiceRequest,
@@ -38,6 +40,18 @@ export function useCreateInvoice() {
     mutationFn: (data: CreateInvoiceRequest) => createInvoice(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+    },
+  });
+}
+
+export function useAddInvoicePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string | number; data: AddInvoicePaymentRequest }) =>
+      addInvoicePayment(id, data),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices.detail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.payments.all });
     },
   });

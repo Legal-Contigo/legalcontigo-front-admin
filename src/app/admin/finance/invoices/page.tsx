@@ -42,8 +42,8 @@ export default function AdminInvoicesPage() {
 
   const invoices = Array.isArray(data) ? data : data?.data ?? [];
   const total = Array.isArray(data) ? data.length : data?.total ?? 0;
-  const paidCount = invoices.filter((i) => i.is_paid).length;
-  const pendingCount = total - paidCount;
+  const paidCount = invoices.filter((invoice) => invoice.status === "Pagada").length;
+  const pendingCount = invoices.filter((invoice) => invoice.status === "Pendiente").length;
 
   const columns = React.useMemo(
     () =>
@@ -136,7 +136,7 @@ export default function AdminInvoicesPage() {
           <DialogHeader>
             <DialogTitle>Eliminar Factura</DialogTitle>
             <DialogDescription>
-              ¿Está seguro de eliminar la factura <strong>{deleteTarget?.number}</strong>? Esta acción no se puede deshacer.
+              ¿Está seguro de eliminar la factura <strong>{deleteTarget?.number ?? "sin correlativo"}</strong>? Esta acción no se puede deshacer.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

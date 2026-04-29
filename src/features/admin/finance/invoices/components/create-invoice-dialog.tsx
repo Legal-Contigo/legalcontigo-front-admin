@@ -25,8 +25,6 @@ import type {
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface ClientOption { id: string | number; name: string }
-interface AccountOption { id: number; name: string; nro_account: string | null }
-interface PaymentMethodOption { id: number; name: string; has_igtf?: boolean }
 
 interface CreateInvoiceDialogProps {
   open: boolean;
@@ -34,8 +32,6 @@ interface CreateInvoiceDialogProps {
   onSubmit: (data: CreateInvoiceRequest) => void;
   isLoading?: boolean;
   clients: ClientOption[];
-  accounts: AccountOption[];
-  paymentMethods: PaymentMethodOption[];
 }
 
 import {
@@ -48,7 +44,6 @@ import {
 import {
   InvoiceCalculatePreview,
   InvoiceItemsSection,
-  InvoicePaymentsSection,
   InvoiceTaxesSection,
 } from "./invoice-create-sections";
 import { InvoicePrimaryFields } from "./invoice-form-fields";
@@ -59,8 +54,6 @@ export function CreateInvoiceDialog({
   onSubmit,
   isLoading = false,
   clients,
-  accounts,
-  paymentMethods,
 }: CreateInvoiceDialogProps) {
   const { data: servicesData } = useServicesList({ per_page: 100 });
   const services = Array.isArray(servicesData) ? servicesData : servicesData?.data ?? [];
@@ -69,15 +62,14 @@ export function CreateInvoiceDialog({
 
   const form = useForm<InvoiceFormValues>({
     resolver: zodResolver(invoiceFormSchema),
-    defaultValues: getDefaultInvoiceFormValues("manual"),
+    defaultValues: getDefaultInvoiceFormValues(),
   });
 
   const itemsField = useFieldArray({ control: form.control, name: "items" });
-  const paymentsField = useFieldArray({ control: form.control, name: "payments" });
 
   React.useEffect(() => {
     if (!open) {
-      form.reset(getDefaultInvoiceFormValues("manual"));
+      form.reset(getDefaultInvoiceFormValues());
       setCalcResult(null);
     }
   }, [open, form]);
@@ -100,7 +92,7 @@ export function CreateInvoiceDialog({
         <DialogHeader className="px-6 pt-6 pb-4">
           <DialogTitle>Nueva Factura</DialogTitle>
           <DialogDescription>
-            Agregue items, impuestos y pagos. Use &quot;Calcular&quot; para previsualizar totales antes de guardar.
+            Agregue items e impuestos. El cobro se registra más tarde desde el detalle de la factura.
           </DialogDescription>
         </DialogHeader>
         <Separator />
@@ -122,20 +114,6 @@ export function CreateInvoiceDialog({
               <Separator />
 
               <InvoiceTaxesSection control={form.control} />
-
-              <Separator />
-
-              <InvoicePaymentsSection
-                fields={paymentsField.fields}
-                payments={form.watch("payments")}
-                append={paymentsField.append}
-                remove={paymentsField.remove}
-                control={form.control}
-                setValue={form.setValue}
-                accounts={accounts}
-                paymentMethods={paymentMethods}
-                allowExistingPayments={false}
-              />
 
               <Separator />
 

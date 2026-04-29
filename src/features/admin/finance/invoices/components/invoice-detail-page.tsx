@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, FileText, Printer, XCircle, CheckCircle } from "lucide-react";
+import * as React from "react";
+import { ArrowLeft, DollarSign, FileText, Printer, XCircle, CheckCircle } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/shared/components/ui/table";
 import { useInvoiceDetail } from "@/shared/hooks/use-invoices";
 import type { ApiInvoiceDetail } from "@/shared/lib/api/types";
+import { InvoicePaymentDialog } from "./invoice-payment-dialog";
 
 interface InvoiceDetailPageProps {
   invoiceId: string;
@@ -37,6 +39,23 @@ function formatCurrency(value: string | number) {
   }).format(num);
 }
 
+function toNumber(value: string | number | null | undefined) {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  if (typeof value === "string") {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  return 0;
+}
+
+function getPaidAmount(invoice: ApiInvoiceDetail) {
+  return invoice.payments.reduce((sum, payment) => sum + toNumber(payment.amount), 0);
+}
+
 function InvoiceDetailSkeleton() {
   return (
     <div className="space-y-4">
@@ -50,7 +69,14 @@ function InvoiceDetailSkeleton() {
   );
 }
 
-function InvoiceHeader({ invoice }: { invoice: ApiInvoiceDetail }) {
+interface InvoiceHeaderProps {
+  invoice: ApiInvoiceDetail;
+  canPay: boolean;
+  remainingAmount: number;
+  onPay: () => void;
+}
+
+function InvoiceHeader({ invoice, canPay, remainingAmount, onPay }: InvoiceHeaderProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
@@ -59,10 +85,10 @@ function InvoiceHeader({ invoice }: { invoice: ApiInvoiceDetail }) {
         </div>
         <div>
           <h1 className="text-xl font-bold tracking-tight text-petroleo sm:text-2xl">
-            Factura {invoice.number}
+            Factura {invoice.number ?? "Pendiente de correlativo"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Control: {invoice.nro_control}
+            Control: {invoice.nro_control ?? "Pendiente"}
             {invoice.series && ` · Serie: ${invoice.series}`}
           </p>
         </div>
@@ -72,9 +98,13 @@ function InvoiceHeader({ invoice }: { invoice: ApiInvoiceDetail }) {
           <Badge variant="destructive">
             <XCircle className="mr-1 h-3 w-3" /> Anulada
           </Badge>
+        ) : canPay ? (
+          <Badge variant="outline" className="border-amber-300 text-amber-700">
+            <XCircle className="mr-1 h-3 w-3" /> Pendiente
+          </Badge>
         ) : (
           <Badge variant="default">
-            <CheckCircle className="mr-1 h-3 w-3" /> Activa
+            <CheckCircle className="mr-1 h-3 w-3" /> Pagada
           </Badge>
         )}
         {invoice.printed && (
@@ -82,6 +112,12 @@ function InvoiceHeader({ invoice }: { invoice: ApiInvoiceDetail }) {
             <Printer className="mr-1 h-3 w-3" /> Impresa
           </Badge>
         )}
+        {canPay ? (
+          <Button onClick={onPay} className="bg-petroleo hover:bg-petroleo/90">
+            <DollarSign className="mr-2 h-4 w-4" />
+            Pagar saldo {formatCurrency(remainingAmount)}
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -126,7 +162,13 @@ function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
   );
 }
 
-function InvoiceInfoCard({ invoice }: { invoice: ApiInvoiceDetail }) {
+interface InvoiceInfoCardProps {
+  invoice: ApiInvoiceDetail;
+  paidAmount: number;
+  remainingAmount: number;
+}
+
+function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -140,7 +182,7 @@ function InvoiceInfoCard({ invoice }: { invoice: ApiInvoiceDetail }) {
           </div>
           <div>
             <dt className="text-muted-foreground">Nro. Control</dt>
-            <dd className="font-mono font-medium">{invoice.nro_control}</dd>
+            <dd className="font-mono font-medium">{invoice.nro_control ?? "Pendiente"}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Tasa del Dólar</dt>
@@ -157,6 +199,14 @@ function InvoiceInfoCard({ invoice }: { invoice: ApiInvoiceDetail }) {
           <div>
             <dt className="text-muted-foreground">Serie</dt>
             <dd className="font-medium">{invoice.series ?? "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Monto abonado</dt>
+            <dd className="font-medium">{formatCurrency(paidAmount)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Saldo pendiente</dt>
+            <dd className="font-medium">{formatCurrency(remainingAmount)}</dd>
           </div>
         </dl>
       </CardContent>
@@ -288,6 +338,7 @@ function InvoicePaymentsTable({ payments }: { payments: ApiInvoiceDetail["paymen
 }
 
 export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
+  const [isPaymentDialogOpen, setIsPaymentDialogOpen] = React.useState(false);
   const { data, isLoading, error } = useInvoiceDetail(invoiceId);
 
   if (isLoading) return <InvoiceDetailSkeleton />;
@@ -314,6 +365,9 @@ export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
   }
 
   const invoice = data.data;
+  const paidAmount = getPaidAmount(invoice);
+  const remainingAmount = Math.max(toNumber(invoice.total_to_pay) - paidAmount, 0);
+  const canPay = !invoice.cancelled && remainingAmount > 0;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -324,13 +378,28 @@ export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
         </Link>
       </Button>
 
-      <InvoiceHeader invoice={invoice} />
+      <InvoiceHeader
+        invoice={invoice}
+        canPay={canPay}
+        remainingAmount={remainingAmount}
+        onPay={() => setIsPaymentDialogOpen(true)}
+      />
       <Separator />
       <InvoiceSummaryCards invoice={invoice} />
-      <InvoiceInfoCard invoice={invoice} />
+      <InvoiceInfoCard
+        invoice={invoice}
+        paidAmount={paidAmount}
+        remainingAmount={remainingAmount}
+      />
       <InvoiceItemsTable items={invoice.items} />
       <InvoiceTaxesTable taxes={invoice.taxes} />
       <InvoicePaymentsTable payments={invoice.payments} />
+      <InvoicePaymentDialog
+        invoice={invoice}
+        open={isPaymentDialogOpen}
+        onOpenChange={setIsPaymentDialogOpen}
+        remainingAmount={remainingAmount}
+      />
     </div>
   );
 }
