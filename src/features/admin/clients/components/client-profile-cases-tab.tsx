@@ -11,7 +11,8 @@ interface ClientProfileCasesTabProps {
   cases: ClientCaseHistoryMock[];
 }
 
-function formatDate(value: string) {
+function formatDate(value: string | null) {
+  if (!value) return "No disponible";
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" });
 }
 
@@ -53,11 +54,17 @@ export function ClientProfileCasesTab({ cases }: ClientProfileCasesTabProps) {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <StatusBadge status={item.status} />
               <PriorityBadge priority={item.priority} />
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="#">
+              {item.caseId ? (
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href={`/admin/cases/${item.caseId}`}>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              ) : (
+                <Button variant="ghost" size="sm" disabled>
                   <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
+                </Button>
+              )}
             </div>
           </div>
           <div className="mt-2.5 flex gap-4 text-xs text-muted-foreground">

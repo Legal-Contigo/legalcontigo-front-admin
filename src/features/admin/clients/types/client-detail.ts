@@ -16,11 +16,12 @@ export interface ClientPaymentMock {
 
 export interface ClientCaseHistoryMock {
   id: string;
+  caseId?: number | string;
   subject: CaseSubject;
   status: CaseStatus;
   priority: Priority;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: string | null;
+  updatedAt: string | null;
   lawyerName: string;
   summary: string;
 }

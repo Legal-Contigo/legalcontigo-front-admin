@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { UserRoundSearch } from "lucide-react";
+import { buildClientDetailMock } from "@/features/admin/clients/lib/client-detail-mocks";
+import { mapApiPriorityToUi, mapApiStatusToUi, mapApiSubjectToUi } from "@/features/admin/cases/lib/case-api-mappers";
+import type { ClientCaseHistoryMock } from "@/features/admin/clients/types/client-detail";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { useCasesList } from "@/shared/hooks/use-cases";
 import { useClientDetail } from "@/shared/hooks/use-clients";
-import { buildClientDetailMock } from "@/features/admin/clients/lib/client-detail-mocks";
+import type { ApiCaseListItem } from "@/shared/lib/api/types";
 import { ClientProfileBanner } from "./client-profile-banner";
 import { ClientProfileTabs } from "./client-profile-tabs";
 
@@ -31,8 +35,31 @@ function ClientDetailSkeleton() {
   );
 }
 
+function mapClientCases(items: ApiCaseListItem[]): ClientCaseHistoryMock[] {
+  return items.map((item) => ({
+    id: item.code ?? `CASE-${item.id}`,
+    caseId: item.id,
+    subject: mapApiSubjectToUi(item.subject) ?? "otro",
+    status: mapApiStatusToUi(item.status) ?? "por_asignar",
+    priority: mapApiPriorityToUi(item.priority) ?? "media",
+    createdAt: null,
+    updatedAt: null,
+    lawyerName: [item.lawyer?.name, item.lawyer?.last_name].filter(Boolean).join(" ") || "Sin asignar",
+    summary: item.description ?? "Sin descripción disponible.",
+  }));
+}
+
 export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
   const { data, isLoading, error } = useClientDetail(clientId);
+  const clientIdNumber = Number(clientId);
+  const {
+    data: clientCasesResponse,
+    isLoading: clientCasesLoading,
+    error: clientCasesError,
+  } = useCasesList({
+    client_id: Number.isNaN(clientIdNumber) ? undefined : clientIdNumber,
+    per_page: 100,
+  });
 
   if (isLoading) {
     return <ClientDetailSkeleton />;
@@ -60,7 +87,16 @@ export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
   }
 
   const client = data.data;
-  const mockData = buildClientDetailMock(client);
+  const baseMockData = buildClientDetailMock(client);
+  const clientCases = mapClientCases(clientCasesResponse?.data ?? []);
+  const hasResolvedClientCases = !clientCasesLoading && !clientCasesError;
+  const mockData = {
+    ...baseMockData,
+    cases: hasResolvedClientCases ? clientCases : baseMockData.cases,
+    notes: hasResolvedClientCases
+      ? "Casos obtenidos desde backend. Pagos, suscripciones y contexto complementario siguen en mock temporal."
+      : baseMockData.notes,
+  };
 
   return (
     <div className="space-y-2">
