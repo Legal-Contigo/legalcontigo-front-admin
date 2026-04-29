@@ -59,7 +59,7 @@ export function MobileHeroCarousel() {
   }, []);
 
   return (
-    <div className="relative">
+    <div className="relative flex min-h-[28rem] flex-col sm:min-h-[27rem]">
       {/* ——— Slide 0: CTA ——— */}
       <div
         style={{
@@ -189,7 +189,7 @@ export function MobileHeroCarousel() {
       })}
 
       {/* Navigation dots */}
-      <div className="mt-4 flex items-center justify-center gap-2">
+      <div className="mt-auto flex items-center justify-center gap-2 pt-4">
         {Array.from({ length: totalSteps }).map((_, index) => (
           <button
             key={index}

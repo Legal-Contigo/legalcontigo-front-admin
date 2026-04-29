@@ -99,7 +99,7 @@ export function LawyerReferenceCards({
 }: LawyerReferenceCardsProps) {
   return (
     <section
-      className="rounded-[30px] border border-white/10 bg-white/5 p-5 shadow-2xl shadow-black/20 backdrop-blur-xl cursor-pointer"
+      className="rounded-[30px] border border-white/10 bg-white/5 p-5 shadow-2xl shadow-black/20 backdrop-blur-xl"
       onMouseEnter={onInteraction}
     >
       {/* Section header (stays static) */}
