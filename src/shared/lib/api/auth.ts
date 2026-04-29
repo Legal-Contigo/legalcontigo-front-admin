@@ -2,7 +2,7 @@ import { ApiError } from "./client";
 import { AUTH_API_BASE_URL } from "./config";
 import type { LoginRequest, LoginResponse, VerifyResponse, MutationResponse } from "./types";
 
-async function authFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+export async function authApiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
 
@@ -36,16 +36,16 @@ async function authFetch<T>(endpoint: string, options: RequestInit = {}): Promis
 }
 
 export async function login(credentials: LoginRequest): Promise<LoginResponse> {
-  return authFetch<LoginResponse>("/login", {
+  return authApiFetch<LoginResponse>("/login", {
     method: "POST",
     body: JSON.stringify(credentials),
   });
 }
 
 export async function verify(): Promise<VerifyResponse> {
-  return authFetch<VerifyResponse>("/verify", { method: "GET" });
+  return authApiFetch<VerifyResponse>("/verify", { method: "GET" });
 }
 
 export async function logout(): Promise<MutationResponse> {
-  return authFetch<MutationResponse>("/logout", { method: "POST" });
+  return authApiFetch<MutationResponse>("/logout", { method: "POST" });
 }

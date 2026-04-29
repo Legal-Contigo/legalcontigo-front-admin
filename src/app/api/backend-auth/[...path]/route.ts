@@ -6,7 +6,7 @@ interface BackendAuthRouteContext {
   params: Promise<{ path: string[] }>;
 }
 
-const PUBLIC_AUTH_ENDPOINTS = new Set(["login"]);
+const PUBLIC_AUTH_ENDPOINTS = new Set(["login", "leads"]);
 
 export const runtime = "nodejs";
 

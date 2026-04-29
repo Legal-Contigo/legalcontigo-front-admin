@@ -29,6 +29,13 @@ export interface MutationResponse {
   message: string | null;
 }
 
+// ─── Leads ────────────────────────────────────────────────────────────────────
+export interface CreateLeadRequest {
+  full_name: string;
+  email?: string | null;
+  phone?: string | null;
+}
+
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 export interface LoginRequest {
   email: string;

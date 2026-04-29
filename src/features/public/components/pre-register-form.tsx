@@ -3,9 +3,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ChevronRight, LockKeyhole } from "lucide-react";
+import { ChevronRight, Loader2, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 
+import { createLead } from "@/shared/lib/api";
 import {
   Form,
   FormControl,
@@ -19,9 +20,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 
 const preRegisterSchema = z.object({
-  fullName: z.string().min(3, "Por favor ingresa tu nombre completo"),
-  email: z.string().email("Correo electrónico inválido"),
-  phone: z.string().min(10, "Por favor ingresa un teléfono válido"),
+  fullName: z.string().trim().min(3, "Por favor ingresa tu nombre completo"),
+  email: z.string().trim().email("Correo electrónico inválido"),
+  phone: z.string().trim().min(10, "Por favor ingresa un teléfono válido"),
   acceptTerms: z.boolean().refine((val) => val === true, {
     message: "Debes aceptar las políticas y condiciones para continuar",
   }),
@@ -40,14 +41,28 @@ export function PreRegisterForm() {
     },
   });
 
-  function onSubmit(data: PreRegisterFormValues) {
-    // Por los momentos no está conectado a ningún backend
-    console.log("Registrado:", data);
-    toast.success("¡Gracias por registrarte! Te contactaremos pronto.", {
-      description: "Tus datos han sido guardados exitosamente.",
-    });
-    form.reset();
+  async function onSubmit(data: PreRegisterFormValues) {
+    try {
+      await createLead({
+        full_name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+      });
+
+      toast.success("¡Gracias por registrarte! Te contactaremos pronto.", {
+        description: "Tus datos han sido guardados exitosamente.",
+      });
+      form.reset();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "No se pudo completar tu registro en este momento.",
+      );
+    }
   }
+
+  const isSubmitting = form.formState.isSubmitting;
 
   return (
     <Form {...form}>
@@ -120,8 +135,10 @@ export function PreRegisterForm() {
 
         <Button 
           type="submit" 
+          disabled={isSubmitting}
           className="w-full h-12 text-base font-bold bg-gold-dark hover:bg-gold-dark/85 text-white shadow-lg shadow-gold-dark/20 transition-all group rounded-xl"
         >
+          {isSubmitting ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
           Si, quiero afiliarme ya
           <ChevronRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
         </Button>
