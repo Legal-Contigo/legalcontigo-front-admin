@@ -4,6 +4,7 @@ import { getToken } from "next-auth/jwt";
 const AUTH_SECRET = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
 
 const EXCLUDED_REQUEST_HEADERS = new Set([
+  "accept-encoding",
   "authorization",
   "connection",
   "content-length",
@@ -67,6 +68,7 @@ async function buildRequestInit(
 ): Promise<RequestInit> {
   const headers = buildForwardHeaders(request);
   headers.set("Accept", headers.get("Accept") ?? "application/json");
+  headers.set("Accept-Encoding", "identity");
 
   if (backendToken) {
     headers.set("Authorization", `Bearer ${backendToken}`);

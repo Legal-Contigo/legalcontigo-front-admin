@@ -3,6 +3,28 @@ import Credentials from "next-auth/providers/credentials";
 import type { User } from "./types";
 import { SERVER_API_BASE_URL, SERVER_AUTH_API_BASE_URL } from "./api/server-config";
 
+const BACKEND_DEFAULT_TIMEZONE_OFFSET = "-04:00";
+
+function parseBackendExpiration(value: string): number | null {
+  const normalizedValue = value.trim();
+
+  if (!normalizedValue) {
+    return null;
+  }
+
+  const isoLikeValue = normalizedValue.includes("T")
+    ? normalizedValue
+    : normalizedValue.replace(" ", "T");
+
+  const hasExplicitTimezone = /(?:[zZ]|[+-]\d{2}:\d{2})$/.test(isoLikeValue);
+  const candidate = hasExplicitTimezone
+    ? isoLikeValue
+    : `${isoLikeValue}${BACKEND_DEFAULT_TIMEZONE_OFFSET}`;
+  const parsedTimestamp = Date.parse(candidate);
+
+  return Number.isNaN(parsedTimestamp) ? null : parsedTimestamp;
+}
+
 declare module "next-auth" {
   interface Session {
     user: User;
@@ -152,11 +174,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       // Verificar si el token del backend ha expirado basándose en expires_at
       if (token.apiToken && token.apiTokenExpiresAt) {
-        const expiresAt = new Date(token.apiTokenExpiresAt as string).getTime();
+        const expiresAt = parseBackendExpiration(token.apiTokenExpiresAt as string);
         const tokenSetAt = (token.tokenSetAt as number) || 0;
         // Solo usar expires_at si es al menos 5 min después de la creación (sanity check)
         const minLifetime = 5 * 60 * 1000;
-        if (expiresAt - tokenSetAt > minLifetime && Date.now() >= expiresAt) {
+        if (expiresAt && expiresAt - tokenSetAt > minLifetime && Date.now() >= expiresAt) {
           console.warn("[Auth] Backend API token ha expirado (expires_at)");
           token.apiToken = null;
           token.error = "TokenExpired";
