@@ -36,6 +36,22 @@ export interface CreateLeadRequest {
   phone?: string | null;
 }
 
+export interface ApiLead {
+  id: number;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  is_valid: boolean;
+  created_at: string | null;
+}
+
+export interface LeadsParams {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  is_valid?: boolean;
+}
+
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 export interface LoginRequest {
   email: string;

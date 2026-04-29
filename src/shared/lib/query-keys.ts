@@ -7,6 +7,7 @@ import type {
   CasesListParams,
   ClientsParams,
   GuardsParams,
+  LeadsParams,
   PaginationParams,
   SubjectsParams,
   UsersParams,
@@ -48,6 +49,16 @@ export const queryKeys = {
       [...queryKeys.clients.lists(), params ?? {}] as const,
     detail: (id: string | number) =>
       [...queryKeys.clients.all, "detail", id] as const,
+  },
+
+  // ─── Leads ────────────────────────────────────────────────
+  leads: {
+    all: ["leads"] as const,
+    lists: () => [...queryKeys.leads.all, "list"] as const,
+    list: (params?: LeadsParams) =>
+      [...queryKeys.leads.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.leads.all, "detail", id] as const,
   },
 
   // ─── Lawyers ──────────────────────────────────────────────

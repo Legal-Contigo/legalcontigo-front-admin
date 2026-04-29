@@ -8,7 +8,7 @@ export type { ApiError as ApiErrorType } from "./client";
 export { login, verify, logout } from "./auth";
 
 // Leads
-export { createLead } from "./leads";
+export { createLead, getLeads } from "./leads";
 
 // Cases
 export {

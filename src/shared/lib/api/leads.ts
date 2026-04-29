@@ -1,5 +1,21 @@
 import { authApiFetch } from "./auth";
-import type { CreateLeadRequest, MutationResponse } from "./types";
+import { apiClient } from "./client";
+import type {
+  ApiLead,
+  CreateLeadRequest,
+  LeadsParams,
+  MutationResponse,
+  PaginatedResponse,
+} from "./types";
+
+export async function getLeads(
+  params?: LeadsParams,
+): Promise<PaginatedResponse<ApiLead>> {
+  return apiClient.get<PaginatedResponse<ApiLead>>(
+    "/leads",
+    params as Record<string, unknown>,
+  );
+}
 
 export async function createLead(
   data: CreateLeadRequest,

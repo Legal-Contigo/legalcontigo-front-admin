@@ -6,12 +6,12 @@ import {
     Users,
     Home,
     LogOut,
-    Settings,
     CalendarDays,
     CreditCard,
     BookOpen,
     ChevronRight,
     DollarSign,
+    ShieldUser,
 } from "lucide-react"
 
 import {
@@ -87,6 +87,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     url: "/admin/persons/users",
                 },
             ]
+        },
+        {
+            title: "Leads",
+            url: "/admin/leads",
+            icon: ShieldUser,
+            isActive: pathname.startsWith("/admin/leads"),
         },
         {
             title: "Programación",
