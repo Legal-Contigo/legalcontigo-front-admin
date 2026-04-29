@@ -1,12 +1,8 @@
-import { ApiError, getApiToken } from "./client";
+import { ApiError } from "./client";
 import { AUTH_API_BASE_URL } from "./config";
 import type { LoginRequest, LoginResponse, VerifyResponse, MutationResponse } from "./types";
 
-async function authFetch<T>(
-  endpoint: string,
-  options: RequestInit = {},
-  includeAuth = true,
-): Promise<T> {
+async function authFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("Accept", "application/json");
 
@@ -14,17 +10,12 @@ async function authFetch<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  if (includeAuth) {
-    const token = getApiToken();
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
-    }
-  }
-
   let response: Response;
   try {
     response = await fetch(`${AUTH_API_BASE_URL}${endpoint}`, {
       ...options,
+      cache: options.cache ?? "no-store",
+      credentials: options.credentials ?? "same-origin",
       headers,
     });
   } catch {
@@ -45,14 +36,10 @@ async function authFetch<T>(
 }
 
 export async function login(credentials: LoginRequest): Promise<LoginResponse> {
-  return authFetch<LoginResponse>(
-    "/login",
-    {
-      method: "POST",
-      body: JSON.stringify(credentials),
-    },
-    false,
-  );
+  return authFetch<LoginResponse>("/login", {
+    method: "POST",
+    body: JSON.stringify(credentials),
+  });
 }
 
 export async function verify(): Promise<VerifyResponse> {

@@ -66,26 +66,20 @@ type RequestInterceptor = (
 type ResponseInterceptor = (response: Response) => Response | Promise<Response>;
 type ErrorInterceptor = (error: ApiError) => void;
 
-// ─── Token Management ─────────────────────────────────────────────────────────
-
-let _token: string | null = null;
-
-export function setApiToken(token: string | null) {
-  _token = token;
-}
-
-export function getApiToken(): string | null {
-  return _token;
-}
-// ─── Unauthorized Handler (401) ─────────────────────────────────────────────────
+// ─── Session State + Unauthorized Handler (401) ───────────────────────────────
 // Callback que se registra desde el lado React (useAuthSync) para manejar
-// respuestas 401 con signOut de NextAuth. Esto evita que un simple
-// window.location.href deje la cookie de sesión activa y cause un
-// redirect loop (middleware ve cookie → dashboard → 401 → login → loop).
+// respuestas 401 con signOut de NextAuth. El cliente ya no persiste el token del
+// backend; solo conoce si existe una sesión activa para decidir si debe forzar
+// signOut o ignorar el 401.
 
 type UnauthorizedHandler = () => void;
 let _onUnauthorized: UnauthorizedHandler | null = null;
 let _isHandling401 = false;
+let _hasActiveSession = false;
+
+export function setApiSessionState(hasActiveSession: boolean) {
+  _hasActiveSession = hasActiveSession;
+}
 
 export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null) {
   _onUnauthorized = handler;
@@ -93,16 +87,6 @@ export function registerUnauthorizedHandler(handler: UnauthorizedHandler | null)
 // ─── Interceptors ─────────────────────────────────────────────────────────────
 
 const requestInterceptors: RequestInterceptor[] = [
-  // Interceptor: Inyectar Bearer Token
-  (config) => {
-    const token = getApiToken();
-    if (token) {
-      const headers = new Headers(config.headers);
-      headers.set("Authorization", `Bearer ${token}`);
-      config.headers = headers;
-    }
-    return config;
-  },
   // Interceptor: Content-Type y Accept
   (config) => {
     const headers = new Headers(config.headers);
@@ -121,16 +105,13 @@ const errorInterceptors: ErrorInterceptor[] = [
   // Interceptor: Manejar 401 (sesión expirada / token inválido)
   (error) => {
     if (error.status === 401 && typeof window !== "undefined") {
-      const token = getApiToken();
-      // Solo actuar si teníamos un token (sesión expiró).
-      // Si no hay token, es una race condition de carga — no actuar.
-      if (token && !_isHandling401) {
+      if (_hasActiveSession && !_isHandling401) {
         _isHandling401 = true;
-        setApiToken(null);
+        setApiSessionState(false);
 
         if (_onUnauthorized) {
           // Usar el handler registrado (signOut de NextAuth) para limpiar
-          // tanto el token como la cookie de sesión, evitando redirect loops.
+          // la cookie de sesión y el estado cliente, evitando redirect loops.
           _onUnauthorized();
         } else if (!window.location.pathname.includes("/login")) {
           // Fallback: si no hay handler registrado, redirigir directamente
@@ -152,6 +133,8 @@ async function baseFetch<T>(
 ): Promise<T> {
   let config: RequestInit & { url: string } = {
     ...options,
+    cache: options.cache ?? "no-store",
+    credentials: options.credentials ?? "same-origin",
     url: `${API_BASE_URL}${endpoint}`,
   };
 
@@ -165,7 +148,7 @@ async function baseFetch<T>(
   let response: Response;
   try {
     response = await fetch(url, fetchOptions);
-  } catch (networkError) {
+  } catch {
     throw new ApiError(0, "Error de red", {
       message: "No se pudo conectar con el servidor. Verifica tu conexión a internet.",
     });

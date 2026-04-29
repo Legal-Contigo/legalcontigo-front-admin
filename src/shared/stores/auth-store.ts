@@ -14,12 +14,11 @@ interface AuthUser {
 
 interface AuthState {
   // Estado
-  token: string | null;
   user: AuthUser | null;
   isAuthenticated: boolean;
 
   // Acciones
-  setAuth: (token: string, user: AuthUser) => void;
+  setAuth: (user: AuthUser) => void;
   clearAuth: () => void;
   updateUser: (user: Partial<AuthUser>) => void;
 }
@@ -29,20 +28,17 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      token: null,
       user: null,
       isAuthenticated: false,
 
-      setAuth: (token, user) =>
+      setAuth: (user) =>
         set({
-          token,
           user,
           isAuthenticated: true,
         }),
 
       clearAuth: () =>
         set({
-          token: null,
           user: null,
           isAuthenticated: false,
         }),
@@ -54,9 +50,8 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "legalcontigo-auth",
-      // Solo persistir token y user, isAuthenticated se deriva
+      // Solo persistir el usuario y el estado derivado de autenticación.
       partialize: (state) => ({
-        token: state.token,
         user: state.user,
         isAuthenticated: state.isAuthenticated,
       }),
@@ -66,7 +61,6 @@ export const useAuthStore = create<AuthState>()(
 
 // ─── Selectores ───────────────────────────────────────────────────────────────
 
-export const selectToken = (state: AuthState) => state.token;
 export const selectUser = (state: AuthState) => state.user;
 export const selectIsAuthenticated = (state: AuthState) =>
   state.isAuthenticated;

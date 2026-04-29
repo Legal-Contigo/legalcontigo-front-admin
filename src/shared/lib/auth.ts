@@ -1,12 +1,22 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import type { User } from "./types";
-import { API_BASE_URL, AUTH_API_BASE_URL } from "./api/config";
+import { SERVER_API_BASE_URL, SERVER_AUTH_API_BASE_URL } from "./api/server-config";
 
 declare module "next-auth" {
   interface Session {
     user: User;
-    apiToken?: string;
+    error?: "TokenExpired";
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+    role?: User["role"];
+    apiToken?: string | null;
+    apiTokenExpiresAt?: string | null;
+    tokenSetAt?: number;
     error?: "TokenExpired";
   }
 }
@@ -21,7 +31,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     warn(code) {
       console.warn(`[Auth] Advertencia: ${code}`);
     },
-    debug(code, ...message) {
+    debug() {
       // Descomentar para debug: console.debug(`[Auth] Debug (${code}):`, ...message);
     },
   },
@@ -40,7 +50,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         try {
           // 1. Login — obtener token
-          const res = await fetch(`${AUTH_API_BASE_URL}/login`, {
+          const res = await fetch(`${SERVER_AUTH_API_BASE_URL}/login`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -88,7 +98,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           } else {
             // 3. Intentar obtener roles desde /users/{id} (UserShowResource incluye roles)
             try {
-              const userRes = await fetch(`${API_BASE_URL}/users/${user.id}`, {
+              const userRes = await fetch(`${SERVER_API_BASE_URL}/users/${user.id}`, {
                 headers: {
                   Authorization: `Bearer ${token}`,
                   Accept: "application/json",
@@ -160,8 +170,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.id = token.id as string;
         session.user.role = token.role as User["role"];
       }
-      // Exponer el apiToken en la sesión para uso en el cliente
-      (session as { apiToken?: string }).apiToken = token.apiToken as string;
       // Propagar error de token expirado al cliente
       if (token.error) {
         session.error = token.error as "TokenExpired";
