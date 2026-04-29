@@ -3,6 +3,7 @@ import type {
   PaginatedResponse,
   MutationResponse,
   ApiPayment,
+  ApiPaymentDetail,
   PaymentsParams,
   CreatePaymentRequest,
   UpdatePaymentRequest,
@@ -19,8 +20,8 @@ export async function getPayments(
 
 export async function getPayment(
   id: string | number,
-): Promise<{ data: ApiPayment; message: string }> {
-  return apiClient.get<{ data: ApiPayment; message: string }>(`/payments/${id}`);
+): Promise<{ data: ApiPaymentDetail; message: string }> {
+  return apiClient.get<{ data: ApiPaymentDetail; message: string }>(`/payments/${id}`);
 }
 
 export async function createPayment(

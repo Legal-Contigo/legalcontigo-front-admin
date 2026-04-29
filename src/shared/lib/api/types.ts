@@ -567,11 +567,11 @@ export interface ApiPaymentDetail {
 
 export interface ApiPaymentInvoice {
   id: number;
-  number: string;
-  nro_control: string;
-  amount_used: number;
-  amount_invoice: number;
-  igtf: number;
+  number: string | null;
+  nro_control: string | null;
+  amount_used: string | number;
+  amount_invoice: string | number;
+  igtf: string | number;
 }
 
 export interface CreatePaymentRequest {

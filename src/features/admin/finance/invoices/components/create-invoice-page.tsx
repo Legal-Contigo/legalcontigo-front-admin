@@ -64,17 +64,14 @@ export function CreateInvoicePage() {
   const selectedClient = clients.find((client) => Number(client.id) === watchedClientId);
 
   function handleCalculate() {
-    calculateMutation.mutate(
-      buildInvoiceCalculatePayload(form.getValues()),
-      {
-        onSuccess: (response) => setCalcResult(response.data),
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al calcular la factura",
-          );
-        },
+    calculateMutation.mutate(buildInvoiceCalculatePayload(form.getValues()), {
+      onSuccess: (response) => setCalcResult(response.data),
+      onError: (error) => {
+        toast.error(
+          error instanceof Error ? error.message : "Error al calcular la factura",
+        );
       },
-    );
+    });
   }
 
   function handleSubmit(values: InvoiceFormValues) {
@@ -105,127 +102,121 @@ export function CreateInvoicePage() {
           backHref="/admin/finance/invoices"
           backLabel="Volver a facturas"
           icon={FileText}
-          layoutClassName="xl:grid-cols-[minmax(0,1fr)_360px]"
-          aside={
-            <div className="space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Resumen y acciones</CardTitle>
-                  <CardDescription>
-                    Revise el borrador, calcule los totales y luego confirme la creación.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm">
-                  <div className="space-y-2 rounded-lg border border-border/60 bg-muted/30 p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Cliente</span>
-                      <span className="max-w-45 truncate text-right font-medium">
-                        {selectedClient?.name ?? "Sin seleccionar"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Items</span>
-                      <span className="font-medium">{itemsCount}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Total borrador</span>
-                      <span className="font-semibold">{formatInvoiceCurrency(itemsDraftTotal)}</span>
-                    </div>
-                  </div>
+        >
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.1fr)_360px] xl:items-start">
+            <Card className="min-w-0">
+              <CardHeader>
+                <CardTitle>Datos principales</CardTitle>
+                <CardDescription>
+                  Base de la factura: cliente, tasa de referencia e impuestos aplicables.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0 space-y-6">
+                <InvoicePrimaryFields control={form.control} clients={clients} />
 
+                <Separator />
+
+                <InvoiceTaxesSection control={form.control} />
+              </CardContent>
+            </Card>
+
+            <Card className="min-w-0 min-h-76.25">
+              <CardHeader className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <CardTitle>Items y servicios</CardTitle>
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full"
-                    onClick={handleCalculate}
-                    disabled={calculateMutation.isPending}
+                    size="sm"
+                    className="shrink-0"
+                    onClick={() =>
+                      itemsField.append({
+                        service_id: undefined as unknown as number,
+                        quantity: 1,
+                        exempt: 0,
+                        total: 0,
+                      })
+                    }
                   >
-                    {calculateMutation.isPending ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Calculator className="mr-2 h-4 w-4" />
-                    )}
-                    Calcular Totales
+                    <Plus className="mr-1 h-3 w-3" />
+                    Item
                   </Button>
+                </div>
+                <CardDescription>
+                  Detalle de conceptos facturados. Agregue tantas líneas como necesite antes de calcular.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="min-w-0">
+                <InvoiceItemsSection
+                  fields={itemsField.fields}
+                  append={itemsField.append}
+                  remove={itemsField.remove}
+                  control={form.control}
+                  services={services}
+                  heading={null}
+                  showAddButton={false}
+                />
+              </CardContent>
+            </Card>
 
-                  {calcResult ? <InvoiceCalculatePreview result={calcResult} /> : null}
-                </CardContent>
-                <CardFooter className="justify-end gap-2 border-t">
-                  <Button asChild type="button" variant="outline">
-                    <Link href="/admin/finance/invoices">Cancelar</Link>
-                  </Button>
-                  <Button
-                    type="submit"
-                    className="bg-petroleo hover:bg-petroleo/90"
-                    disabled={createMutation.isPending || !calcResult}
-                  >
-                    {createMutation.isPending ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : null}
-                    Crear Factura
-                  </Button>
-                </CardFooter>
-              </Card>
-            </div>
-          }
-        >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:items-start">
-            <div className="min-w-0 space-y-6">
-              <Card className="min-w-0">
-                <CardHeader>
-                  <CardTitle>Datos principales</CardTitle>
-                  <CardDescription>
-                    Base de la factura: cliente, tasa de referencia e impuestos aplicables.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="min-w-0 space-y-6">
-                  <InvoicePrimaryFields control={form.control} clients={clients} />
-
-                  <Separator />
-
-                  <InvoiceTaxesSection control={form.control} />
-                </CardContent>
-              </Card>
-
-              <Card className="min-w-0 min-h-76.25">
-                <CardHeader className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <CardTitle>Items y servicios</CardTitle>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="shrink-0"
-                      onClick={() =>
-                        itemsField.append({
-                          service_id: undefined as unknown as number,
-                          quantity: 1,
-                          exempt: 0,
-                          total: 0,
-                        })
-                      }
-                    >
-                      <Plus className="mr-1 h-3 w-3" />
-                      Item
-                    </Button>
+            <Card className="min-w-0 xl:sticky xl:top-6">
+              <CardHeader>
+                <CardTitle className="text-base">Resumen y acciones</CardTitle>
+                <CardDescription>
+                  Revise el borrador, calcule los totales y luego confirme la creación.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4 text-sm">
+                <div className="space-y-2 rounded-lg border border-border/60 bg-muted/30 p-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Cliente</span>
+                    <span className="max-w-45 truncate text-right font-medium">
+                      {selectedClient?.name ?? "Sin seleccionar"}
+                    </span>
                   </div>
-                  <CardDescription>
-                    Detalle de conceptos facturados. Agregue tantas líneas como necesite antes de calcular.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="min-w-0">
-                  <InvoiceItemsSection
-                    fields={itemsField.fields}
-                    append={itemsField.append}
-                    remove={itemsField.remove}
-                    control={form.control}
-                    services={services}
-                    heading={null}
-                    showAddButton={false}
-                  />
-                </CardContent>
-              </Card>
-            </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Items</span>
+                    <span className="font-medium">{itemsCount}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Total borrador</span>
+                    <span className="font-semibold">{formatInvoiceCurrency(itemsDraftTotal)}</span>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleCalculate}
+                  disabled={calculateMutation.isPending}
+                >
+                  {calculateMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Calculator className="mr-2 h-4 w-4" />
+                  )}
+                  Calcular Totales
+                </Button>
+
+                {calcResult ? <InvoiceCalculatePreview result={calcResult} /> : null}
+              </CardContent>
+              <CardFooter className="justify-end gap-2 border-t">
+                <Button asChild type="button" variant="outline">
+                  <Link href="/admin/finance/invoices">Cancelar</Link>
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-petroleo hover:bg-petroleo/90"
+                  disabled={createMutation.isPending || !calcResult}
+                >
+                  {createMutation.isPending ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : null}
+                  Crear Factura
+                </Button>
+              </CardFooter>
+            </Card>
           </div>
         </AdminFormPageShell>
       </form>
