@@ -115,7 +115,7 @@ export function CreateInvoicePage() {
           aside={
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">Resumen y acciones</CardTitle>
+                <CardTitle className="text-bas">Resumen y acciones</CardTitle>
                 <CardDescription>
                   Revise el borrador, calcule los totales y luego confirme la creación.
                 </CardDescription>
@@ -198,7 +198,7 @@ export function CreateInvoicePage() {
             </Card>
 
             <Card className="min-w-0 min-h-76.25">
-              <CardHeader className="space-y-3">
+              <CardHeader>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <CardTitle>Items y servicios</CardTitle>
                   <Button
