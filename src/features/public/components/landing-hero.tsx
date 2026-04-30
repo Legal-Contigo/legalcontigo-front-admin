@@ -1,8 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Scale } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { heroStats, legalBranches } from "@/features/public/lib/landing-content";
+import { legalBranches } from "@/features/public/lib/landing-content";
 
 export function LandingHero() {
   return (
@@ -31,15 +30,6 @@ export function LandingHero() {
             {/* <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white">
               <Link href="#membresias">Ver planes</Link>
             </Button> */}
-          </div>
-
-          <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            {heroStats.map((stat) => (
-              <div key={stat.label} className="rounded-3xl border border-white/10 bg-white/5 px-4 py-4 backdrop-blur-sm">
-                <p className="text-2xl font-semibold text-white">{stat.value}</p>
-                <p className="mt-1 text-sm leading-5 text-white/60">{stat.label}</p>
-              </div>
-            ))}
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
