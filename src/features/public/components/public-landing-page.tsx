@@ -20,6 +20,7 @@ export function PublicLandingPage() {
           <LandingServices />
           <LandingIncluded />
 
+{/* 
           <section id="membresias" className="border-y border-white/10 bg-[#081112]">
             <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
               <div className="mx-auto max-w-3xl text-center">
@@ -31,6 +32,7 @@ export function PublicLandingPage() {
               <LandingPlans />
             </div>
           </section>
+          */}
 
           <LandingFaqs />
           <LandingCta />

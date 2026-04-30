@@ -8,7 +8,7 @@ export const navLinks = [
   { href: "#nosotros", label: "Nosotros" },
   { href: "#servicios", label: "Servicios" },
   { href: "#contenido", label: "Que incluye" },
-  { href: "#membresias", label: "Planes" },
+  // { href: "#membresias", label: "Planes" },
   { href: "#faqs", label: "FAQs" },
 ] as const;
 

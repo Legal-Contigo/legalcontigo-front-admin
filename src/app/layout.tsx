@@ -11,8 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "LegalContigo - Sistema de Gestión Legal",
-  description: "Plataforma de gestión de casos legales para abogados y administradores",
+  title: "Legal Contigo",
+  description: "Cobertura legal y asesoría inmediata en Venezuela",
 };
 
 export default function RootLayout({

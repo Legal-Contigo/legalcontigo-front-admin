@@ -1,5 +1,6 @@
 import { MobileHeroCarousel, PreRegisterForm, RegisterHeroCarousel } from "@/features/public/components";
-import { BriefcaseBusiness, Clock3, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Clock3, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 
 export default function PreRegisterPage() {
   return (
@@ -18,6 +19,16 @@ export default function PreRegisterPage() {
 
       {/* ——— Right Panel: Form ——— */}
       <div className="w-full lg:w-[48%] flex flex-col items-center justify-center bg-background relative p-4 sm:p-6 lg:py-6">
+        <div className="absolute top-4 right-4 z-20">
+          <Link 
+            href="/" 
+            className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors bg-muted/30 px-3 py-1.5 rounded-full border border-border"
+          >
+            <ArrowLeft className="h-3 w-3" />
+            Volver al inicio
+          </Link>
+        </div>
+
         <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-petroleo via-gold-dark to-gold" />
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -top-28 right-0 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
