@@ -28,9 +28,9 @@ export function LandingHero() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white">
+            {/* <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-white/15 bg-white/5 px-6 text-white hover:bg-white/10 hover:text-white">
               <Link href="#membresias">Ver planes</Link>
-            </Button>
+            </Button> */}
           </div>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
