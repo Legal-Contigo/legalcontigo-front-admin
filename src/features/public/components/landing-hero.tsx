@@ -6,7 +6,7 @@ import { legalBranches } from "@/features/public/lib/landing-content";
 export function LandingHero() {
   return (
     <section className="bg-petroleo-texture border-b border-white/10">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:px-8 lg:py-24">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:px-8 lg:py-14">
         <div className="animate-slide-in-left">
           <p className="inline-flex rounded-full border border-gold/20 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.28em] text-gold/85">
             Primera red de afiliacion legal en Venezuela
@@ -58,7 +58,7 @@ export function LandingHero() {
               <h3 className="mt-3 text-2xl font-semibold text-white">Tu respaldo legal en el bolsillo</h3>
               <p className="mt-2 text-sm leading-6 text-white/65">Conoce mas sobre nuestra cobertura y como te acompanamos en cada paso.</p>
             </div>
-            <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-black">
+            <div className="relative aspect-[9/10] w-full overflow-hidden rounded-2xl bg-black">
               <iframe
                 className="absolute inset-0 h-full w-full"
                 src="https://www.youtube.com/embed/DTTxE2MI-u8?rel=0&modestbranding=1"
