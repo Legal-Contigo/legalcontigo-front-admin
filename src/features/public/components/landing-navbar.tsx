@@ -22,7 +22,7 @@ export function LandingNavbar() {
             alt="Legal Contigo"
             width={160}
             height={40}
-            className="h-10 w-auto object-contain mix-blend-screen sm:h-12"
+            className="h-10 w-auto rounded-xl object-contain mix-blend-screen sm:h-12"
             priority
           />
         </Link>

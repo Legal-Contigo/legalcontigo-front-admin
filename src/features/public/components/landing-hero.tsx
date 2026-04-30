@@ -60,28 +60,18 @@ export function LandingHero() {
           </div>
         </div>
 
-        <div className="grid gap-5 self-start sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        <div className="flex w-full max-w-md flex-col justify-center self-center justify-self-center lg:justify-self-end">
           <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-black/25 p-6 shadow-2xl shadow-black/25 backdrop-blur-sm animate-fade-in-up">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(208,186,147,0.18),transparent_45%)]" />
-            <div className="relative">
-              <p className="text-xs font-semibold uppercase tracking-[0.26em] text-gold/80">Legal Contigo App</p>
-              <h3 className="mt-3 text-2xl font-semibold text-white">Tu respaldo legal en el bolsillo</h3>
-              <p className="mt-2 text-sm leading-6 text-white/65">Acceso directo a consultas, seguimiento y acompanamiento segun tu afiliacion.</p>
-            </div>
-            <div className="relative mx-auto mt-8 aspect-[3/5] w-full max-w-60">
-              <Image src="/landing/movil.png" alt="Vista previa de la aplicacion movil de Legal Contigo" fill className="object-contain" sizes="(max-width: 640px) 70vw, 240px" priority />
-            </div>
-          </div>
-
-          <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-black/25 shadow-2xl shadow-black/25 backdrop-blur-sm animate-fade-in-up">
-            <div className="border-b border-white/10 px-5 py-4">
+            <div className="relative mb-6">
               <p className="text-xs font-semibold uppercase tracking-[0.26em] text-gold/80">Video presentativo</p>
-              <h3 className="mt-2 text-xl font-semibold text-white">Cobertura legal y asesoria inmediata</h3>
+              <h3 className="mt-3 text-2xl font-semibold text-white">Tu respaldo legal en el bolsillo</h3>
+              <p className="mt-2 text-sm leading-6 text-white/65">Conoce mas sobre nuestra cobertura y como te acompanamos en cada paso.</p>
             </div>
-            <div className="aspect-[9/16] min-h-88 bg-black">
+            <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-black">
               <iframe
-                className="h-full w-full"
-                src="https://www.youtube.com/embed/DTTxE2MI-u8"
+                className="absolute inset-0 h-full w-full"
+                src="https://www.youtube.com/embed/DTTxE2MI-u8?rel=0&modestbranding=1"
                 title="Video presentativo de Legal Contigo"
                 loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
