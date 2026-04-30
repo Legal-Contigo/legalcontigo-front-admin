@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/shared/lib/auth";
 
-// Helper: roles que acceden al panel de administración
-const isAdminRole = (role?: string): boolean =>
-    role === "master" || role === "admin";
-
-// Helper: el backend todavía no asignó roles al usuario
-const hasNoRole = (role?: string): boolean =>
-    !role || role === "sin_rol";
-
 export default auth((req) => {
     const { nextUrl } = req;
     const session = req.auth;
-    const userRole = session?.user?.role;
 
     // Verificar si la sesión existe Y el token del backend es válido.
     // Si el JWT callback detectó que el token expiró, session.error será "TokenExpired".
@@ -21,7 +12,7 @@ export default auth((req) => {
     const isLoggedIn = hasSession && !isTokenExpired;
 
     // Public routes
-    const publicRoutes = ["/login", "/register"];
+    const publicRoutes = ["/", "/login", "/register"];
     const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
 
     // API routes — allow all

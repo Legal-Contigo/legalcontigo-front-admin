@@ -1,16 +1,13 @@
 import { redirect } from "next/navigation";
+import { PublicLandingPage } from "@/features/public/components";
 import { auth } from "@/shared/lib/auth";
 
 export default async function Home() {
   const session = await auth();
 
-  if (!session?.user) {
-    redirect("/login");
+  if (session?.user) {
+    redirect("/admin/dashboard");
   }
 
-  // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
-  // if (session.user.role === "abogado") {
-  //   redirect("/lawyer/cases");
-  // }
-  redirect("/admin/dashboard");
+  return <PublicLandingPage />;
 }
