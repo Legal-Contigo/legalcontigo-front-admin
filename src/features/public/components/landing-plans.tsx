@@ -69,7 +69,7 @@ export function LandingPlans() {
               </div>
 
               <ul className="mt-6 space-y-3">
-                {plan.benefits.map((benefit) => {
+                {plan.benefits.map((benefit: { label: string; included?: boolean }) => {
                   const isIncluded = benefit.included !== false;
 
                   return (
