@@ -71,8 +71,6 @@ export const includedFeatures = [
   "Blindaje inmobiliario",
   "Hoja de ruta sucesoral",
   "Blindaje de compra y venta de vehiculos",
-  "Cumplimiento de parafiscales",
-  "Diagnostico integral",
 ] as const;
 
 type PlanBenefit = {
