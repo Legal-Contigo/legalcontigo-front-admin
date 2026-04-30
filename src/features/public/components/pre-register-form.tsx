@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { ChevronRight, Loader2, LockKeyhole } from "lucide-react";
@@ -18,11 +18,35 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
+import { cn } from "@/shared/lib/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+
+const COUNTRY_PHONE_OPTIONS = [
+  { value: "+58", label: "Venezuela", shortLabel: "VE +58" },
+  { value: "+57", label: "Colombia", shortLabel: "CO +57" },
+  { value: "+51", label: "Peru", shortLabel: "PE +51" },
+  { value: "+52", label: "Mexico", shortLabel: "MX +52" },
+  { value: "+54", label: "Argentina", shortLabel: "AR +54" },
+  { value: "+56", label: "Chile", shortLabel: "CL +56" },
+  { value: "+34", label: "Espana", shortLabel: "ES +34" },
+  { value: "+1", label: "EE. UU. / Canada", shortLabel: "US +1" },
+] as const;
 
 const preRegisterSchema = z.object({
   fullName: z.string().trim().min(3, "Por favor ingresa tu nombre completo"),
   email: z.string().trim().email("Correo electrónico inválido"),
-  phone: z.string().trim().min(10, "Por favor ingresa un teléfono válido"),
+  phoneCode: z.string().trim().min(1, "Selecciona un código de país"),
+  phoneNumber: z.string()
+    .trim()
+    .min(7, "Por favor ingresa un teléfono válido")
+    .max(15, "El teléfono no puede tener más de 15 dígitos")
+    .regex(/^\d+$/, "Ingresa solo números en el teléfono"),
   acceptTerms: z.boolean().refine((val) => val === true, {
     message: "Debes aceptar las políticas y condiciones para continuar",
   }),
@@ -30,23 +54,39 @@ const preRegisterSchema = z.object({
 
 type PreRegisterFormValues = z.infer<typeof preRegisterSchema>;
 
+function buildPhoneNumber(phoneCode: string, phoneNumber: string) {
+  return `${phoneCode} ${phoneNumber.trim()}`.trim();
+}
+
 export function PreRegisterForm() {
   const form = useForm<PreRegisterFormValues>({
     resolver: zodResolver(preRegisterSchema),
     defaultValues: {
       fullName: "",
       email: "",
-      phone: "",
+      phoneCode: "+58",
+      phoneNumber: "",
       acceptTerms: false,
     },
   });
+
+  const phoneCode = useWatch({ control: form.control, name: "phoneCode" });
+  const selectedPhoneOption = COUNTRY_PHONE_OPTIONS.find((option) => option.value === phoneCode);
+  const phoneCodeError = form.formState.errors.phoneCode?.message;
+  const phoneNumberError = form.formState.errors.phoneNumber?.message;
+  const phoneErrorMessage = typeof phoneNumberError === "string"
+    ? phoneNumberError
+    : typeof phoneCodeError === "string"
+      ? phoneCodeError
+      : undefined;
+  const hasPhoneError = Boolean(phoneErrorMessage);
 
   async function onSubmit(data: PreRegisterFormValues) {
     try {
       await createLead({
         full_name: data.fullName,
         email: data.email,
-        phone: data.phone,
+        phone: buildPhoneNumber(data.phoneCode, data.phoneNumber),
       });
 
       toast.success("¡Gracias por registrarte! Te contactaremos pronto.", {
@@ -95,19 +135,76 @@ export function PreRegisterForm() {
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="phone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-gold font-semibold">Teléfono</FormLabel>
-              <FormControl>
-                <Input type="tel" placeholder="+58 412 123 4567" {...field} className="h-11 border-border bg-background text-foreground placeholder:text-muted-foreground focus:border-gold focus:ring-gold" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="space-y-2">
+          <p className="text-gold font-semibold">Teléfono</p>
+          <div
+            className={cn(
+              "flex h-11 items-stretch overflow-hidden rounded-xl border bg-muted/40 shadow-xs transition-all",
+              hasPhoneError
+                ? "border-destructive/70 ring-2 ring-destructive/15"
+                : "border-border/80 focus-within:border-gold-dark focus-within:ring-2 focus-within:ring-gold-dark/20",
+            )}
+          >
+            <FormField
+              control={form.control}
+              name="phoneCode"
+              render={({ field }) => (
+                <FormItem className="flex h-full items-stretch space-y-0">
+                  <FormLabel className="sr-only">Código de país</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="h-full w-[7.75rem] shrink-0 rounded-none border-0 bg-transparent px-3.5 text-sm font-medium text-foreground shadow-none focus:ring-0 focus-visible:border-0 focus-visible:ring-0 data-[size=default]:h-full">
+                        <SelectValue asChild>
+                          <span className="truncate">
+                            {selectedPhoneOption?.shortLabel ?? "Código"}
+                          </span>
+                        </SelectValue>
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent align="start">
+                      {COUNTRY_PHONE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          <span className="flex w-full items-center justify-between gap-3">
+                            <span>{option.label}</span>
+                            <span className="text-xs text-muted-foreground">{option.value}</span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              )}
+            />
+
+            <div className="relative flex flex-1 items-stretch">
+              <div className="pointer-events-none absolute inset-y-2.5 left-0 w-px bg-border/70" />
+              <FormField
+                control={form.control}
+                name="phoneNumber"
+                render={({ field }) => (
+                  <FormItem className="flex flex-1 items-stretch space-y-0">
+                    <FormLabel className="sr-only">Número de teléfono</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        placeholder="4121234567"
+                        value={field.value}
+                        onChange={(event) => field.onChange(event.target.value.replace(/\D/g, ""))}
+                        onBlur={field.onBlur}
+                        name={field.name}
+                        ref={field.ref}
+                        className="h-full w-full rounded-none border-0 bg-transparent px-4 text-sm text-foreground shadow-none focus-visible:border-0 focus-visible:ring-0 placeholder:text-muted-foreground/60"
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
+          {phoneErrorMessage ? <p className="px-1 text-sm font-medium text-destructive">{phoneErrorMessage}</p> : null}
+        </div>
 
         <FormField
           control={form.control}
