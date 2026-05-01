@@ -1,7 +1,11 @@
-import Link from "next/link";
+"use client";
+
 import { ArrowDown } from "lucide-react";
+import { useScrollTo } from "@/features/public/hooks/use-scroll-to";
 
 export function RegisterVideo() {
+  const scrollTo = useScrollTo();
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <div className="grid items-center gap-10 lg:grid-cols-2">
@@ -17,13 +21,14 @@ export function RegisterVideo() {
             Unete a la primera red de afiliacion legal en Venezuela y camina con el respaldo de todo un escritorio juridico a tu disposicion, ahora directo desde nuestra app movil.
           </p>
           <div className="mt-8">
-            <Link
+            <a
               href="#formulario"
+              onClick={(e) => scrollTo(e, "#formulario")}
               className="inline-flex h-12 items-center gap-2 rounded-full bg-gold px-6 text-base font-bold text-[#081112] shadow-lg shadow-gold/20 transition-all hover:bg-gold/90"
             >
               Quiero afiliarme y obtener todos los beneficios
               <ArrowDown className="h-4 w-4" />
-            </Link>
+            </a>
           </div>
         </div>
 

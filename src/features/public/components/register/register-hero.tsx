@@ -1,8 +1,12 @@
-import Link from "next/link";
+"use client";
+
 import { Award, Flame } from "lucide-react";
+import { useScrollTo } from "@/features/public/hooks/use-scroll-to";
 import { CUPOS_PLACEHOLDER } from "./register-content";
 
 export function RegisterHero() {
+  const scrollTo = useScrollTo();
+
   return (
     <section className="relative overflow-hidden border-b border-white/10 bg-petroleo-texture">
       {/* Ambient glow */}
@@ -51,12 +55,13 @@ export function RegisterHero() {
         </div>
 
         <div className="mt-8">
-          <Link
+          <a
             href="#formulario"
+            onClick={(e) => scrollTo(e, "#formulario")}
             className="inline-flex h-12 items-center gap-2 rounded-full bg-gold px-8 text-base font-bold text-[#081112] shadow-lg shadow-gold/20 transition-all hover:bg-gold/90 hover:shadow-xl hover:shadow-gold/30"
           >
             Quiero mi cupo ahora
-          </Link>
+          </a>
         </div>
       </div>
     </section>

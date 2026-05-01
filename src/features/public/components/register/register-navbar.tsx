@@ -1,9 +1,14 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
+import { useScrollTo } from "@/features/public/hooks/use-scroll-to";
 
 export function RegisterNavbar() {
+  const scrollTo = useScrollTo();
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#081112]/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -32,7 +37,9 @@ export function RegisterNavbar() {
           </Button>
 
           <Button asChild size="sm" className="rounded-full bg-gold px-5 text-[#081112] hover:bg-gold/90">
-            <Link href="#formulario">Registrarme</Link>
+            <a href="#formulario" onClick={(e) => scrollTo(e, "#formulario")}>
+              Registrarme
+            </a>
           </Button>
         </div>
       </div>

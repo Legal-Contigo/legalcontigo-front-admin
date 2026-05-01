@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Menu } from "lucide-react";
+import { useMemo } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/shared/components/ui/sheet";
+import { useActiveSection } from "@/features/public/hooks/use-active-section";
+import { useScrollTo } from "@/features/public/hooks/use-scroll-to";
 
 export const navLinks = [
   { href: "#nosotros", label: "Nosotros" },
@@ -13,6 +18,13 @@ export const navLinks = [
 ] as const;
 
 export function LandingNavbar() {
+  const sectionIds = useMemo(
+    () => navLinks.map((l) => l.href.replace("#", "")),
+    [],
+  );
+  const activeId = useActiveSection(sectionIds);
+  const scrollTo = useScrollTo();
+
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#081112]/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -29,11 +41,27 @@ export function LandingNavbar() {
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-6 text-sm text-white/70 lg:flex">
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="transition hover:text-white">
-              {link.label}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const id = link.href.replace("#", "");
+            const isActive = activeId === id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => scrollTo(e, link.href)}
+                className={`relative pb-0.5 transition-colors duration-200 hover:text-white ${
+                  isActive ? "text-white" : ""
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-gold transition-all duration-300 ${
+                    isActive ? "w-full" : "w-0"
+                  }`}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         <div className="hidden lg:block">
@@ -60,9 +88,13 @@ export function LandingNavbar() {
               <div className="mt-8 flex flex-col gap-6 text-lg font-medium">
                 {navLinks.map((link) => (
                   <SheetTrigger asChild key={link.href}>
-                    <Link href={link.href} className="transition hover:text-gold">
+                    <a
+                      href={link.href}
+                      onClick={(e) => scrollTo(e, link.href)}
+                      className="transition hover:text-gold"
+                    >
                       {link.label}
-                    </Link>
+                    </a>
                   </SheetTrigger>
                 ))}
               </div>
