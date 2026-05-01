@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { PublicLandingPage } from "@/features/public/components";
 import { auth } from "@/shared/lib/auth";
 
 export default async function Home() {
@@ -9,5 +8,5 @@ export default async function Home() {
     redirect("/admin/dashboard");
   }
 
-  return <PublicLandingPage />;
+  redirect("/login");
 }
