@@ -13,6 +13,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Legal Contigo",
   description: "Cobertura legal y asesoría inmediata en Venezuela",
+  icons: {
+    icon: "/logo-s.png",
+  },
 };
 
 export default function RootLayout({
