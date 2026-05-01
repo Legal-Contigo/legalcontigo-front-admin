@@ -1,9 +1,7 @@
 export { LawyerReferenceCards } from "./lawyer-reference-cards";
 export { LandingPlans } from "./landing-plans";
-export { MobileHeroCarousel } from "./mobile-hero-carousel";
 export { PreRegisterForm } from "./pre-register-form";
 export { PublicLandingPage } from "./public-landing-page";
-export { RegisterHeroCarousel } from "./register-hero-carousel";
 export { LandingNavbar } from "./landing-navbar";
 export { LandingHero } from "./landing-hero";
 export { LandingAbout } from "./landing-about";

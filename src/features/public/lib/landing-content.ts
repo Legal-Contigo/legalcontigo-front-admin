@@ -260,6 +260,7 @@ export const faqs = [
 export const footerDetails = {
   email: "contacto@legalcontigo.com",
   phone: "+58 201-1597",
-  location: "Caracas, Venezuela",
-  legalName: "Escritorio Juridico Legal Contigo S.C. J-508183657",
+  location: "Av. Universidad, Edif. Mercantil San Francisco, Piso Mezanina, Of. M10, Zona Centro, Caracas, Distrito Capital, 1010",
+  legalName: "Escritorio Juridico Legal Contigo S.C.",
+  rif: "J-508183657",
 } as const;

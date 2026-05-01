@@ -1,73 +1,32 @@
-import { MobileHeroCarousel, PreRegisterForm, RegisterHeroCarousel } from "@/features/public/components";
-import { ArrowLeft, BriefcaseBusiness, Clock3, ShieldCheck } from "lucide-react";
-import Link from "next/link";
+import { RegisterNavbar } from "@/features/public/components/register/register-navbar";
+import { RegisterHero } from "@/features/public/components/register/register-hero";
+import { RegisterVideo } from "@/features/public/components/register/register-video";
+import { RegisterPillars } from "@/features/public/components/register/register-pillars";
+import { RegisterTarget } from "@/features/public/components/register/register-target";
+import { RegisterIncluded } from "@/features/public/components/register/register-included";
+import { RegisterScenarios } from "@/features/public/components/register/register-scenarios";
+import { RegisterFounders } from "@/features/public/components/register/register-founders";
+import { RegisterFormSection } from "@/features/public/components/register/register-form-section";
+import { LandingFooter } from "@/features/public/components";
 
-export default function PreRegisterPage() {
+export default function RegisterPage() {
   return (
-    <div className="dark min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row bg-background">
-      {/* ——— Left Panel: Carousel (desktop only) ——— */}
-      <div className="hidden lg:flex lg:w-[52%] bg-petroleo-texture relative flex-col overflow-hidden px-10 xl:px-12 py-6 xl:py-8">
-        <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-          <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-gold/8 blur-3xl" />
-          <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-gold/6 blur-3xl" />
-          <div className="absolute top-1/4 right-0 w-px h-32 bg-linear-to-b from-transparent via-gold/25 to-transparent" />
-          <div className="absolute bottom-1/4 left-12 w-px h-24 bg-linear-to-b from-transparent via-gold/20 to-transparent" />
-        </div>
+    <div className="dark min-h-screen bg-background text-foreground">
+      <div className="bg-[radial-gradient(circle_at_top,rgba(208,186,147,0.14),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(0,56,57,0.45),transparent_26%)]">
+        <RegisterNavbar />
 
-        <RegisterHeroCarousel />
-      </div>
+        <main>
+          <RegisterHero />
+          <RegisterVideo />
+          <RegisterPillars />
+          <RegisterTarget />
+          <RegisterIncluded />
+          <RegisterScenarios />
+          <RegisterFounders />
+          <RegisterFormSection />
+        </main>
 
-      {/* ——— Right Panel: Form ——— */}
-      <div className="w-full lg:w-[48%] flex flex-col items-center justify-center bg-background relative p-4 sm:p-6 lg:py-6 overflow-y-auto">
-        <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-petroleo via-gold-dark to-gold" />
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-28 right-0 h-64 w-64 rounded-full bg-gold/10 blur-3xl" />
-          <div className="absolute bottom-0 left-0 h-48 w-48 rounded-full bg-petroleo/10 blur-3xl" />
-        </div>
-
-        <div className="relative z-10 w-full max-w-[32rem] animate-fade-in-up">
-          {/* Back button */}
-          <div className="flex justify-end mb-4 sm:mb-6">
-            <Link 
-              href="/" 
-              className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors bg-muted/30 px-3 py-1.5 rounded-full border border-border"
-            >
-              <ArrowLeft className="h-3 w-3" />
-              Volver al inicio
-            </Link>
-          </div>
-          {/* Mobile header with carousel (only on small screens) */}
-          <div className="lg:hidden -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 mb-4 rounded-b-3xl bg-petroleo-texture px-5 pt-5 pb-6 shadow-xl">
-            <MobileHeroCarousel />
-          </div>
-
-          {/* Form card */}
-          <div className="rounded-2xl border border-border bg-card px-4 py-5 sm:px-6 sm:py-6 shadow-2xl shadow-black/20">
-            <div className="mb-5">
-              <h2 className="text-2xl sm:text-[1.75rem] font-bold text-foreground tracking-tight">Reclama tu beneficio</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Completa el formulario y un asesor se comunicara contigo para activar tu contrato visado gratuito.
-              </p>
-            </div>
-
-            <div className="mb-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <div className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-center">
-                <BriefcaseBusiness className="mx-auto h-4 w-4 text-gold" />
-                <p className="mt-1 text-xs text-muted-foreground">Perfil empresarial</p>
-              </div>
-              <div className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-center">
-                <Clock3 className="mx-auto h-4 w-4 text-gold" />
-                <p className="mt-1 text-xs text-muted-foreground">Respuesta agil</p>
-              </div>
-              <div className="rounded-xl border border-border bg-muted/30 px-3 py-2 text-center col-span-2 sm:col-span-1">
-                <ShieldCheck className="mx-auto h-4 w-4 text-gold" />
-                <p className="mt-1 text-xs text-muted-foreground">Datos protegidos</p>
-              </div>
-            </div>
-
-            <PreRegisterForm />
-          </div>
-        </div>
+        <LandingFooter />
       </div>
     </div>
   );

@@ -33,7 +33,8 @@ export function LandingFooter() {
           <p className="text-xs font-semibold uppercase tracking-[0.26em] text-gold/80">Legal</p>
           <div className="space-y-3">
             <p>{footerDetails.legalName}</p>
-            <p>Copyright 2026 Legal Contigo. Todos los derechos reservados.</p>
+            <p>RIF: {footerDetails.rif}</p>
+            <p>&copy; {new Date().getFullYear()} Legal Contigo. Todos los derechos reservados.</p>
           </div>
         </div>
       </div>
