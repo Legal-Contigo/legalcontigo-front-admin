@@ -9,6 +9,8 @@ export { LandingHero } from "./landing-hero";
 export { LandingAbout } from "./landing-about";
 export { LandingServices } from "./landing-services";
 export { LandingIncluded } from "./landing-included";
+export { LandingVideoContainer } from "./landing-video-container";
+export { HeroPanelMockup } from "./hero-panel-mockup";
 export { LandingFaqs } from "./landing-faqs";
 export { LandingCta } from "./landing-cta";
 export { LandingFooter } from "./landing-footer";

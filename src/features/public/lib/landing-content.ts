@@ -12,7 +12,10 @@ export const aboutCopy = [
   "Fundada por Steven Rodriguez y Ronald Hernandez, Legal Contigo apuesta por humanizar la justicia con una conviccion simple: estar protegido no debe ser un lujo, sino una base real de tranquilidad.",
 ] as const;
 
-import { Shield, Briefcase, Scale, Users, FileText, HardHat, Gavel } from "lucide-react";
+import {
+  Shield, Briefcase, Scale, Users, FileText, HardHat, Gavel,
+  Phone, Calculator, PhoneCall, Stethoscope, Building2, Map, Car,
+} from "lucide-react";
 
 export const servicePillars = [
   {
@@ -71,6 +74,44 @@ export const includedFeatures = [
   "Blindaje inmobiliario",
   "Hoja de ruta sucesoral",
   "Blindaje de compra y venta de vehiculos",
+] as const;
+
+export const includedFeaturesDetailed = [
+  {
+    title: "Consulta telematica",
+    description: "Orientacion legal directa con un abogado desde tu telefono, sin desplazamientos ni esperas.",
+    icon: Phone,
+  },
+  {
+    title: "Calculo de prestaciones sociales",
+    description: "Analisis preciso de tus derechos laborales y montos correspondientes.",
+    icon: Calculator,
+  },
+  {
+    title: "Llamada de emergencia",
+    description: "Respuesta inmediata ante detenciones, citaciones o riesgos legales urgentes.",
+    icon: PhoneCall,
+  },
+  {
+    title: "Diagnostico laboral",
+    description: "Evaluacion completa de tu situacion laboral y recomendaciones preventivas.",
+    icon: Stethoscope,
+  },
+  {
+    title: "Blindaje inmobiliario",
+    description: "Revision y proteccion legal en operaciones con bienes inmuebles.",
+    icon: Building2,
+  },
+  {
+    title: "Hoja de ruta sucesoral",
+    description: "Planificacion ordenada para la distribucion de patrimonio y herencias.",
+    icon: Map,
+  },
+  {
+    title: "Blindaje de compra y venta de vehiculos",
+    description: "Verificacion documental y proteccion legal en transacciones vehiculares.",
+    icon: Car,
+  },
 ] as const;
 
 type PlanBenefit = {

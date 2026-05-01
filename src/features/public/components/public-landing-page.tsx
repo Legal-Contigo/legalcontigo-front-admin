@@ -6,7 +6,6 @@ import { LandingIncluded } from "./landing-included";
 import { LandingFaqs } from "./landing-faqs";
 import { LandingCta } from "./landing-cta";
 import { LandingFooter } from "./landing-footer";
-import { LandingPlans } from "./landing-plans";
 
 export function PublicLandingPage() {
   return (
@@ -18,21 +17,10 @@ export function PublicLandingPage() {
           <LandingHero />
           <LandingAbout />
           <LandingServices />
-          <LandingIncluded />
 
-{/* 
-          <section id="membresias" className="border-y border-white/10 bg-[#081112]">
-            <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24">
-              <div className="mx-auto max-w-3xl text-center">
-                <p className="text-sm font-semibold uppercase tracking-[0.28em] text-gold/80">Planes</p>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Tu respaldo juridico siempre</h2>
-                <p className="mt-6 text-base leading-8 text-white/70">Elige la opcion que mejor se adapte a ti. Membresias disenadas para convertir la tranquilidad legal en un servicio continuo y accesible.</p>
-              </div>
-
-              <LandingPlans />
-            </div>
-          </section>
-          */}
+          <div className="border-t border-white/10">
+            <LandingIncluded />
+          </div>
 
           <LandingFaqs />
           <LandingCta />

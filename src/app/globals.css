@@ -219,6 +219,24 @@
   animation: slideInLeft 0.6s ease-out both;
 }
 
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(208, 186, 147, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(208, 186, 147, 0); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
 /* Hide native password reveal button in Edge / Chromium */
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
