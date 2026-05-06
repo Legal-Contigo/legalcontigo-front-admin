@@ -129,6 +129,10 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     url: "/admin/finance/payments",
                 },
                 {
+                    title: "Presupuestos",
+                    url: "/admin/finance/estimates",
+                },
+                {
                     title: "Métodos de Pago",
                     url: "/admin/finance/payment-methods",
                 },
@@ -139,10 +143,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 {
                     title: "Cuentas",
                     url: "/admin/finance/accounts",
-                },
-                {
-                    title: "Presupuestos",
-                    url: "/admin/finance/estimates",
                 },
             ]
         },
