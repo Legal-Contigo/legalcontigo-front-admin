@@ -164,6 +164,35 @@ export interface ApiCaseDetail extends ApiCaseListItem {
   parent: ApiCaseDetailParent | null;
 }
 
+export interface ApiSubCaseListParent {
+  id: number;
+  code: string | null;
+}
+
+export interface ApiSubCaseTimelineItem {
+  id: number | string;
+  status: string | null;
+  observations: string | null;
+  created_at: string | null;
+}
+
+export interface ApiSubCaseListItem {
+  id: number;
+  code: string | null;
+  client: ApiCaseListClient | null;
+  subject: string | null;
+  parent: ApiSubCaseListParent | null;
+  status: string | null;
+  lawyer: ApiCaseListLawyer | null;
+  description: string | null;
+  priority: string | null;
+  time_call: number | null;
+}
+
+export interface ApiSubCaseDetail extends ApiSubCaseListItem {
+  timeline: ApiSubCaseTimelineItem[];
+}
+
 export interface UpdateCaseRequestApi {
   client_id?: number;
   subject_id?: number | string;
@@ -440,6 +469,13 @@ export interface CasesListParams extends PaginationParams {
   search?: string;
   status?: number;
   client_id?: number;
+}
+
+export interface SubCasesListParams extends PaginationParams {
+  search?: string;
+  status?: number;
+  client_id?: number;
+  parent_id?: number;
 }
 
 export interface ClientsParams extends PaginationParams {

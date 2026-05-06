@@ -69,7 +69,7 @@ export function CaseDetailRelations({ caseDetail, parentCase }: CaseDetailRelati
               <p className="text-sm font-semibold text-foreground">{subCase.code ?? `SUB-${subCase.id}`}</p>
             </div>
             <Button asChild size="sm" variant="outline">
-              <Link href={`/admin/cases/${subCase.id}`}>
+              <Link href={`/admin/cases/sub-cases/${subCase.id}`}>
                 Abrir
                 <ExternalLink className="ml-1 h-3 w-3" />
               </Link>

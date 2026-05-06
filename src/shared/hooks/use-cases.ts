@@ -13,19 +13,21 @@ import {
   getCasesStats,
   updateCase,
 } from "@/shared/lib/api/cases";
+import { getSubCase, getSubCases } from "@/shared/lib/api/sub-cases";
 import { queryKeys } from "@/shared/lib/query-keys";
 import { useCasesStore } from "@/shared/stores/cases-store";
 import type {
   ApiCaseActivity,
   ApiCaseLawyerHistory,
   ApiCaseTimelineItem,
+  ApiSubCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
   CasesListParams,
   ChangeCaseStatusRequestApi,
+  SubCasesListParams,
   UpdateCaseRequestApi,
 } from "@/shared/lib/api/types";
-import type { Case, CaseStatus, Priority, CaseSubject } from "@/shared/lib/types";
 
 export function useCasesStats() {
   const query = useQuery({
@@ -73,6 +75,21 @@ export function useCaseApiDetail(caseId: string) {
     queryKey: queryKeys.cases.detail(caseId),
     queryFn: () => getCase(caseId),
     enabled: Boolean(caseId),
+  });
+}
+
+export function useSubCasesList(params?: SubCasesListParams) {
+  return useQuery({
+    queryKey: queryKeys.subCases.list(params),
+    queryFn: () => getSubCases(params),
+  });
+}
+
+export function useSubCaseApiDetail(subCaseId: string) {
+  return useQuery({
+    queryKey: queryKeys.subCases.detail(subCaseId),
+    queryFn: () => getSubCase(subCaseId),
+    enabled: Boolean(subCaseId),
   });
 }
 
@@ -141,6 +158,16 @@ export function mapCaseTimelineToFeedItems(items: ApiCaseTimelineItem[]) {
     description: item.observations ?? item.case ?? "Sin observaciones",
     timestamp: item.created_at ?? new Date().toISOString(),
     createdBy: item.created_by,
+    isMock: false,
+  }));
+}
+
+export function mapSubCaseTimelineToFeedItems(items: ApiSubCaseTimelineItem[]) {
+  return items.map((item) => ({
+    id: String(item.id),
+    title: item.status ?? "Movimiento de subcaso",
+    description: item.observations ?? "Sin observaciones",
+    timestamp: item.created_at ?? new Date().toISOString(),
     isMock: false,
   }));
 }

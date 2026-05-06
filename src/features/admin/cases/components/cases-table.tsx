@@ -146,7 +146,7 @@ function SubCasesPopover({ subCases }: { subCases: ApiCaseListSubCase[] }) {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button variant="ghost" size="sm" asChild>
-                                                    <Link href={`/admin/cases/${subCase.id}`}>
+                                                    <Link href={`/admin/cases/sub-cases/${subCase.id}`}>
                                                         <Eye className="h-4 w-4" />
                                                     </Link>
                                                 </Button>
@@ -176,7 +176,7 @@ export function CasesTable({
                 <Input
                     value={searchValue}
                     onChange={(event) => onSearchChange(event.target.value)}
-                    placeholder="Buscar por codigo o subcaso..."
+                    placeholder="Buscar por codigo del caso..."
                     className="pl-9"
                 />
             </div>

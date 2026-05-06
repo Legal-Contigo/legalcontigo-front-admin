@@ -42,7 +42,7 @@ export default function AdminAllCasesPage() {
         <div className="space-y-4 sm:space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Todos los Casos</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Casos Principales</h1>
                 <p className="text-muted-foreground text-sm">
                 </p>
             </div>

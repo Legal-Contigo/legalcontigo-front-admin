@@ -67,6 +67,18 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             url: "/admin/cases",
             icon: Briefcase,
             isActive: pathname.startsWith("/admin/cases"),
+            items: [
+                {
+                    title: "Principales",
+                    url: "/admin/cases",
+                    isActive: pathname === "/admin/cases" || (pathname.startsWith("/admin/cases/") && !pathname.startsWith("/admin/cases/sub-cases")),
+                },
+                {
+                    title: "Sub-casos",
+                    url: "/admin/cases/sub-cases",
+                    isActive: pathname === "/admin/cases/sub-cases" || pathname.startsWith("/admin/cases/sub-cases/"),
+                },
+            ]
         },
         {
             title: "Personas",
@@ -222,7 +234,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                                                     <SidebarMenuSub>
                                                         {item.items.map((subItem) => (
                                                             <SidebarMenuSubItem key={subItem.title}>
-                                                                <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
+                                                                <SidebarMenuSubButton asChild isActive={"isActive" in subItem ? subItem.isActive : pathname === subItem.url}>
                                                                     <a href={subItem.url}>
                                                                         <span>{subItem.title}</span>
                                                                     </a>
