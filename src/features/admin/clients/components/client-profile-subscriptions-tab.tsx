@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/shared/components/ui/badge";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientSubscriptionSnapshotMock } from "@/features/admin/clients/types/client-detail";
 
 interface ClientProfileSubscriptionsTabProps {
@@ -9,10 +10,6 @@ interface ClientProfileSubscriptionsTabProps {
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" });
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -53,7 +50,7 @@ export function ClientProfileSubscriptionsTab({ subscriptions }: ClientProfileSu
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="capitalize">{item.status}</Badge>
-                <span className="text-lg font-bold text-foreground">{formatCurrency(item.amount)}</span>
+                <span className="text-lg font-bold text-foreground">{formatBsCurrency(item.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
               </div>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">

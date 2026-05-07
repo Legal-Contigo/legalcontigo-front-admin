@@ -130,7 +130,7 @@ export function CreatePaymentDialog({
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Monto *</FormLabel>
+                    <FormLabel>Monto (Bs.) *</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -220,7 +220,7 @@ export function CreatePaymentDialog({
                 name="dollar"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tasa del Dólar *</FormLabel>
+                    <FormLabel>Tasa de cambio *</FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -239,7 +239,7 @@ export function CreatePaymentDialog({
                 name="dollar_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Fecha Tasa *</FormLabel>
+                    <FormLabel>Fecha de tasa *</FormLabel>
                     <FormControl>
                       <DatePicker
                         value={parseFormDate(field.value)}

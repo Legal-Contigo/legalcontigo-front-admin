@@ -5,15 +5,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Eye, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiInvoice } from "@/shared/lib/api/types";
-
-function formatCurrency(value: string | number) {
-  const num = typeof value === "string" ? parseFloat(value) : value;
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(num);
-}
+import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 function renderInvoiceStatus(invoice: ApiInvoice) {
   if (invoice.cancelled || invoice.status === "Cancelada") {
@@ -77,13 +69,13 @@ export function getInvoiceColumns({
       accessorKey: "total",
       header: "Total",
       cell: ({ row }) => (
-        <span className="font-semibold">{formatCurrency(row.original.total)}</span>
+        <span className="font-semibold">{formatBsCurrency(row.original.total)}</span>
       ),
     },
     {
       accessorKey: "dollar",
       header: "Tasa",
-      cell: ({ row }) => formatCurrency(row.original.dollar),
+      cell: ({ row }) => formatExchangeRate(row.original.dollar),
     },
     {
       accessorKey: "status",

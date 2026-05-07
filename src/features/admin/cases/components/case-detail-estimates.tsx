@@ -21,24 +21,17 @@ import type {
   ApiEstimate,
   CreateEstimateRequest,
 } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 
 interface CaseDetailEstimatesProps {
   caseDetail: ApiCaseDetail;
 }
 
-const STATUS_MAP: Record<number, { label: string; variant: "default" | "secondary" | "outline" }> = {
+const STATUS_MAP: Record<number, { label: "Pendiente" | "En proceso" | "Aceptado"; variant: "default" | "secondary" | "outline" }> = {
   1: { label: "Pendiente", variant: "outline" },
   2: { label: "En proceso", variant: "secondary" },
   3: { label: "Aceptado", variant: "default" },
 };
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
-}
 
 export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
   const [createOpen, setCreateOpen] = React.useState(false);
@@ -177,7 +170,7 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
                     <Badge variant={status.variant} className="text-xs">{status.label}</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {formatCurrency(estimate.amount)} · {estimate.subject}
+                    {formatBsCurrency(estimate.amount)} · {estimate.subject}
                   </p>
                 </div>
                 <Button asChild size="sm" variant="outline">

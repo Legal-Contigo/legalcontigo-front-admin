@@ -5,14 +5,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Eye, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiEstimate } from "@/shared/lib/api/types";
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
-}
+import { formatBsCurrency } from "@/shared/lib/currency";
 
 const STATUS_MAP: Record<number, { label: string; variant: "default" | "secondary" | "outline" }> = {
   1: { label: "Pendiente", variant: "outline" },
@@ -23,6 +16,18 @@ const STATUS_MAP: Record<number, { label: string; variant: "default" | "secondar
 interface EstimateColumnsOptions {
   onView?: (estimate: ApiEstimate) => void;
   onDelete?: (estimate: ApiEstimate) => void;
+}
+
+function getLawyerName(lawyer: ApiEstimate["lawyer"]) {
+  if (!lawyer) {
+    return "—";
+  }
+
+  if (typeof lawyer === "string") {
+    return lawyer;
+  }
+
+  return lawyer.name?.trim() || `${lawyer.first_names ?? ""} ${lawyer.last_names ?? ""}`.trim() || "—";
 }
 
 export function getEstimateColumns({
@@ -38,9 +43,10 @@ export function getEstimateColumns({
       ),
     },
     {
-      accessorKey: "lawyer",
+      id: "lawyer",
+      accessorFn: (row) => getLawyerName(row.lawyer),
       header: "Abogado",
-      cell: ({ row }) => row.original.lawyer,
+      cell: ({ getValue }) => getValue<string>(),
     },
     {
       accessorKey: "subject",
@@ -61,14 +67,9 @@ export function getEstimateColumns({
       header: "Monto (Bs.)",
       cell: ({ row }) => (
         <span className="font-semibold">
-          {formatCurrency(row.original.amount)}
+          {formatBsCurrency(row.original.amount)}
         </span>
       ),
-    },
-    {
-      accessorKey: "amount_usd",
-      header: "Monto (USD)",
-      cell: ({ row }) => formatCurrency(row.original.amount_usd),
     },
     {
       accessorKey: "status",

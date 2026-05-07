@@ -3,20 +3,13 @@
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import type { ApiClientDetail } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientDetailMockBundle } from "@/features/admin/clients/types/client-detail";
 import { getDocTypeLabel, getFullName, getGenderLabel } from "./client-directory-helpers";
 
 interface ClientDetailOverviewProps {
   client: ApiClientDetail;
   mockData: ClientDetailMockBundle;
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 function formatDate(value: string | null | undefined) {
@@ -65,7 +58,7 @@ export function ClientDetailOverview({ client, mockData }: ClientDetailOverviewP
             <CardTitle className="text-sm font-medium">Invertido</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-petroleo">{formatCurrency(mockData.totalInvested)}</div>
+            <div className="text-2xl font-bold text-petroleo">{formatBsCurrency(mockData.totalInvested, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
           </CardContent>
         </Card>
         <Card>
@@ -111,7 +104,7 @@ export function ClientDetailOverview({ client, mockData }: ClientDetailOverviewP
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm text-muted-foreground">Monto</span>
                 <span className="font-semibold text-foreground">
-                  {mockData.currentSubscription ? formatCurrency(mockData.currentSubscription.amount) : "—"}
+                  {mockData.currentSubscription ? formatBsCurrency(mockData.currentSubscription.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-3">

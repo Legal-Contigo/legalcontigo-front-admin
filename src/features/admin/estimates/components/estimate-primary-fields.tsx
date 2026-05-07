@@ -157,7 +157,7 @@ export function EstimatePrimaryFields({
           name="currency"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tasa *</FormLabel>
+              <FormLabel>Tasa de cambio *</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -176,7 +176,7 @@ export function EstimatePrimaryFields({
           name="currency_date"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Fecha tasa *</FormLabel>
+              <FormLabel>Fecha de tasa *</FormLabel>
               <FormControl>
                 <DatePicker
                   value={parseEstimateFormDate(field.value)}

@@ -23,20 +23,11 @@ import {
 } from "@/shared/components/ui/table";
 import { useInvoiceDetail } from "@/shared/hooks/use-invoices";
 import type { ApiInvoiceDetail } from "@/shared/lib/api/types";
+import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 import { InvoicePaymentDialog } from "./invoice-payment-dialog";
 
 interface InvoiceDetailPageProps {
   invoiceId: string;
-}
-
-function formatCurrency(value: string | number) {
-  const num = typeof value === "string" ? parseFloat(value) : value;
-  if (Number.isNaN(num)) return "—";
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(num);
 }
 
 function toNumber(value: string | number | null | undefined) {
@@ -115,7 +106,7 @@ function InvoiceHeader({ invoice, canPay, remainingAmount, onPay }: InvoiceHeade
         {canPay ? (
           <Button onClick={onPay} className="bg-petroleo hover:bg-petroleo/90">
             <DollarSign className="mr-2 h-4 w-4" />
-            Pagar saldo {formatCurrency(remainingAmount)}
+            Pagar saldo {formatBsCurrency(remainingAmount)}
           </Button>
         ) : null}
       </div>
@@ -131,7 +122,7 @@ function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
           <CardTitle className="text-sm font-medium text-muted-foreground">Subtotal</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold">{formatCurrency(invoice.sub_total)}</span>
+          <span className="text-xl font-bold">{formatBsCurrency(invoice.sub_total)}</span>
         </CardContent>
       </Card>
       <Card>
@@ -139,7 +130,7 @@ function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
           <CardTitle className="text-sm font-medium text-muted-foreground">Base Imponible</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold">{formatCurrency(invoice.base_amount)}</span>
+          <span className="text-xl font-bold">{formatBsCurrency(invoice.base_amount)}</span>
         </CardContent>
       </Card>
       <Card>
@@ -147,7 +138,7 @@ function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
           <CardTitle className="text-sm font-medium text-muted-foreground">Total</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold text-petroleo">{formatCurrency(invoice.total)}</span>
+          <span className="text-xl font-bold text-petroleo">{formatBsCurrency(invoice.total)}</span>
         </CardContent>
       </Card>
       <Card>
@@ -155,7 +146,7 @@ function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
           <CardTitle className="text-sm font-medium text-muted-foreground">Total a Pagar</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold text-green-600">{formatCurrency(invoice.total_to_pay)}</span>
+          <span className="text-xl font-bold text-green-600">{formatBsCurrency(invoice.total_to_pay)}</span>
         </CardContent>
       </Card>
     </div>
@@ -185,8 +176,8 @@ function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCa
             <dd className="font-mono font-medium">{invoice.nro_control ?? "Pendiente"}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Tasa del Dólar</dt>
-            <dd className="font-medium">{formatCurrency(invoice.dollar)}</dd>
+            <dt className="text-muted-foreground">Tasa de cambio</dt>
+            <dd className="font-medium">{formatExchangeRate(invoice.dollar)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Fecha de Tasa</dt>
@@ -194,7 +185,7 @@ function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCa
           </div>
           <div>
             <dt className="text-muted-foreground">Monto Exento</dt>
-            <dd className="font-medium">{formatCurrency(invoice.exempt_amount)}</dd>
+            <dd className="font-medium">{formatBsCurrency(invoice.exempt_amount)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Serie</dt>
@@ -202,11 +193,11 @@ function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCa
           </div>
           <div>
             <dt className="text-muted-foreground">Monto abonado</dt>
-            <dd className="font-medium">{formatCurrency(paidAmount)}</dd>
+            <dd className="font-medium">{formatBsCurrency(paidAmount)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Saldo pendiente</dt>
-            <dd className="font-medium">{formatCurrency(remainingAmount)}</dd>
+            <dd className="font-medium">{formatBsCurrency(remainingAmount)}</dd>
           </div>
         </dl>
       </CardContent>
@@ -244,8 +235,8 @@ function InvoiceItemsTable({ items }: { items: ApiInvoiceDetail["items"] }) {
               <TableRow key={idx}>
                 <TableCell className="font-medium">{item.description}</TableCell>
                 <TableCell className="text-right">{item.quantity}</TableCell>
-                <TableCell className="text-right">{formatCurrency(item.exempt)}</TableCell>
-                <TableCell className="text-right font-semibold">{formatCurrency(item.total)}</TableCell>
+                <TableCell className="text-right">{formatBsCurrency(item.exempt)}</TableCell>
+                <TableCell className="text-right font-semibold">{formatBsCurrency(item.total)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -277,7 +268,7 @@ function InvoiceTaxesTable({ taxes }: { taxes: ApiInvoiceDetail["taxes"] }) {
               <TableRow key={tax.id}>
                 <TableCell className="font-medium">{tax.name ?? `Impuesto #${tax.id}`}</TableCell>
                 <TableCell className="text-right">{tax.percentage}%</TableCell>
-                <TableCell className="text-right font-semibold">{formatCurrency(tax.amount)}</TableCell>
+                <TableCell className="text-right font-semibold">{formatBsCurrency(tax.amount)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -326,8 +317,8 @@ function InvoicePaymentsTable({ payments }: { payments: ApiInvoiceDetail["paymen
                   )}
                 </TableCell>
                 <TableCell className="font-mono text-sm">{payment.reference ?? "—"}</TableCell>
-                <TableCell className="text-right font-semibold">{formatCurrency(payment.amount)}</TableCell>
-                <TableCell className="text-right">{formatCurrency(payment.igtf)}</TableCell>
+                <TableCell className="text-right font-semibold">{formatBsCurrency(payment.amount)}</TableCell>
+                <TableCell className="text-right">{formatBsCurrency(payment.igtf)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

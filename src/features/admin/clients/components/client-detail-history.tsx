@@ -4,6 +4,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { PriorityBadge, StatusBadge } from "@/features/shared/components";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientDetailMockBundle, ClientPaymentMock, ClientSubscriptionSnapshotMock } from "@/features/admin/clients/types/client-detail";
 
 interface ClientDetailHistoryProps {
@@ -17,14 +18,6 @@ function formatDate(value: string | null) {
     month: "short",
     day: "numeric",
   });
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(amount);
 }
 
 function PaymentStatusBadge({ status }: { status: ClientPaymentMock["status"] }) {
@@ -75,7 +68,7 @@ export function ClientDetailHistory({ mockData }: ClientDetailHistoryProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <PaymentStatusBadge status={payment.status} />
                     <Badge className="bg-petroleo/10 text-petroleo border-petroleo/20">
-                      {formatCurrency(payment.amount)}
+                      {formatBsCurrency(payment.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                     </Badge>
                   </div>
                 </div>
@@ -125,7 +118,7 @@ export function ClientDetailHistory({ mockData }: ClientDetailHistoryProps) {
                   <div className="flex flex-wrap items-center gap-2">
                     <SubscriptionStatusBadge status={item.status} />
                     <Badge className="bg-petroleo/10 text-petroleo border-petroleo/20">
-                      {formatCurrency(item.amount)}
+                      {formatBsCurrency(item.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
                     </Badge>
                   </div>
                 </div>

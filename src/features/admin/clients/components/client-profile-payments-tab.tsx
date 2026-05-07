@@ -2,6 +2,7 @@
 
 import { DollarSign, CreditCard, Receipt } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientPaymentMock } from "@/features/admin/clients/types/client-detail";
 
 interface ClientProfilePaymentsTabProps {
@@ -10,10 +11,6 @@ interface ClientProfilePaymentsTabProps {
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" });
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 }
 
 function getStatusConfig(status: ClientPaymentMock["status"]) {
@@ -57,7 +54,7 @@ export function ClientProfilePaymentsTab({ payments }: ClientProfilePaymentsTabP
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant={config.variant}>{config.label}</Badge>
-                <span className="text-lg font-bold text-foreground">{formatCurrency(payment.amount)}</span>
+                <span className="text-lg font-bold text-foreground">{formatBsCurrency(payment.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</span>
               </div>
             </div>
           </div>

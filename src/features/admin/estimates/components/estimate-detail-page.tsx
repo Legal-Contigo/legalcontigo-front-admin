@@ -23,17 +23,10 @@ import {
 } from "@/shared/components/ui/table";
 import { useEstimateDetail } from "@/shared/hooks/use-estimates";
 import type { ApiEstimateDetail, EstimateStatus } from "@/shared/lib/api/types";
+import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 interface EstimateDetailPageProps {
   estimateId: string;
-}
-
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
 }
 
 const STATUS_MAP: Record<EstimateStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
@@ -78,21 +71,13 @@ function EstimateHeader({ estimate }: { estimate: ApiEstimateDetail }) {
 
 function EstimateSummaryCards({ estimate }: { estimate: ApiEstimateDetail }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">Monto (Bs.)</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold">{formatCurrency(estimate.amount)}</span>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">Monto (USD)</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <span className="text-xl font-bold text-petroleo">{formatCurrency(estimate.amount_usd)}</span>
+          <span className="text-xl font-bold">{formatBsCurrency(estimate.amount)}</span>
         </CardContent>
       </Card>
       <Card>
@@ -100,12 +85,12 @@ function EstimateSummaryCards({ estimate }: { estimate: ApiEstimateDetail }) {
           <CardTitle className="text-sm font-medium text-muted-foreground">Tasa de Cambio</CardTitle>
         </CardHeader>
         <CardContent>
-          <span className="text-xl font-bold">{formatCurrency(estimate.currency)}</span>
+          <span className="text-xl font-bold">{formatExchangeRate(estimate.currency)}</span>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">Fecha Tasa</CardTitle>
+          <CardTitle className="text-sm font-medium text-muted-foreground">Fecha de tasa</CardTitle>
         </CardHeader>
         <CardContent>
           <span className="text-xl font-bold">{estimate.currency_date ?? "—"}</span>
@@ -116,7 +101,7 @@ function EstimateSummaryCards({ estimate }: { estimate: ApiEstimateDetail }) {
 }
 
 function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
-  const lawyer = estimate.lawyer as { first_names?: string; last_names?: string; name?: string } | null;
+  const lawyer = estimate.lawyer;
   const lawyerName = lawyer
     ? lawyer.name ?? `${lawyer.first_names ?? ""} ${lawyer.last_names ?? ""}`.trim()
     : "—";
@@ -220,7 +205,7 @@ function EstimateItemsTable({ items }: { items: ApiEstimateDetail["items"] }) {
               <TableRow key={item.id}>
                 <TableCell className="font-medium">{item.service_name}</TableCell>
                 <TableCell className="text-right">{item.quantity}</TableCell>
-                <TableCell className="text-right font-semibold">{formatCurrency(item.amount)}</TableCell>
+                <TableCell className="text-right font-semibold">{formatBsCurrency(item.amount)}</TableCell>
                 <TableCell className="text-muted-foreground">{item.description ?? "—"}</TableCell>
               </TableRow>
             ))}

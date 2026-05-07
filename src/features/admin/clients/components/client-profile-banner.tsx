@@ -5,16 +5,13 @@ import { ArrowLeft, Briefcase, CreditCard, DollarSign } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import type { ApiClientDetail } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientDetailMockBundle } from "@/features/admin/clients/types/client-detail";
 import { getFullName, getInitials, getAvatarColor } from "./client-directory-helpers";
 
 interface ClientProfileBannerProps {
   client: ApiClientDetail;
   mockData: ClientDetailMockBundle;
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 }
 
 export function ClientProfileBanner({ client, mockData }: ClientProfileBannerProps) {
@@ -71,7 +68,7 @@ export function ClientProfileBanner({ client, mockData }: ClientProfileBannerPro
         <div className="mt-4 flex flex-wrap gap-4">
           <StatPill icon={<Briefcase className="h-3.5 w-3.5" />} label="Casos" value={String(mockData.cases.length)} />
           <StatPill icon={<CreditCard className="h-3.5 w-3.5" />} label="Pagos" value={String(mockData.payments.length)} />
-          <StatPill icon={<DollarSign className="h-3.5 w-3.5" />} label="Invertido" value={formatCurrency(mockData.totalInvested)} />
+          <StatPill icon={<DollarSign className="h-3.5 w-3.5" />} label="Invertido" value={formatBsCurrency(mockData.totalInvested, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} />
           <StatPill
             icon={<Briefcase className="h-3.5 w-3.5" />}
             label="Plan"

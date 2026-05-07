@@ -846,10 +846,17 @@ export interface CalculateInvoiceResponse {
 // ─── Estimates (Presupuestos) ─────────────────────────────────────────────────
 export type EstimateStatus = 1 | 2 | 3; // 1=Pendiente, 2=En proceso, 3=Aceptado
 
+export interface ApiEstimateLawyer {
+  id: number;
+  name?: string | null;
+  first_names?: string | null;
+  last_names?: string | null;
+}
+
 export interface ApiEstimate {
   id: number;
   code: string;
-  lawyer: string;
+  lawyer: ApiEstimateLawyer | string | null;
   currency: number;
   currency_date: string | null;
   description: string | null;
@@ -874,7 +881,7 @@ export interface ApiEstimateItem {
 export interface ApiEstimateDetail {
   id: number;
   code: string;
-  lawyer: unknown; // LawyersResource object
+  lawyer: ApiEstimateLawyer | null;
   currency: number;
   currency_date: string | null;
   description: string | null;

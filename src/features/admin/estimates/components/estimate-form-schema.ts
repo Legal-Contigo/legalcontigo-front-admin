@@ -2,6 +2,7 @@ import { parseISO } from "date-fns";
 import { z } from "zod";
 
 import type { CreateEstimateRequest } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 
 export const estimateItemSchema = z.object({
   service_id: z.number().optional(),
@@ -78,11 +79,7 @@ export function parseEstimateFormDate(value?: string | null) {
 }
 
 export function formatEstimateCurrency(value: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
+  return formatBsCurrency(value);
 }
 
 export function buildCreateEstimatePayload(values: EstimateFormValues): CreateEstimateRequest {

@@ -1,6 +1,7 @@
 import { parseISO } from "date-fns";
 import { z } from "zod";
 import type { CalculateInvoiceResponse, CreateInvoiceRequest } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 
 export const invoiceItemSchema = z.object({
   service_id: z.number({ message: "Servicio requerido" }),
@@ -207,9 +208,5 @@ export function parseInvoiceFormDate(value?: string | null) {
 }
 
 export function formatInvoiceCurrency(value: number) {
-  return new Intl.NumberFormat("es-VE", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
+  return formatBsCurrency(value);
 }

@@ -4,6 +4,7 @@ import { Mail, Phone, Calendar, IdCard, MapPin, User, Clock } from "lucide-react
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import type { ApiClientDetail } from "@/shared/lib/api/types";
+import { formatBsCurrency } from "@/shared/lib/currency";
 import type { ClientDetailMockBundle } from "@/features/admin/clients/types/client-detail";
 import { getFullName, getGenderLabel, getDocTypeLabel } from "./client-directory-helpers";
 
@@ -15,10 +16,6 @@ interface ClientProfileOverviewTabProps {
 function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "long", day: "numeric" });
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("es-VE", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 }
 
 function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
@@ -70,7 +67,7 @@ export function ClientProfileOverviewTab({ client, mockData }: ClientProfileOver
             <div className="flex items-center justify-between gap-3">
               <span className="text-sm text-muted-foreground">Monto</span>
               <span className="font-semibold text-foreground">
-                {mockData.currentSubscription ? formatCurrency(mockData.currentSubscription.amount) : "—"}
+                {mockData.currentSubscription ? formatBsCurrency(mockData.currentSubscription.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : "—"}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
@@ -121,7 +118,7 @@ export function ClientProfileOverviewTab({ client, mockData }: ClientProfileOver
                 <div key={p.id} className="relative pb-4 last:pb-0">
                   <div className="absolute -left-5 top-1.5 h-2 w-2 rounded-full bg-success ring-2 ring-card" />
                   <p className="text-xs font-semibold text-foreground">{p.concept}</p>
-                  <p className="text-[11px] text-muted-foreground">{formatCurrency(p.amount)}</p>
+                  <p className="text-[11px] text-muted-foreground">{formatBsCurrency(p.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</p>
                 </div>
               ))}
             </div>

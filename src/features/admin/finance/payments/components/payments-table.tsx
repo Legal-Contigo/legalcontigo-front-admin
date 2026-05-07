@@ -5,15 +5,11 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Pencil, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiPayment } from "@/shared/lib/api/types";
+import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 interface PaymentColumnsOptions {
   onEdit?: (payment: ApiPayment) => void;
   onDelete?: (payment: ApiPayment) => void;
-}
-
-function formatCurrency(value: string | number) {
-  const num = typeof value === "string" ? parseFloat(value) : value;
-  return new Intl.NumberFormat("es-VE", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(num);
 }
 
 function formatDate(value: string | null) {
@@ -37,9 +33,9 @@ export function getPaymentColumns({
     },
     {
       accessorKey: "amount",
-      header: "Monto",
+      header: "Monto (Bs.)",
       cell: ({ row }) => (
-        <span className="font-semibold">{formatCurrency(row.original.amount)}</span>
+        <span className="font-semibold">{formatBsCurrency(row.original.amount)}</span>
       ),
     },
     {
@@ -59,10 +55,10 @@ export function getPaymentColumns({
     },
     {
       accessorKey: "dollar",
-      header: "Tasa $",
+      header: "Tasa",
       cell: ({ row }) => {
         const v = row.original.dollar;
-        return typeof v === "number" || typeof v === "string" ? formatCurrency(v) : "—";
+        return typeof v === "number" || typeof v === "string" ? formatExchangeRate(v) : "—";
       },
     },
     {

@@ -118,7 +118,7 @@ export function CreatePaymentPage() {
                   name="amount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Monto *</FormLabel>
+                      <FormLabel>Monto (Bs.) *</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -218,7 +218,7 @@ export function CreatePaymentPage() {
                   name="dollar"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Tasa del dólar *</FormLabel>
+                      <FormLabel>Tasa de cambio *</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
@@ -241,7 +241,7 @@ export function CreatePaymentPage() {
                   name="dollar_date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Fecha tasa *</FormLabel>
+                      <FormLabel>Fecha de tasa *</FormLabel>
                       <FormControl>
                         <DatePicker
                           value={parsePaymentFormDate(field.value)}

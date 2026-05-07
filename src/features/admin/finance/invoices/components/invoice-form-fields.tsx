@@ -84,7 +84,7 @@ export function InvoicePrimaryFields({
         name="dollar"
         render={({ field }) => (
           <FormItem className="min-w-0">
-            <FormLabel>Tasa USD *</FormLabel>
+            <FormLabel>Tasa de cambio *</FormLabel>
             <FormControl>
               <Input
                 type="number"
