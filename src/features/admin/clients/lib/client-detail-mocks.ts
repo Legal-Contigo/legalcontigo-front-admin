@@ -39,7 +39,7 @@ function buildPayments(seed: number): ClientPaymentMock[] {
 
     return {
       id: `PAY-${seed}-${index + 1}`,
-      concept: index === 0 ? "Renovacion de suscripcion" : `Pago mensual ${index + 1}`,
+      concept: index === 0 ? "Abono de factura" : `Pago de servicios ${index + 1}`,
       amount,
       status,
       paidAt: addDays(baseDate, -30 * (index + 1)),
@@ -103,7 +103,7 @@ export function buildClientDetailMock(client: ApiClientDetail): ClientDetailMock
     code: client.code ?? "+58",
     address: client.address ?? `Av. Principal, Torre ${String.fromCharCode(65 + (seed % 5))}, Oficina ${10 + (seed % 40)}, Caracas`,
     assignedLawyer: lawyerNames[seed % lawyerNames.length] ?? "Sin asignar",
-    notes: "Mock temporal hasta integrar historial de pagos, suscripciones filtradas por cliente y casos asociados desde backend.",
+    notes: "Mock temporal hasta integrar historial de pagos, facturas filtradas por cliente y casos asociados desde backend.",
     totalInvested: payments.filter((payment) => payment.status === "paid").reduce((acc, payment) => acc + payment.amount, 0),
     currentSubscription: {
       id: subscriptionId,

@@ -5,12 +5,14 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import type { ApiClientDetail } from "@/shared/lib/api/types";
 import { formatBsCurrency } from "@/shared/lib/currency";
-import type { ClientDetailMockBundle } from "@/features/admin/clients/types/client-detail";
+import type { ClientDetailMockBundle, ClientInvoiceSummary } from "@/features/admin/clients/types/client-detail";
 import { getFullName, getGenderLabel, getDocTypeLabel } from "./client-directory-helpers";
 
 interface ClientProfileOverviewTabProps {
   client: ApiClientDetail;
   mockData: ClientDetailMockBundle;
+  invoiceSummary: ClientInvoiceSummary | null;
+  invoiceUnavailable: boolean;
 }
 
 function formatDate(value: string | null | undefined) {
@@ -32,7 +34,7 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
   );
 }
 
-export function ClientProfileOverviewTab({ client, mockData }: ClientProfileOverviewTabProps) {
+export function ClientProfileOverviewTab({ client, mockData, invoiceSummary, invoiceUnavailable }: ClientProfileOverviewTabProps) {
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(300px,0.7fr)]">
       {/* Left: Client file */}
@@ -53,34 +55,42 @@ export function ClientProfileOverviewTab({ client, mockData }: ClientProfileOver
         </CardContent>
       </Card>
 
-      {/* Right: Subscription + Context */}
+      {/* Right: Billing + Context */}
       <div className="space-y-5">
         <Card className="shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">Suscripción vigente</CardTitle>
+            <CardTitle className="text-base">Resumen de facturas</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">Plan</span>
-              <span className="font-semibold text-foreground">{mockData.currentSubscription?.planName ?? "Sin plan"}</span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">Monto</span>
-              <span className="font-semibold text-foreground">
-                {mockData.currentSubscription ? formatBsCurrency(mockData.currentSubscription.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : "—"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm text-muted-foreground">Vigencia</span>
-              <span className="text-right text-xs font-medium text-foreground">
-                {mockData.currentSubscription
-                  ? `${formatDate(mockData.currentSubscription.startDate)} al ${formatDate(mockData.currentSubscription.endDate)}`
-                  : "Sin fechas"}
-              </span>
-            </div>
-            <Badge className="capitalize bg-petroleo/10 text-petroleo border-petroleo/20 dark:bg-primary/15 dark:text-primary dark:border-primary/20">
-              {mockData.currentSubscription?.status ?? "sin suscripción"}
-            </Badge>
+            {invoiceUnavailable ? (
+              <p className="text-sm text-muted-foreground">No se pudieron cargar las facturas del cliente en este momento.</p>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">Última factura</span>
+                  <span className="font-semibold text-foreground">{invoiceSummary?.latestInvoice?.number ?? `#${invoiceSummary?.latestInvoice?.id ?? "—"}`}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">Monto total</span>
+                  <span className="font-semibold text-foreground">
+                    {formatBsCurrency(invoiceSummary?.totalBilled ?? 0, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">Última emisión</span>
+                  <span className="text-right text-xs font-medium text-foreground">
+                    {formatDate(invoiceSummary?.latestInvoice?.date ?? null)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm text-muted-foreground">Pendientes</span>
+                  <span className="font-semibold text-foreground">{invoiceSummary?.pendingInvoices ?? 0}</span>
+                </div>
+                <Badge className="capitalize bg-petroleo/10 text-petroleo border-petroleo/20 dark:bg-primary/15 dark:text-primary dark:border-primary/20">
+                  {invoiceSummary?.latestInvoice?.status ?? "sin facturas"}
+                </Badge>
+              </>
+            )}
           </CardContent>
         </Card>
 

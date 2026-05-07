@@ -1,4 +1,5 @@
 import type { CaseStatus, CaseSubject, Priority } from "@/shared/lib/types";
+import type { ApiInvoice } from "@/shared/lib/api/types";
 
 export type ClientPaymentStatus = "paid" | "pending" | "refunded";
 export type ClientSubscriptionStatus = "activa" | "vencida" | "cancelada" | "pendiente";
@@ -49,4 +50,11 @@ export interface ClientDetailMockBundle {
   payments: ClientPaymentMock[];
   cases: ClientCaseHistoryMock[];
   subscriptionHistory: ClientSubscriptionSnapshotMock[];
+}
+
+export interface ClientInvoiceSummary {
+  totalInvoices: number;
+  totalBilled: number;
+  pendingInvoices: number;
+  latestInvoice: ApiInvoice | null;
 }

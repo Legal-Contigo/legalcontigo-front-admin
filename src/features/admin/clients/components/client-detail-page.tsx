@@ -4,13 +4,14 @@ import Link from "next/link";
 import { UserRoundSearch } from "lucide-react";
 import { buildClientDetailMock } from "@/features/admin/clients/lib/client-detail-mocks";
 import { mapApiPriorityToUi, mapApiStatusToUi, mapApiSubjectToUi } from "@/features/admin/cases/lib/case-api-mappers";
-import type { ClientCaseHistoryMock } from "@/features/admin/clients/types/client-detail";
+import type { ClientCaseHistoryMock, ClientInvoiceSummary } from "@/features/admin/clients/types/client-detail";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useCasesList } from "@/shared/hooks/use-cases";
+import { useInvoicesList } from "@/shared/hooks/use-invoices";
 import { useClientDetail } from "@/shared/hooks/use-clients";
-import type { ApiCaseListItem } from "@/shared/lib/api/types";
+import type { ApiCaseListItem, ApiInvoice } from "@/shared/lib/api/types";
 import { ClientProfileBanner } from "./client-profile-banner";
 import { ClientProfileTabs } from "./client-profile-tabs";
 
@@ -49,19 +50,51 @@ function mapClientCases(items: ApiCaseListItem[]): ClientCaseHistoryMock[] {
   }));
 }
 
+function toNumber(value: string | number) {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function getInvoiceDateValue(invoice: ApiInvoice) {
+  return new Date(invoice.date).getTime();
+}
+
+function buildInvoiceSummary(invoices: ApiInvoice[]): ClientInvoiceSummary {
+  const latestInvoice = invoices.reduce<ApiInvoice | null>((latest, invoice) => {
+    if (!latest) return invoice;
+    return getInvoiceDateValue(invoice) > getInvoiceDateValue(latest) ? invoice : latest;
+  }, null);
+
+  return {
+    totalInvoices: invoices.length,
+    totalBilled: invoices.reduce((total, invoice) => total + toNumber(invoice.total), 0),
+    pendingInvoices: invoices.filter((invoice) => invoice.status === "Pendiente").length,
+    latestInvoice,
+  };
+}
+
 export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
   const { data, isLoading, error } = useClientDetail(clientId);
   const clientIdNumber = Number(clientId);
+  const clientFilter = Number.isNaN(clientIdNumber) ? undefined : clientIdNumber;
   const {
     data: clientCasesResponse,
     isLoading: clientCasesLoading,
     error: clientCasesError,
   } = useCasesList({
-    client_id: Number.isNaN(clientIdNumber) ? undefined : clientIdNumber,
+    client_id: clientFilter,
+    per_page: 100,
+  });
+  const {
+    data: clientInvoicesResponse,
+    isLoading: clientInvoicesLoading,
+    error: clientInvoicesError,
+  } = useInvoicesList({
+    client_id: clientFilter,
     per_page: 100,
   });
 
-  if (isLoading) {
+  if (isLoading || clientInvoicesLoading) {
     return <ClientDetailSkeleton />;
   }
 
@@ -89,19 +122,38 @@ export function ClientDetailPage({ clientId }: ClientDetailPageProps) {
   const client = data.data;
   const baseMockData = buildClientDetailMock(client);
   const clientCases = mapClientCases(clientCasesResponse?.data ?? []);
+  const clientInvoices = [...(clientInvoicesResponse?.data ?? [])].sort(
+    (left, right) => getInvoiceDateValue(right) - getInvoiceDateValue(left),
+  );
   const hasResolvedClientCases = !clientCasesLoading && !clientCasesError;
+  const hasResolvedClientInvoices = !clientInvoicesError && !!clientInvoicesResponse;
+  const invoiceSummary = hasResolvedClientInvoices ? buildInvoiceSummary(clientInvoices) : null;
+  const notes = [
+    hasResolvedClientCases ? "Casos obtenidos desde backend." : "Casos asociados aun en mock temporal.",
+    hasResolvedClientInvoices ? "Facturas obtenidas desde backend." : "La consulta de facturas por cliente no estuvo disponible en este momento.",
+    "Pagos y contexto complementario siguen en mock temporal.",
+  ].join(" ");
   const mockData = {
     ...baseMockData,
     cases: hasResolvedClientCases ? clientCases : baseMockData.cases,
-    notes: hasResolvedClientCases
-      ? "Casos obtenidos desde backend. Pagos, suscripciones y contexto complementario siguen en mock temporal."
-      : baseMockData.notes,
+    notes,
   };
 
   return (
     <div className="space-y-2">
-      <ClientProfileBanner client={client} mockData={mockData} />
-      <ClientProfileTabs client={client} mockData={mockData} />
+      <ClientProfileBanner
+        client={client}
+        mockData={mockData}
+        invoiceSummary={invoiceSummary}
+        invoiceUnavailable={!hasResolvedClientInvoices}
+      />
+      <ClientProfileTabs
+        client={client}
+        mockData={mockData}
+        invoices={clientInvoices}
+        invoiceSummary={invoiceSummary}
+        invoiceUnavailable={!hasResolvedClientInvoices}
+      />
     </div>
   );
 }

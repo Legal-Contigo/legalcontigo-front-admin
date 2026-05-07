@@ -1,23 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Briefcase, CreditCard, DollarSign } from "lucide-react";
+import { ArrowLeft, Briefcase, CreditCard, DollarSign, Receipt } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import type { ApiClientDetail } from "@/shared/lib/api/types";
 import { formatBsCurrency } from "@/shared/lib/currency";
-import type { ClientDetailMockBundle } from "@/features/admin/clients/types/client-detail";
+import type { ClientDetailMockBundle, ClientInvoiceSummary } from "@/features/admin/clients/types/client-detail";
 import { getFullName, getInitials, getAvatarColor } from "./client-directory-helpers";
 
 interface ClientProfileBannerProps {
   client: ApiClientDetail;
   mockData: ClientDetailMockBundle;
+  invoiceSummary: ClientInvoiceSummary | null;
+  invoiceUnavailable: boolean;
 }
 
-export function ClientProfileBanner({ client, mockData }: ClientProfileBannerProps) {
+export function ClientProfileBanner({ client, mockData, invoiceSummary, invoiceUnavailable }: ClientProfileBannerProps) {
   const fullName = getFullName(client);
   const initials = getInitials(client);
   const color = getAvatarColor(fullName);
+  const latestInvoiceLabel = invoiceUnavailable
+    ? "facturas no disponibles"
+    : invoiceSummary?.latestInvoice?.status ?? "sin facturas";
+  const totalInvoicesLabel = invoiceUnavailable ? "—" : String(invoiceSummary?.totalInvoices ?? 0);
+  const totalBilledLabel = invoiceUnavailable
+    ? "—"
+    : formatBsCurrency(invoiceSummary?.totalBilled ?? 0, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
   return (
     <div className="space-y-0">
@@ -60,7 +69,7 @@ export function ClientProfileBanner({ client, mockData }: ClientProfileBannerPro
             <p className="text-sm text-muted-foreground">{client.email}</p>
           </div>
           <Badge variant="outline" className="w-fit capitalize">
-            {mockData.currentSubscription?.status ?? "sin suscripción"}
+            {latestInvoiceLabel}
           </Badge>
         </div>
 
@@ -68,12 +77,12 @@ export function ClientProfileBanner({ client, mockData }: ClientProfileBannerPro
         <div className="mt-4 flex flex-wrap gap-4">
           <StatPill icon={<Briefcase className="h-3.5 w-3.5" />} label="Casos" value={String(mockData.cases.length)} />
           <StatPill icon={<CreditCard className="h-3.5 w-3.5" />} label="Pagos" value={String(mockData.payments.length)} />
-          <StatPill icon={<DollarSign className="h-3.5 w-3.5" />} label="Invertido" value={formatBsCurrency(mockData.totalInvested, { minimumFractionDigits: 0, maximumFractionDigits: 0 })} />
           <StatPill
-            icon={<Briefcase className="h-3.5 w-3.5" />}
-            label="Plan"
-            value={mockData.currentSubscription?.planName ?? "Sin plan"}
+            icon={<Receipt className="h-3.5 w-3.5" />}
+            label="Facturas"
+            value={totalInvoicesLabel}
           />
+          <StatPill icon={<DollarSign className="h-3.5 w-3.5" />} label="Facturado" value={totalBilledLabel} />
         </div>
       </div>
     </div>
