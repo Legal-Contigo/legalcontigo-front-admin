@@ -51,6 +51,15 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import Image from "next/image";
+import Link from "next/link";
+import {
+  canAccessAdminPortal,
+  canAccessClientPortal,
+  canAccessLawyerPortal,
+  canManageAdminUsers,
+  getDefaultRouteForRole,
+  getRoleLabel,
+} from "@/shared/lib/roles";
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user: User;
@@ -58,11 +67,10 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const pathname = usePathname();
-  const isAdmin = user.role === "master" || user.role === "admin";
-  const hasNoRole = user.role === "sin_rol";
-  // Con sin_rol mostramos ambos paneles para el MVP
-  const showAdmin = isAdmin || hasNoRole;
-  const showLawyer = !isAdmin || hasNoRole;
+  const defaultRoute = getDefaultRouteForRole(user.role);
+  const showAdmin = canAccessAdminPortal(user.role);
+  const showLawyer = canAccessLawyerPortal(user.role);
+  const showClient = canAccessClientPortal(user.role);
 
   const adminNavItems = [
     {
@@ -108,10 +116,14 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
           title: "Abogados",
           url: "/admin/persons/lawyers",
         },
-        {
-          title: "Usuarios",
-          url: "/admin/persons/users",
-        },
+        ...(canManageAdminUsers(user.role)
+          ? [
+              {
+                title: "Usuarios",
+                url: "/admin/persons/users",
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -197,13 +209,22 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     },
   ];
 
+  const clientNavItems = [
+    {
+      title: "Mi Portal",
+      url: "/client",
+      icon: Home,
+      isActive: pathname === "/client",
+    },
+  ];
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <a href={showAdmin ? "/admin/dashboard" : "/lawyer/cases"}>
+              <Link href={defaultRoute}>
                 <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg overflow-hidden">
                   <Image
                     src="/isotipo.png"
@@ -219,7 +240,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                     Contigo
                   </span>
                 </div>
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -265,9 +286,9 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                                       : pathname === subItem.url
                                   }
                                 >
-                                  <a href={subItem.url}>
+                                  <Link href={subItem.url}>
                                     <span>{subItem.title}</span>
-                                  </a>
+                                  </Link>
                                 </SidebarMenuSubButton>
                               </SidebarMenuSubItem>
                             ))}
@@ -282,12 +303,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                         isActive={item.isActive}
                         tooltip={item.title}
                       >
-                        <a href={item.url}>
+                        <Link href={item.url}>
                           <item.icon
                             className={item.isActive ? "text-gold" : ""}
                           />
                           <span>{item.title}</span>
-                        </a>
+                        </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ),
@@ -311,12 +332,40 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                       isActive={item.isActive}
                       tooltip={item.title}
                     >
-                      <a href={item.url}>
+                      <Link href={item.url}>
                         <item.icon
                           className={item.isActive ? "text-gold" : ""}
                         />
                         <span>{item.title}</span>
-                      </a>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
+        {showClient && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 font-semibold">
+              Portal Cliente
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {clientNavItems.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={item.isActive}
+                      tooltip={item.title}
+                    >
+                      <Link href={item.url}>
+                        <item.icon
+                          className={item.isActive ? "text-gold" : ""}
+                        />
+                        <span>{item.title}</span>
+                      </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -374,9 +423,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                       {user.name}
                     </span>
                     <span className="truncate text-xs text-sidebar-foreground/60 capitalize">
-                      {user.role === "sin_rol"
-                        ? "MVP — Todos los roles"
-                        : user.role}
+                      {getRoleLabel(user.role)}
                     </span>
                   </div>
                 </SidebarMenuButton>

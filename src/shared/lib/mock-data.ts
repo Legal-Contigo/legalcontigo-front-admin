@@ -1,14 +1,14 @@
 // Mock data for LegalContigo platform
 // Clientes y abogados basados en datos reales de la API del backend.
 // Los assigneeId corresponden a IDs reales de abogados en /api/lawyers.
-import { Case, User, Activity, CaseStatus, Priority } from "./types";
+import { Case, User, Activity, CaseStatus } from "./types";
 
 export const mockUsers: User[] = [
   {
     id: "1",
     email: "admin@legalcontigo.com",
     name: "Test Admin",
-    role: "admin",
+    role: "super-admin",
     avatar: "/avatars/admin.jpg",
   },
   {

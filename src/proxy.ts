@@ -1,9 +1,18 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/shared/lib/auth";
+import {
+    canAccessAdminPortal,
+    canAccessClientPortal,
+    canAccessLawyerPortal,
+    canManageAdminUsers,
+    getDefaultRouteForRole,
+} from "@/shared/lib/roles";
 
 export default auth((req) => {
     const { nextUrl } = req;
     const session = req.auth;
+    const userRole = session?.user?.role;
+    const defaultRoute = getDefaultRouteForRole(userRole);
 
     // Verificar si la sesión existe Y el token del backend es válido.
     // Si el JWT callback detectó que el token expiró, session.error será "TokenExpired".
@@ -34,32 +43,38 @@ export default auth((req) => {
 
     // Logged in on login page → redirect to dashboard
     if (isLoggedIn && isPublicRoute) {
-        // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
-        // if (userRole === "abogado") {
-        //     return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
-        // }
-        return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
+        return NextResponse.redirect(new URL(defaultRoute, nextUrl));
     }
 
-    // Role-based route protection — DESHABILITADO temporalmente
-    // El backend de prueba no devuelve roles, así que desactivamos para evitar
-    // redirect loops. Restaurar cuando roles estén disponibles.
-    // if (isLoggedIn && !hasNoRole(userRole)) {
-    //     if (isAdminRole(userRole) && nextUrl.pathname.startsWith("/lawyer")) {
-    //         return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
-    //     }
-    //     if (userRole === "abogado" && nextUrl.pathname.startsWith("/admin")) {
-    //         return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
-    //     }
-    // }
+    if (isLoggedIn) {
+        if (nextUrl.pathname === "/role-pending" && userRole !== "sin_rol") {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/admin/persons/users") && !canManageAdminUsers(userRole)) {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/admin") && !canAccessAdminPortal(userRole)) {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/lawyer") && !canAccessLawyerPortal(userRole)) {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/client") && !canAccessClientPortal(userRole)) {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (userRole === "sin_rol" && nextUrl.pathname !== "/role-pending") {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+    }
 
     // Redirect root
     if (isLoggedIn && nextUrl.pathname === "/") {
-        // TODO: Restaurar distinción por rol cuando el backend devuelva roles reales
-        // if (userRole === "abogado") {
-        //     return NextResponse.redirect(new URL("/lawyer/cases", nextUrl));
-        // }
-        return NextResponse.redirect(new URL("/admin/dashboard", nextUrl));
+        return NextResponse.redirect(new URL(defaultRoute, nextUrl));
     }
 
     return NextResponse.next();

@@ -30,9 +30,8 @@ import {
     AlertTriangle,
     CheckCircle2,
     ArrowRight,
-    Clock,
 } from "lucide-react";
-import { format, formatDistanceToNow } from "date-fns";
+import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
 export default function LawyerCasesPage() {
@@ -41,7 +40,6 @@ export default function LawyerCasesPage() {
     const userRole = session?.user?.role;
 
     const { cases } = useLawyerCases(userId, userRole);
-    const isAdminDemo = userRole === "admin" || userRole === "sin_rol";
     const [filter, setFilter] = React.useState("active");
 
     const activeCases = cases.filter((c) => c.status !== "finalizado");
@@ -71,10 +69,7 @@ export default function LawyerCasesPage() {
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Mis Casos</h1>
                         <p className="text-xs sm:text-sm text-muted-foreground">
-                            {isAdminDemo
-                                ? "Vista de demostración — todos los casos asignados del equipo"
-                                : "Historial de todos tus casos asignados"
-                            }
+                            Historial de todos tus casos asignados
                         </p>
                     </div>
                 </div>

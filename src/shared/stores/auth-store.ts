@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { UserRole } from "@/shared/lib/types";
+import type { UserRole, UserRoleData } from "@/shared/lib/types";
 
 // ─── Tipos del store ──────────────────────────────────────────────────────────
 
@@ -9,6 +9,7 @@ interface AuthUser {
   name: string;
   email: string;
   role: UserRole;
+  roles?: UserRoleData[];
   avatar?: string;
 }
 

@@ -116,14 +116,12 @@ export const useCasesStore = create<CasesState>()(
       getLawyers: () => get().users.filter((u) => u.role === "abogado"),
 
       getLawyerById: (id) =>
-        get().users.find(
-          (u) => u.id === id && (u.role === "abogado" || u.role === "master")
-        ),
+        get().users.find((u) => u.id === id && u.role === "abogado"),
 
       getOnDutyLawyers: () =>
         get().users.filter((u) => u.role === "abogado" && u.onDuty),
 
-      getMasters: () => get().users.filter((u) => u.role === "master"),
+      getMasters: () => get().users.filter((u) => u.role === "super-admin"),
 
       // ─── Mutaciones (Admin) ───────────────────────────────────────────────
 

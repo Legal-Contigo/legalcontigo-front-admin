@@ -63,6 +63,7 @@ export function useAuthSync() {
         name: session.user.name ?? "",
         email: session.user.email ?? "",
         role: session.user.role,
+        roles: session.user.roles,
         avatar: session.user.avatar,
       });
 

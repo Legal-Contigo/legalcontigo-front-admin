@@ -8,9 +8,9 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/shared/componen
 import { Separator } from "@/shared/components/ui/separator";
 import { Button } from "@/shared/components/ui/button";
 import { Bell } from "lucide-react";
-import { NewCaseButton } from "@/shared/components/new-case-button";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { getSidebarDefaultOpen, SIDEBAR_COOKIE_NAME } from "@/shared/lib/sidebar-state";
+import { canAccessAdminPortal, getDefaultRouteForRole } from "@/shared/lib/roles";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -33,11 +33,9 @@ export default async function AdminLayout({
         redirect("/login");
     }
 
-    // Nota: No bloqueamos por rol mientras el backend no asigne roles.
-    // Cuando roles estén listos, descomentar:
-    // if (session.user.role !== "master" && session.user.role !== "admin") {
-    //     redirect("/login");
-    // }
+    if (!canAccessAdminPortal(session.user.role)) {
+        redirect(getDefaultRouteForRole(session.user.role));
+    }
 
     return (
         <SessionProvider session={session}>

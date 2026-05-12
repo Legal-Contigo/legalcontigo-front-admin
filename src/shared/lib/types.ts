@@ -1,6 +1,17 @@
 // Type definitions for LegalContigo platform
 
-export type UserRole = "master" | "admin" | "abogado" | "sin_rol";
+export type UserRole =
+    | "super-admin"
+    | "usuario"
+    | "abogado"
+    | "cliente"
+    | "sin_rol";
+
+export interface UserRoleData {
+    id: string | number;
+    name: UserRole;
+    color?: string | null;
+}
 
 export type CaseStatus =
     | "por_asignar"        // 1 - Nuevo caso, esperando triaje y asignación
@@ -30,6 +41,7 @@ export interface User {
     email: string;
     name: string;
     role: UserRole;
+    roles?: UserRoleData[];
     avatar?: string;
     onDuty?: boolean; // Si el abogado está "En Guardia"
     specialties?: CaseSubject[];
@@ -70,5 +82,6 @@ export interface SessionUser {
     email: string;
     name: string;
     role: UserRole;
+    roles?: UserRoleData[];
     avatar?: string;
 }

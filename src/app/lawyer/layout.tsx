@@ -16,6 +16,7 @@ import {
 } from "@/shared/components/ui/breadcrumb"
 import { ThemeToggle } from "@/shared/components/theme-toggle"
 import { getSidebarDefaultOpen, SIDEBAR_COOKIE_NAME } from "@/shared/lib/sidebar-state"
+import { canAccessLawyerPortal, getDefaultRouteForRole } from "@/shared/lib/roles"
 
 export default async function LawyerLayout({
     children,
@@ -30,11 +31,9 @@ export default async function LawyerLayout({
         redirect("/login");
     }
 
-    // Nota: No bloqueamos por rol mientras el backend no asigne roles.
-    // Cuando roles estén listos, descomentar:
-    // if (session.user.role !== "abogado") {
-    //     redirect("/login");
-    // }
+    if (!canAccessLawyerPortal(session.user.role)) {
+        redirect(getDefaultRouteForRole(session.user.role));
+    }
 
     return (
         <SessionProvider session={session}>
