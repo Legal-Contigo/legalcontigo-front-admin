@@ -2,7 +2,6 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import type { ApiInvoice, ApiClientDetail } from "@/shared/lib/api/types";
-import type { ApiClientDetail } from "@/shared/lib/api/types";
 import type { ClientDetailMockBundle, ClientInvoiceSummary } from "@/features/admin/clients/types/client-detail";
 import { ClientProfileOverviewTab } from "./client-profile-overview-tab";
 import { ClientProfileCasesTab } from "./client-profile-cases-tab";
