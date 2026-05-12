@@ -54,6 +54,9 @@ export default function AdminLawyersPage() {
   const columns = React.useMemo(
     () =>
       getLawyerColumns({
+        onView: (lawyer) => {
+          router.push(`/admin/persons/lawyers/${lawyer.id}`);
+        },
         onEdit: (lawyer) => {
           toast.info(
             `Edición de abogado: funcionalidad mock — El backend aún no implementa PUT /lawyers/${lawyer.id}`,
@@ -61,7 +64,7 @@ export default function AdminLawyersPage() {
         },
         onDelete: (lawyer) => setDeleteTarget(lawyer),
       }),
-    [],
+    [router],
   );
 
   function handleDelete() {

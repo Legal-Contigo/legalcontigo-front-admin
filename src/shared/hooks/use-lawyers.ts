@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getLawyers,
+  getLawyer,
+  getLawyerCaseHistory,
   createLawyer,
   updateLawyer,
   deleteLawyer,
@@ -19,6 +21,22 @@ export function useLawyers(params?: PaginationParams) {
   return useQuery({
     queryKey: queryKeys.lawyers.list(params),
     queryFn: () => getLawyers(params),
+  });
+}
+
+export function useLawyerDetail(id: string | number) {
+  return useQuery({
+    queryKey: queryKeys.lawyers.detail(id),
+    queryFn: () => getLawyer(id),
+    enabled: Boolean(id),
+  });
+}
+
+export function useLawyerCaseHistory(id: string | number) {
+  return useQuery({
+    queryKey: queryKeys.lawyers.caseHistory(id),
+    queryFn: () => getLawyerCaseHistory(id),
+    enabled: Boolean(id),
   });
 }
 

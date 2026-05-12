@@ -3,6 +3,8 @@ import type {
   PaginatedResponse,
   MutationResponse,
   ApiLawyer,
+  ApiLawyerCaseHistory,
+  ApiLawyerDetail,
   CreateLawyerRequest,
   PaginationParams,
 } from "./types";
@@ -17,6 +19,18 @@ export async function createLawyer(
   data: CreateLawyerRequest,
 ): Promise<MutationResponse> {
   return apiClient.post<MutationResponse>("/lawyers", data);
+}
+
+export async function getLawyer(
+  id: string | number,
+): Promise<{ data: ApiLawyerDetail; message: string }> {
+  return apiClient.get<{ data: ApiLawyerDetail; message: string }>(`/lawyers/${id}`);
+}
+
+export async function getLawyerCaseHistory(
+  id: string | number,
+): Promise<{ data: ApiLawyerCaseHistory[]; message: string }> {
+  return apiClient.get<{ data: ApiLawyerCaseHistory[]; message: string }>(`/lawyers/${id}/cases`);
 }
 
 // NOTA: PUT /lawyers/{id} devuelve 403 (falta permiso/rol en backend).

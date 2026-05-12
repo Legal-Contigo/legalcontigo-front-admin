@@ -284,6 +284,42 @@ export interface ApiLawyer {
   code_inpre: string;
 }
 
+export interface ApiLawyerAvailability {
+  id: number;
+  day: string;
+  since: string;
+  until: string;
+}
+
+export interface ApiLawyerSubject {
+  id: number;
+  name: string;
+}
+
+export interface ApiLawyerDetail extends ApiLawyer {
+  user_id: number;
+  availabilities: ApiLawyerAvailability[];
+  subjects: ApiLawyerSubject[];
+}
+
+export interface ApiLawyerCaseHistory {
+  id: number;
+  case: {
+    id: number;
+    code: string | null;
+  };
+  lawyer: {
+    id: number;
+    code_inpre: string | null;
+    name: string | null;
+  };
+  since: string | null;
+  until: string | null;
+  observations: string | null;
+  created_by: string | null;
+  created_at: string | null;
+}
+
 export interface CreateLawyerRequest {
   name: string;
   second_name?: string | null;

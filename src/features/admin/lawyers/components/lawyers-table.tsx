@@ -2,11 +2,12 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiLawyer } from "@/shared/lib/api/types";
 
 interface LawyerColumnsOptions {
+  onView?: (lawyer: ApiLawyer) => void;
   onEdit?: (lawyer: ApiLawyer) => void;
   onDelete?: (lawyer: ApiLawyer) => void;
 }
@@ -21,6 +22,7 @@ const neutralBadgeClass =
   "border shadow-sm bg-card/95 text-card-foreground border-border/80 dark:bg-card/90 dark:text-card-foreground dark:border-border";
 
 export function getLawyerColumns({
+  onView,
   onEdit,
   onDelete,
 }: LawyerColumnsOptions = {}): ColumnDef<ApiLawyer>[] {
@@ -95,6 +97,12 @@ export function getLawyerColumns({
       cell: ({ row }) => (
         <TableRowActions
           actions={[
+            {
+              label: "Ver detalle",
+              icon: Eye,
+              onClick: () => onView?.(row.original),
+              disabled: !onView,
+            },
             {
               label: "Editar",
               icon: Pencil,

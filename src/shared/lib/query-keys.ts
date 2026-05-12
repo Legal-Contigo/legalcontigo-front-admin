@@ -79,6 +79,8 @@ export const queryKeys = {
       [...queryKeys.lawyers.lists(), params ?? {}] as const,
     detail: (id: string | number) =>
       [...queryKeys.lawyers.all, "detail", id] as const,
+    caseHistory: (id: string | number) =>
+      [...queryKeys.lawyers.all, "case-history", id] as const,
   },
 
   // ─── Guards ───────────────────────────────────────────────
