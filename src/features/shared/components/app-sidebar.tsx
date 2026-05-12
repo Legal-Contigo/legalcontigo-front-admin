@@ -200,21 +200,67 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
   const lawyerNavItems = [
     {
-      title: "Mis Casos",
+      title: "Casos",
       url: "/lawyer/cases",
       icon: Briefcase,
-      isActive:
-        pathname.startsWith("/lawyer/cases") ||
-        pathname === "/lawyer/dashboard",
+      isActive: pathname.startsWith("/lawyer/cases") || pathname === "/lawyer/dashboard",
+      items: [
+        {
+          title: "Activos",
+          url: "/lawyer/cases",
+          isActive:
+            pathname === "/lawyer/cases" ||
+            pathname === "/lawyer/dashboard" ||
+            pathname.startsWith("/lawyer/cases/"),
+        },
+        {
+          title: "Historial",
+          url: "/lawyer/history",
+          isActive: pathname === "/lawyer/history",
+        },
+      ],
+    },
+    {
+      title: "Presupuestos",
+      url: "/lawyer/estimates",
+      icon: DollarSign,
+      isActive: pathname.startsWith("/lawyer/estimates"),
     },
   ];
 
   const clientNavItems = [
     {
-      title: "Mi Portal",
-      url: "/client",
-      icon: Home,
-      isActive: pathname === "/client",
+      title: "Casos",
+      url: "/client/cases",
+      icon: Briefcase,
+      isActive: pathname.startsWith("/client/cases") || pathname === "/client",
+      items: [
+        {
+          title: "Bandeja",
+          url: "/client/cases",
+          isActive:
+            pathname === "/client" ||
+            pathname === "/client/cases" ||
+            (pathname.startsWith("/client/cases/") &&
+              !pathname.startsWith("/client/cases/new")),
+        },
+        {
+          title: "Historial",
+          url: "/client/history",
+          isActive: pathname === "/client/history",
+        },
+        {
+          title: "Nueva solicitud",
+          url: "/client/cases/new",
+          isActive: pathname === "/client/cases/new",
+        },
+      ],
+    },
+    {
+      title: "Finanzas",
+      url: "/client/billing",
+      icon: DollarSign,
+      isActive: pathname.startsWith("/client/billing"),
     },
   ];
 
@@ -353,22 +399,59 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {clientNavItems.map((item) => (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
+                {clientNavItems.map((item) =>
+                  item.items ? (
+                    <Collapsible
+                      key={item.title}
                       asChild
-                      isActive={item.isActive}
-                      tooltip={item.title}
+                      defaultOpen={item.isActive}
+                      className="group/collapsible"
                     >
-                      <Link href={item.url}>
-                        <item.icon
-                          className={item.isActive ? "text-gold" : ""}
-                        />
-                        <span>{item.title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                      <SidebarMenuItem>
+                        <CollapsibleTrigger asChild>
+                          <SidebarMenuButton
+                            tooltip={item.title}
+                            isActive={item.isActive}
+                          >
+                            <item.icon
+                              className={item.isActive ? "text-gold" : ""}
+                            />
+                            <span>{item.title}</span>
+                            <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                          </SidebarMenuButton>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                          <SidebarMenuSub>
+                            {item.items.map((subItem) => (
+                              <SidebarMenuSubItem key={subItem.title}>
+                                <SidebarMenuSubButton asChild isActive={subItem.isActive}>
+                                  <Link href={subItem.url}>
+                                    <span>{subItem.title}</span>
+                                  </Link>
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            ))}
+                          </SidebarMenuSub>
+                        </CollapsibleContent>
+                      </SidebarMenuItem>
+                    </Collapsible>
+                  ) : (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={item.isActive}
+                        tooltip={item.title}
+                      >
+                        <Link href={item.url}>
+                          <item.icon
+                            className={item.isActive ? "text-gold" : ""}
+                          />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ),
+                )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

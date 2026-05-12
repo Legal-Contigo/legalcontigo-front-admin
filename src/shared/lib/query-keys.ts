@@ -28,6 +28,45 @@ export const queryKeys = {
     verify: () => [...queryKeys.auth.all, "verify"] as const,
   },
 
+  // ─── Client Portal ────────────────────────────────────────
+  client: {
+    all: ["client"] as const,
+    cases: {
+      all: ["client", "cases"] as const,
+      list: (params?: PaginationParams) =>
+        [...queryKeys.client.cases.all, "list", params ?? {}] as const,
+      history: (params?: PaginationParams) =>
+        [...queryKeys.client.cases.all, "history", params ?? {}] as const,
+    },
+    billing: {
+      all: ["client", "billing"] as const,
+      estimates: (params?: PaginationParams) =>
+        [...queryKeys.client.billing.all, "estimates", params ?? {}] as const,
+      invoices: (params?: PaginationParams) =>
+        [...queryKeys.client.billing.all, "invoices", params ?? {}] as const,
+    },
+    account: {
+      stats: () => [...queryKeys.client.all, "account", "stats"] as const,
+    },
+  },
+
+  // ─── Lawyer Portal ───────────────────────────────────────
+  lawyer: {
+    all: ["lawyer"] as const,
+    cases: {
+      all: ["lawyer", "cases"] as const,
+      list: (params?: PaginationParams) =>
+        [...queryKeys.lawyer.cases.all, "list", params ?? {}] as const,
+      history: (params?: PaginationParams) =>
+        [...queryKeys.lawyer.cases.all, "history", params ?? {}] as const,
+    },
+    billing: {
+      all: ["lawyer", "billing"] as const,
+      estimates: (params?: PaginationParams) =>
+        [...queryKeys.lawyer.billing.all, "estimates", params ?? {}] as const,
+    },
+  },
+
   // ─── Cases ────────────────────────────────────────────────
   cases: {
     all: ["cases"] as const,

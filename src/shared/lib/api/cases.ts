@@ -4,12 +4,15 @@ import type {
   ApiCaseDetail,
   ApiCaseLawyerHistory,
   ApiCaseListItem,
+  ApiPortalCaseListItem,
   ApiCasesStats,
   ApiCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
   ChangeCaseStatusRequestApi,
+  CreateCaseRequestApi,
   CasesListParams,
+  PortalCasesParams,
   PaginatedResponse,
   UpdateCaseRequestApi,
 } from "./types";
@@ -19,6 +22,51 @@ export async function getCases(
 ): Promise<PaginatedResponse<ApiCaseListItem>> {
   return apiClient.get<PaginatedResponse<ApiCaseListItem>>(
     "/cases",
+    params as Record<string, unknown>,
+  );
+}
+
+export async function getClientCases(
+  params?: PortalCasesParams,
+): Promise<PaginatedResponse<ApiPortalCaseListItem>> {
+  return apiClient.get<PaginatedResponse<ApiPortalCaseListItem>>(
+    "/client/cases",
+    params as Record<string, unknown>,
+  );
+}
+
+export async function getClientCaseHistory(
+  params?: PortalCasesParams,
+): Promise<PaginatedResponse<ApiPortalCaseListItem>> {
+  return apiClient.get<PaginatedResponse<ApiPortalCaseListItem>>(
+    "/client/cases/history",
+    params as Record<string, unknown>,
+  );
+}
+
+export async function createCase(
+  data: CreateCaseRequestApi,
+): Promise<{ data: ApiCaseDetail; message: string | null }> {
+  return apiClient.post<{ data: ApiCaseDetail; message: string | null }>(
+    "/cases",
+    data,
+  );
+}
+
+export async function getLawyerCases(
+  params?: PortalCasesParams,
+): Promise<PaginatedResponse<ApiPortalCaseListItem>> {
+  return apiClient.get<PaginatedResponse<ApiPortalCaseListItem>>(
+    "/lawyer/cases",
+    params as Record<string, unknown>,
+  );
+}
+
+export async function getLawyerCaseHistory(
+  params?: PortalCasesParams,
+): Promise<PaginatedResponse<ApiPortalCaseListItem>> {
+  return apiClient.get<PaginatedResponse<ApiPortalCaseListItem>>(
+    "/lawyer/cases/history",
     params as Record<string, unknown>,
   );
 }

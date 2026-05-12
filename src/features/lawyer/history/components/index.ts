@@ -1,0 +1,1 @@
+export { LawyerHistoryPage } from "./lawyer-history-page";

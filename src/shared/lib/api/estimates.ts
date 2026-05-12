@@ -5,10 +5,19 @@ import type {
   ApiEstimateDetail,
   CreateEstimateRequest,
   EstimatesParams,
+  PaginationParams,
 } from "./types";
 
 export async function getEstimates(params?: EstimatesParams) {
   return apiClient.get<PaginatedResponse<ApiEstimate>>("/estimates", params as Record<string, unknown>);
+}
+
+export async function getClientEstimates(params?: PaginationParams) {
+  return apiClient.get<PaginatedResponse<ApiEstimate>>("/client/estimates", params as Record<string, unknown>);
+}
+
+export async function getLawyerEstimates(params?: PaginationParams) {
+  return apiClient.get<PaginatedResponse<ApiEstimate>>("/lawyer/estimates", params as Record<string, unknown>);
 }
 
 export async function getEstimate(id: string | number) {

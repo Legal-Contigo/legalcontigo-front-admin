@@ -28,6 +28,8 @@ import { InvoicePaymentDialog } from "./invoice-payment-dialog";
 
 interface InvoiceDetailPageProps {
   invoiceId: string;
+  backHref?: string;
+  allowPayments?: boolean;
 }
 
 function toNumber(value: string | number | null | undefined) {
@@ -328,7 +330,11 @@ function InvoicePaymentsTable({ payments }: { payments: ApiInvoiceDetail["paymen
   );
 }
 
-export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
+export function InvoiceDetailPage({
+  invoiceId,
+  backHref = "/admin/finance/invoices",
+  allowPayments = true,
+}: InvoiceDetailPageProps) {
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = React.useState(false);
   const { data, isLoading, error } = useInvoiceDetail(invoiceId);
 
@@ -348,7 +354,7 @@ export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/admin/finance/invoices">Volver a facturas</Link>
+            <Link href={backHref}>Volver a facturas</Link>
           </Button>
         </CardContent>
       </Card>
@@ -358,12 +364,12 @@ export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
   const invoice = data.data;
   const paidAmount = getPaidAmount(invoice);
   const remainingAmount = Math.max(toNumber(invoice.total_to_pay) - paidAmount, 0);
-  const canPay = !invoice.cancelled && remainingAmount > 0;
+  const canPay = allowPayments && !invoice.cancelled && remainingAmount > 0;
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/admin/finance/invoices">
+        <Link href={backHref}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Volver a facturas
         </Link>
@@ -385,12 +391,14 @@ export function InvoiceDetailPage({ invoiceId }: InvoiceDetailPageProps) {
       <InvoiceItemsTable items={invoice.items} />
       <InvoiceTaxesTable taxes={invoice.taxes} />
       <InvoicePaymentsTable payments={invoice.payments} />
-      <InvoicePaymentDialog
-        invoice={invoice}
-        open={isPaymentDialogOpen}
-        onOpenChange={setIsPaymentDialogOpen}
-        remainingAmount={remainingAmount}
-      />
+      {allowPayments ? (
+        <InvoicePaymentDialog
+          invoice={invoice}
+          open={isPaymentDialogOpen}
+          onOpenChange={setIsPaymentDialogOpen}
+          remainingAmount={remainingAmount}
+        />
+      ) : null}
     </div>
   );
 }

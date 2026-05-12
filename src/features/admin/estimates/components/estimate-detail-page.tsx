@@ -27,6 +27,8 @@ import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 interface EstimateDetailPageProps {
   estimateId: string;
+  backHref?: string;
+  caseHrefBase?: string;
 }
 
 const STATUS_MAP: Record<EstimateStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
@@ -100,7 +102,7 @@ function EstimateSummaryCards({ estimate }: { estimate: ApiEstimateDetail }) {
   );
 }
 
-function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
+function EstimateInfoCard({ estimate, caseHrefBase }: { estimate: ApiEstimateDetail; caseHrefBase: string }) {
   const lawyer = estimate.lawyer;
   const lawyerName = lawyer
     ? lawyer.name ?? `${lawyer.first_names ?? ""} ${lawyer.last_names ?? ""}`.trim()
@@ -126,7 +128,7 @@ function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
             <dd className="font-medium">
               {estimate.come_from_case ? (
                 <Link
-                  href={`/admin/cases/${estimate.come_from_case.id}`}
+                  href={`${caseHrefBase}/${estimate.come_from_case.id}`}
                   className="text-petroleo underline-offset-4 hover:underline"
                 >
                   {estimate.come_from_case.code}
@@ -141,7 +143,7 @@ function EstimateInfoCard({ estimate }: { estimate: ApiEstimateDetail }) {
             <dd className="font-medium">
               {estimate.belong_to_case ? (
                 <Link
-                  href={`/admin/cases/${estimate.belong_to_case.id}`}
+                  href={`${caseHrefBase}/${estimate.belong_to_case.id}`}
                   className="text-petroleo underline-offset-4 hover:underline"
                 >
                   {estimate.belong_to_case.code}
@@ -216,7 +218,11 @@ function EstimateItemsTable({ items }: { items: ApiEstimateDetail["items"] }) {
   );
 }
 
-export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
+export function EstimateDetailPage({
+  estimateId,
+  backHref = "/admin/finance/estimates",
+  caseHrefBase = "/admin/cases",
+}: EstimateDetailPageProps) {
   const { data, isLoading, error } = useEstimateDetail(estimateId);
 
   if (isLoading) return <EstimateDetailSkeleton />;
@@ -235,7 +241,7 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/admin/finance/estimates">Volver a presupuestos</Link>
+            <Link href={backHref}>Volver a presupuestos</Link>
           </Button>
         </CardContent>
       </Card>
@@ -248,7 +254,7 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link href="/admin/finance/estimates">
+          <Link href={backHref}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a presupuestos
           </Link>
@@ -258,7 +264,7 @@ export function EstimateDetailPage({ estimateId }: EstimateDetailPageProps) {
       <EstimateHeader estimate={estimate} />
       <Separator />
       <EstimateSummaryCards estimate={estimate} />
-      <EstimateInfoCard estimate={estimate} />
+      <EstimateInfoCard estimate={estimate} caseHrefBase={caseHrefBase} />
       <EstimateItemsTable items={estimate.items} />
     </div>
   );

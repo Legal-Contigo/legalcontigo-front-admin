@@ -4,7 +4,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getEstimates,
+  getClientEstimates,
   getEstimate,
+  getLawyerEstimates,
   createEstimate,
   updateEstimate,
   deleteEstimate,
@@ -19,6 +21,20 @@ export function useEstimatesList(params?: EstimatesParams) {
   return useQuery({
     queryKey: queryKeys.estimates.list(params),
     queryFn: () => getEstimates(params),
+  });
+}
+
+export function useClientEstimatesList(params?: { page?: number; per_page?: number }) {
+  return useQuery({
+    queryKey: queryKeys.client.billing.estimates(params),
+    queryFn: () => getClientEstimates(params),
+  });
+}
+
+export function useLawyerEstimatesList(params?: { page?: number; per_page?: number }) {
+  return useQuery({
+    queryKey: queryKeys.lawyer.billing.estimates(params),
+    queryFn: () => getLawyerEstimates(params),
   });
 }
 

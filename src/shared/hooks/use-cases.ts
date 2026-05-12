@@ -5,12 +5,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assignCaseLawyer,
   changeCaseStatus,
+  createCase,
   getCase,
   getCaseLawyerHistory,
+  getClientCaseHistory,
+  getClientCases,
   getCaseTimeline,
   getCases,
   getCasesActivity,
   getCasesStats,
+  getLawyerCaseHistory,
+  getLawyerCases,
   updateCase,
 } from "@/shared/lib/api/cases";
 import { getSubCase, getSubCases } from "@/shared/lib/api/sub-cases";
@@ -20,11 +25,14 @@ import type {
   ApiCaseActivity,
   ApiCaseLawyerHistory,
   ApiCaseTimelineItem,
+  ApiPortalCaseListItem,
   ApiSubCaseTimelineItem,
   AssignCaseLawyerRequestApi,
   CaseActivityParams,
   CasesListParams,
   ChangeCaseStatusRequestApi,
+  CreateCaseRequestApi,
+  PortalCasesParams,
   SubCasesListParams,
   UpdateCaseRequestApi,
 } from "@/shared/lib/api/types";
@@ -67,6 +75,34 @@ export function useCasesList(params?: CasesListParams) {
   return useQuery({
     queryKey: queryKeys.cases.list(params),
     queryFn: () => getCases(params),
+  });
+}
+
+export function useClientCasesList(params?: PortalCasesParams) {
+  return useQuery({
+    queryKey: queryKeys.client.cases.list(params),
+    queryFn: () => getClientCases(params),
+  });
+}
+
+export function useClientCaseHistory(params?: PortalCasesParams) {
+  return useQuery({
+    queryKey: queryKeys.client.cases.history(params),
+    queryFn: () => getClientCaseHistory(params),
+  });
+}
+
+export function useLawyerCasesList(params?: PortalCasesParams) {
+  return useQuery({
+    queryKey: queryKeys.lawyer.cases.list(params),
+    queryFn: () => getLawyerCases(params),
+  });
+}
+
+export function useLawyerCaseHistory(params?: PortalCasesParams) {
+  return useQuery({
+    queryKey: queryKeys.lawyer.cases.history(params),
+    queryFn: () => getLawyerCaseHistory(params),
   });
 }
 
@@ -213,6 +249,73 @@ export function useAssignCaseLawyerMutation(caseId: string) {
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.timeline(caseId) });
     },
   });
+}
+
+export function useCreateCaseMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (data: CreateCaseRequestApi) => createCase(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.cases.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.account.stats() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.cases.lists() });
+    },
+  });
+}
+
+export function mapPortalCaseStatus(status: ApiPortalCaseListItem["status"]) {
+  const normalized = status?.trim().toLowerCase();
+
+  switch (normalized) {
+    case "pendiente":
+    case "por_asignar":
+      return "por_asignar" as const;
+    case "asignado":
+      return "asignado" as const;
+    case "recibido":
+      return "recibido" as const;
+    case "en llamada":
+    case "en_llamada":
+      return "en_llamada" as const;
+    case "finalizado":
+      return "finalizado" as const;
+    case "cancelado":
+      return "cancelado" as const;
+    case "rechazado":
+      return "rechazado" as const;
+    case "transferido":
+      return "transferido" as const;
+    case "enviar presupuesto":
+    case "enviar_presupuesto":
+      return "enviar_presupuesto" as const;
+    case "en espera de aprobación":
+    case "en espera de aprobacion":
+    case "en_espera_aprobacion":
+      return "en_espera_aprobacion" as const;
+    case "en ejecución":
+    case "en ejecucion":
+    case "en_ejecucion":
+      return "en_ejecucion" as const;
+    default:
+      return "por_asignar" as const;
+  }
+}
+
+export function mapPortalCasePriority(priority: ApiPortalCaseListItem["priority"]) {
+  switch ((priority ?? "").trim().toLowerCase()) {
+    case "alta":
+    case "high":
+      return "alta" as const;
+    case "media":
+    case "medium":
+      return "media" as const;
+    case "baja":
+    case "low":
+      return "baja" as const;
+    default:
+      return "baja" as const;
+  }
 }
 
 /**

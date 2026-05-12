@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getInvoices,
+  getClientInvoices,
   getInvoice,
   createInvoice,
   addInvoicePayment,
@@ -23,6 +24,13 @@ export function useInvoicesList(params?: InvoicesParams) {
   return useQuery({
     queryKey: queryKeys.invoices.list(params),
     queryFn: () => getInvoices(params),
+  });
+}
+
+export function useClientInvoicesList(params?: { page?: number; per_page?: number }) {
+  return useQuery({
+    queryKey: queryKeys.client.billing.invoices(params),
+    queryFn: () => getClientInvoices(params),
   });
 }
 

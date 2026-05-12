@@ -164,6 +164,18 @@ export interface ApiCaseDetail extends ApiCaseListItem {
   parent: ApiCaseDetailParent | null;
 }
 
+export interface ApiPortalCaseListItem {
+  id: number | string;
+  code: string | null;
+  subject: string | null;
+  status: string | null;
+  priority: string | null;
+  lawyer_name: string | null;
+  description: string | null;
+  date: string | null;
+  has_sub_cases: string | number | boolean | null;
+}
+
 export interface ApiSubCaseListParent {
   id: number;
   code: string | null;
@@ -198,6 +210,13 @@ export interface UpdateCaseRequestApi {
   subject_id?: number | string;
   priority?: "low" | "medium" | "high";
   description?: string;
+}
+
+export interface CreateCaseRequestApi {
+  client_id: number | string;
+  subject_id: number | string;
+  priority?: "low" | "medium" | "high";
+  description: string;
 }
 
 export interface ChangeCaseStatusRequestApi {
@@ -506,6 +525,8 @@ export interface CasesListParams extends PaginationParams {
   status?: number;
   client_id?: number;
 }
+
+export type PortalCasesParams = PaginationParams;
 
 export interface SubCasesListParams extends PaginationParams {
   search?: string;

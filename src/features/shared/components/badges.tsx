@@ -6,7 +6,7 @@ import { Priority, CaseStatus, CaseSubject } from "@/shared/lib/types";
 import { cn } from "@/shared/lib/utils";
 
 interface PriorityBadgeProps {
-    priority: Priority;
+    priority: Priority | string | null | undefined;
     className?: string;
 }
 
@@ -28,16 +28,23 @@ const priorityConfig: Record<Priority, { label: string; className: string }> = {
 };
 
 export function PriorityBadge({ priority, className }: PriorityBadgeProps) {
-    const config = priorityConfig[priority];
+    const config = priority ? priorityConfig[priority as Priority] : undefined;
     return (
-        <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
-            {config.label}
+        <Badge
+            variant="outline"
+            className={cn(
+                semanticBadgeBase,
+                config?.className ?? "bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20",
+                className,
+            )}
+        >
+            {config?.label ?? "Sin prioridad"}
         </Badge>
     );
 }
 
 interface StatusBadgeProps {
-    status: CaseStatus;
+    status: CaseStatus | string | null | undefined;
     className?: string;
 }
 
@@ -89,10 +96,17 @@ const statusConfig: Record<CaseStatus, { label: string; className: string }> = {
 };
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
-    const config = statusConfig[status];
+    const config = status ? statusConfig[status as CaseStatus] : undefined;
     return (
-        <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
-            {config.label}
+        <Badge
+            variant="outline"
+            className={cn(
+                semanticBadgeBase,
+                config?.className ?? "bg-slate-100/95 text-slate-800 border-slate-300/80 dark:bg-slate-300/12 dark:text-slate-100 dark:border-slate-200/20",
+                className,
+            )}
+        >
+            {config?.label ?? "Sin estado"}
         </Badge>
     );
 }
@@ -130,7 +144,9 @@ const subjectConfig: Record<CaseSubject, { label: string; className: string }> =
 };
 
 export function SubjectBadge({ subject, className }: SubjectBadgeProps) {
-    if (!subject) {
+    const config = subject ? subjectConfig[subject] : undefined;
+
+    if (!config) {
         return (
             <Badge
                 variant="outline"
@@ -144,7 +160,7 @@ export function SubjectBadge({ subject, className }: SubjectBadgeProps) {
             </Badge>
         );
     }
-    const config = subjectConfig[subject];
+
     return (
         <Badge variant="outline" className={cn(semanticBadgeBase, config.className, className)}>
             {config.label}

@@ -9,10 +9,15 @@ import type {
   InvoicesParams,
   CalculateInvoiceRequest,
   CalculateInvoiceResponse,
+  PaginationParams,
 } from "./types";
 
 export async function getInvoices(params?: InvoicesParams) {
   return apiClient.get<PaginatedResponse<ApiInvoice>>("/invoices", params as Record<string, unknown>);
+}
+
+export async function getClientInvoices(params?: PaginationParams) {
+  return apiClient.get<PaginatedResponse<ApiInvoice>>("/client/invoices", params as Record<string, unknown>);
 }
 
 export async function getInvoice(id: string | number) {

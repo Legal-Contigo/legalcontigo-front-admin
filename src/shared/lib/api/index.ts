@@ -13,13 +13,18 @@ export { createLead, getLeads } from "./leads";
 // Cases
 export {
   getCases,
+  getClientCases,
+  getClientCaseHistory,
   getCase,
   getCaseTimeline,
+  createCase,
   updateCase,
   changeCaseStatus,
   assignCaseLawyer,
   getCasesStats,
   getCasesActivity,
+  getLawyerCases,
+  getLawyerCaseHistory,
 } from "./cases";
 
 // Clients
@@ -97,6 +102,7 @@ export {
 // Invoices
 export {
   getInvoices,
+  getClientInvoices,
   getInvoice,
   createInvoice,
   updateInvoice,
@@ -107,7 +113,9 @@ export {
 // Estimates
 export {
   getEstimates,
+  getClientEstimates,
   getEstimate,
+  getLawyerEstimates,
   createEstimate,
   updateEstimate,
   deleteEstimate,
