@@ -11,6 +11,7 @@ export function ClientEstimateDetailPage({ estimateId }: ClientEstimateDetailPag
       backHref="/client/billing"
       caseHrefBase="/client/cases"
       allowDecisionActions
+      showItemBreakdown={false}
     />
   );
 }

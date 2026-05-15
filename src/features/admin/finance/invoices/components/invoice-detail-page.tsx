@@ -30,6 +30,7 @@ interface InvoiceDetailPageProps {
   invoiceId: string;
   backHref?: string;
   allowPayments?: boolean;
+  showFinancialBreakdown?: boolean;
 }
 
 function toNumber(value: string | number | null | undefined) {
@@ -70,6 +71,8 @@ interface InvoiceHeaderProps {
 }
 
 function InvoiceHeader({ invoice, canPay, remainingAmount, onPay }: InvoiceHeaderProps) {
+  const isPending = !invoice.cancelled && remainingAmount > 0;
+
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
@@ -91,7 +94,7 @@ function InvoiceHeader({ invoice, canPay, remainingAmount, onPay }: InvoiceHeade
           <Badge variant="destructive">
             <XCircle className="mr-1 h-3 w-3" /> Anulada
           </Badge>
-        ) : canPay ? (
+        ) : isPending ? (
           <Badge variant="outline" className="border-amber-300 text-amber-700">
             <XCircle className="mr-1 h-3 w-3" /> Pendiente
           </Badge>
@@ -116,7 +119,28 @@ function InvoiceHeader({ invoice, canPay, remainingAmount, onPay }: InvoiceHeade
   );
 }
 
-function InvoiceSummaryCards({ invoice }: { invoice: ApiInvoiceDetail }) {
+function InvoiceSummaryCards({
+  invoice,
+  showFinancialBreakdown,
+}: {
+  invoice: ApiInvoiceDetail;
+  showFinancialBreakdown: boolean;
+}) {
+  if (!showFinancialBreakdown) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Monto total</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <span className="text-2xl font-bold text-petroleo">{formatBsCurrency(invoice.total)}</span>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Card>
@@ -159,9 +183,15 @@ interface InvoiceInfoCardProps {
   invoice: ApiInvoiceDetail;
   paidAmount: number;
   remainingAmount: number;
+  showFinancialBreakdown: boolean;
 }
 
-function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCardProps) {
+function InvoiceInfoCard({
+  invoice,
+  paidAmount,
+  remainingAmount,
+  showFinancialBreakdown,
+}: InvoiceInfoCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -186,21 +216,25 @@ function InvoiceInfoCard({ invoice, paidAmount, remainingAmount }: InvoiceInfoCa
             <dd className="font-medium">{invoice.dollar_date ?? "—"}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Monto Exento</dt>
-            <dd className="font-medium">{formatBsCurrency(invoice.exempt_amount)}</dd>
-          </div>
-          <div>
             <dt className="text-muted-foreground">Serie</dt>
             <dd className="font-medium">{invoice.series ?? "—"}</dd>
           </div>
-          <div>
-            <dt className="text-muted-foreground">Monto abonado</dt>
-            <dd className="font-medium">{formatBsCurrency(paidAmount)}</dd>
-          </div>
-          <div>
-            <dt className="text-muted-foreground">Saldo pendiente</dt>
-            <dd className="font-medium">{formatBsCurrency(remainingAmount)}</dd>
-          </div>
+          {showFinancialBreakdown ? (
+            <>
+              <div>
+                <dt className="text-muted-foreground">Monto Exento</dt>
+                <dd className="font-medium">{formatBsCurrency(invoice.exempt_amount)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Monto abonado</dt>
+                <dd className="font-medium">{formatBsCurrency(paidAmount)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Saldo pendiente</dt>
+                <dd className="font-medium">{formatBsCurrency(remainingAmount)}</dd>
+              </div>
+            </>
+          ) : null}
         </dl>
       </CardContent>
     </Card>
@@ -334,6 +368,7 @@ export function InvoiceDetailPage({
   invoiceId,
   backHref = "/admin/finance/invoices",
   allowPayments = true,
+  showFinancialBreakdown = true,
 }: InvoiceDetailPageProps) {
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = React.useState(false);
   const { data, isLoading, error } = useInvoiceDetail(invoiceId);
@@ -382,14 +417,15 @@ export function InvoiceDetailPage({
         onPay={() => setIsPaymentDialogOpen(true)}
       />
       <Separator />
-      <InvoiceSummaryCards invoice={invoice} />
+      <InvoiceSummaryCards invoice={invoice} showFinancialBreakdown={showFinancialBreakdown} />
       <InvoiceInfoCard
         invoice={invoice}
         paidAmount={paidAmount}
         remainingAmount={remainingAmount}
+        showFinancialBreakdown={showFinancialBreakdown}
       />
       <InvoiceItemsTable items={invoice.items} />
-      <InvoiceTaxesTable taxes={invoice.taxes} />
+      {showFinancialBreakdown ? <InvoiceTaxesTable taxes={invoice.taxes} /> : null}
       <InvoicePaymentsTable payments={invoice.payments} />
       {allowPayments ? (
         <InvoicePaymentDialog

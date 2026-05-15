@@ -10,6 +10,7 @@ export function ClientInvoiceDetailPage({ invoiceId }: ClientInvoiceDetailPagePr
       invoiceId={invoiceId}
       backHref="/client/billing"
       allowPayments={false}
+      showFinancialBreakdown={false}
     />
   );
 }

@@ -31,6 +31,7 @@ interface EstimateDetailPageProps {
   backHref?: string;
   caseHrefBase?: string;
   allowDecisionActions?: boolean;
+  showItemBreakdown?: boolean;
 }
 
 const STATUS_MAP: Record<EstimateStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
@@ -73,7 +74,28 @@ function EstimateHeader({ estimate }: { estimate: ApiEstimateDetail }) {
   );
 }
 
-function EstimateSummaryCards({ estimate }: { estimate: ApiEstimateDetail }) {
+function EstimateSummaryCards({
+  estimate,
+  showItemBreakdown,
+}: {
+  estimate: ApiEstimateDetail;
+  showItemBreakdown: boolean;
+}) {
+  if (!showItemBreakdown) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Monto total</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <span className="text-2xl font-bold text-petroleo">{formatBsCurrency(estimate.amount)}</span>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <Card>
@@ -225,6 +247,7 @@ export function EstimateDetailPage({
   backHref = "/admin/finance/estimates",
   caseHrefBase = "/admin/cases",
   allowDecisionActions = false,
+  showItemBreakdown = true,
 }: EstimateDetailPageProps) {
   const { data, isLoading, error } = useEstimateDetail(estimateId);
   const acceptEstimateMutation = useAcceptEstimate();
@@ -305,9 +328,9 @@ export function EstimateDetailPage({
 
       <EstimateHeader estimate={estimate} />
       <Separator />
-      <EstimateSummaryCards estimate={estimate} />
+      <EstimateSummaryCards estimate={estimate} showItemBreakdown={showItemBreakdown} />
       <EstimateInfoCard estimate={estimate} caseHrefBase={caseHrefBase} />
-      <EstimateItemsTable items={estimate.items} />
+      {showItemBreakdown ? <EstimateItemsTable items={estimate.items} /> : null}
     </div>
   );
 }
