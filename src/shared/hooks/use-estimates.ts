@@ -11,6 +11,7 @@ import {
   updateEstimate,
   deleteEstimate,
   acceptEstimate,
+  rejectEstimate,
 } from "@/shared/lib/api/estimates";
 import type {
   EstimatesParams,
@@ -81,9 +82,25 @@ export function useAcceptEstimate() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string | number) => acceptEstimate(id),
-    onSuccess: () => {
+    onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.estimates.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.estimates.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.billing.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.cases.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.cases.all });
+    },
+  });
+}
+
+export function useRejectEstimate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string | number) => rejectEstimate(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.estimates.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.estimates.detail(id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.billing.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.cases.all });
     },
   });
 }

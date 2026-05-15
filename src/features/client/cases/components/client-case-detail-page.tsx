@@ -4,8 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { ArrowLeft, PhoneCall, PhoneOff, UserRound } from "lucide-react";
-import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { PhoneCall, PhoneOff, UserRound } from "lucide-react";
+import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -24,6 +24,7 @@ import {
   useCaseLawyerHistory,
   useCaseTimeline,
 } from "@/shared/hooks/use-cases";
+import { useLawyerDetail } from "@/shared/hooks/use-lawyers";
 import type { CaseSubject } from "@/shared/lib/types";
 
 interface ClientCaseDetailPageProps {
@@ -85,6 +86,7 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
   const { data: lawyerHistoryResponse } = useCaseLawyerHistory(caseId);
 
   const caseDetail = data?.data;
+  const { data: lawyerDetailResponse } = useLawyerDetail(caseDetail?.lawyer?.id ?? 0);
 
   const activityFeed = React.useMemo(() => {
     const statusItems = mapCaseTimelineToFeedItems(timelineResponse?.data ?? []);
@@ -119,64 +121,75 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
   const subject = toSubject(caseDetail.subject);
   const status = mapPortalCaseStatus(caseDetail.status);
   const priority = mapPortalCasePriority(caseDetail.priority);
-  const clientName = [
-    caseDetail.client?.name,
-    caseDetail.client?.second_name,
-    caseDetail.client?.last_name,
-    caseDetail.client?.second_last_name,
+  const lawyerDetail = lawyerDetailResponse?.data;
+  const lawyerName = [
+    lawyerDetail?.name ?? caseDetail.lawyer?.name,
+    lawyerDetail?.second_name,
+    lawyerDetail?.last_name ?? caseDetail.lawyer?.last_name,
+    lawyerDetail?.second_last_name,
   ]
     .filter(Boolean)
     .join(" ");
+  const lastActivityLabel = activityFeed[0]
+    ? format(new Date(activityFeed[0].timestamp), "dd MMM yyyy · HH:mm", { locale: es })
+    : "Sin movimientos";
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <Button asChild size="icon" variant="ghost">
-            <Link href="/client/cases">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                Caso #{caseDetail.code ?? caseDetail.id}
-              </h1>
-              <StatusBadge status={status} />
-              <PriorityBadge priority={priority} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Seguimiento operativo y contexto del caso.
-            </p>
+      <PortalHeroBanner
+        eyebrow="Cliente"
+        title={`Caso #${caseDetail.code ?? caseDetail.id}`}
+        description="Resumen operativo del caso, movimientos recientes y datos del abogado asignado para que toda la información relevante quede en una sola vista."
+        backHref="/client/cases"
+        backLabel="Volver a casos"
+        badge={
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={status} />
+            <PriorityBadge priority={priority} />
+            {subject ? <SubjectBadge subject={subject} /> : null}
           </div>
-        </div>
-        {subject ? <SubjectBadge subject={subject} /> : null}
-      </div>
+        }
+        metrics={[
+          {
+            label: "Último movimiento",
+            value: lastActivityLabel,
+            helper: "Seguimiento visible",
+          },
+          {
+            label: "Abogado",
+            value: lawyerName || "Pendiente",
+            helper: lawyerDetail?.code_inpre ? `INPRE ${lawyerDetail.code_inpre}` : "Asignación en curso",
+          },
+          {
+            label: "Llamada",
+            value: `${caseDetail.time_call ?? 0} min`,
+            helper: "Duración objetivo",
+          },
+        ]}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle>Resumen del caso</CardTitle>
               <CardDescription>
-                Esto es lo que ve el equipo legal para comenzar a trabajar tu solicitud.
+                Información base para comprender el alcance, los tiempos y las relaciones del caso.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <dl className="grid gap-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="font-medium text-foreground">Cliente</dt>
-                  <dd className="text-muted-foreground">{clientName || "Sin nombre cargado"}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-foreground">Abogado asignado</dt>
-                  <dd className="text-muted-foreground">
-                    {caseDetail.lawyer
-                      ? `${caseDetail.lawyer.name ?? ""} ${caseDetail.lawyer.last_name ?? ""}`.trim()
-                      : "Pendiente de asignación"}
-                  </dd>
-                </div>
-              </dl>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <DetailInfoCard label="Último movimiento" value={lastActivityLabel} />
+                <DetailInfoCard label="Tiempo de llamada" value={`${caseDetail.time_call ?? 0} minutos`} />
+                <DetailInfoCard
+                  label="Caso padre"
+                  value={caseDetail.parent ? `#${caseDetail.parent.code ?? caseDetail.parent.id}` : "Sin caso padre"}
+                />
+                <DetailInfoCard
+                  label="Subcasos"
+                  value={caseDetail.sub_cases?.length ? `${caseDetail.sub_cases.length} vinculados` : "Sin derivados"}
+                />
+              </div>
 
               <div className="space-y-2">
                 <h2 className="text-sm font-medium text-foreground">Descripción</h2>
@@ -186,42 +199,27 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
               </div>
 
               {(caseDetail.parent || (caseDetail.sub_cases?.length ?? 0) > 0) ? (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Card className="border-dashed">
-                    <CardHeader>
-                      <CardTitle className="text-base">Caso padre</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-sm text-muted-foreground">
-                      {caseDetail.parent
-                        ? `#${caseDetail.parent.code ?? caseDetail.parent.id}`
-                        : "Este caso no depende de un caso padre."}
-                    </CardContent>
-                  </Card>
-                  <Card className="border-dashed">
-                    <CardHeader>
-                      <CardTitle className="text-base">Subcasos</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-sm text-muted-foreground">
-                      {caseDetail.sub_cases?.length
-                        ? `${caseDetail.sub_cases.length} derivados vinculados.`
-                        : "Sin derivados registrados todavía."}
-                    </CardContent>
-                  </Card>
+                <div className="rounded-2xl border border-dashed border-border/70 bg-muted/15 p-4 text-sm text-muted-foreground">
+                  {caseDetail.parent
+                    ? `Este caso se relaciona con el expediente #${caseDetail.parent.code ?? caseDetail.parent.id}.`
+                    : "No hay un caso padre relacionado."}
+                  {caseDetail.sub_cases?.length
+                    ? ` También existen ${caseDetail.sub_cases.length} subcasos vinculados.`
+                    : ""}
                 </div>
               ) : null}
             </CardContent>
           </Card>
 
-          <Card className="border-dashed border-amber-300/60 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-950/15">
+          <Card className="rounded-3xl border-dashed border-amber-300/60 bg-amber-50/60 shadow-sm dark:border-amber-500/30 dark:bg-amber-950/15">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <PhoneCall className="h-4 w-4" />
                 Llamada legal
               </CardTitle>
               <CardDescription>
-                Este módulo entra en la próxima implementación. Mientras tanto, el
-                caso ya queda preparado para mostrar estado, duración objetivo y
-                disponibilidad de la sesión.
+                Este módulo entra en la próxima implementación. Mientras tanto,
+                la vista deja visible el tiempo objetivo y el estado previsto de la sesión.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -232,11 +230,11 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Button disabled className="gap-2">
                   <PhoneCall className="h-4 w-4" />
-                  Entrar a llamada
+                  Ingresar a llamada
                 </Button>
                 <Button disabled variant="outline" className="gap-2">
                   <PhoneOff className="h-4 w-4" />
-                  Reagendar llamada
+                  Reprogramar llamada
                 </Button>
               </div>
             </CardContent>
@@ -244,21 +242,40 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
         </div>
 
         <div className="space-y-6">
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <UserRound className="h-4 w-4" />
-                Contacto asociado
+                Abogado asignado
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-muted-foreground">
-              <p>{caseDetail.client?.email ?? "Sin email registrado"}</p>
-              <p>{caseDetail.client?.phone ?? "Sin teléfono registrado"}</p>
-              <p>{caseDetail.client?.identification ?? "Sin identificación registrada"}</p>
+              {caseDetail.lawyer ? (
+                <>
+                  <div>
+                    <p className="text-base font-semibold text-foreground">{lawyerName}</p>
+                    <p className="mt-1">{lawyerDetail?.email ?? "Correo no disponible"}</p>
+                  </div>
+                  <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Registro profesional</p>
+                    <p className="mt-2 font-medium text-foreground">{lawyerDetail?.code_inpre ?? "Sin INPRE visible"}</p>
+                  </div>
+                  <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                    <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Cobertura</p>
+                    <p className="mt-2 font-medium text-foreground">
+                      {lawyerDetail?.subjects?.length
+                        ? `${lawyerDetail.subjects.length} áreas disponibles`
+                        : "Información de materias no disponible"}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <p>La asignación del abogado aún se encuentra pendiente.</p>
+              )}
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle className="text-base">Actividad reciente</CardTitle>
             </CardHeader>
@@ -284,6 +301,15 @@ export function ClientCaseDetailPage({ caseId }: ClientCaseDetailPageProps) {
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+function DetailInfoCard({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</p>
+      <p className="mt-2 text-sm font-medium text-foreground">{value}</p>
     </div>
   );
 }

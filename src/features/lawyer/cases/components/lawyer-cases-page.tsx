@@ -4,8 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { ArrowRight, BriefcaseBusiness } from "lucide-react";
-import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { ArrowRight, BriefcaseBusiness, CheckCircle2, UserRound } from "lucide-react";
+import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -91,6 +91,10 @@ export function LawyerCasesPage() {
     () => cases.filter((item) => mapPortalCaseStatus(item.status) === "finalizado"),
     [cases],
   );
+  const pendingReception = React.useMemo(
+    () => activeCases.filter((item) => mapPortalCaseStatus(item.status) === "asignado").length,
+    [activeCases],
+  );
 
   if (isLoading) {
     return <LawyerCasesSkeleton />;
@@ -98,34 +102,61 @@ export function LawyerCasesPage() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Casos asignados</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Este panel ya consume el listado real del abogado. Desde acá podés
-          entrar al workspace operativo de cada caso y seguir el avance.
-        </p>
-      </section>
+      <PortalHeroBanner
+        eyebrow="Abogado"
+        title="Casos asignados"
+        description="Vista operativa para consultar los casos activos, revisar el histórico cerrado y abrir el workspace de cada expediente con contexto completo."
+        metrics={[
+          {
+            label: "Total",
+            value: String(cases.length),
+            icon: <BriefcaseBusiness className="h-4 w-4" />,
+            helper: "Expedientes visibles",
+          },
+          {
+            label: "Activos",
+            value: String(activeCases.length),
+            icon: <UserRound className="h-4 w-4" />,
+            helper: "En seguimiento",
+          },
+          {
+            label: "Por confirmar",
+            value: String(pendingReception),
+            icon: <CheckCircle2 className="h-4 w-4" />,
+            helper: "Pendientes de recepción",
+          },
+          {
+            label: "Finalizados",
+            value: String(finishedCases.length),
+            helper: "Casos cerrados",
+          },
+        ]}
+      />
 
       {error ? (
-        <Card className="border-destructive/40">
+        <Card className="border-destructive/40 bg-destructive/5">
           <CardContent className="py-6 text-sm text-destructive">
-            No pudimos cargar tus casos asignados. Intentá nuevamente en unos minutos.
+            No fue posible cargar los casos asignados. Vuelva a intentarlo en unos minutos.
           </CardContent>
         </Card>
       ) : null}
 
       <Tabs defaultValue="active" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="active">Activos ({activeCases.length})</TabsTrigger>
-          <TabsTrigger value="finished">Finalizados ({finishedCases.length})</TabsTrigger>
+        <TabsList variant="line" className="border-b border-border/60">
+          <TabsTrigger value="active" className="px-4 py-2.5 after:bg-petroleo data-[state=active]:text-petroleo">
+            Activos ({activeCases.length})
+          </TabsTrigger>
+          <TabsTrigger value="finished" className="px-4 py-2.5 after:bg-petroleo data-[state=active]:text-petroleo">
+            Finalizados ({finishedCases.length})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="active">
-          <LawyerCasesGrid items={activeCases} emptyLabel="No tenés casos activos asignados." />
+          <LawyerCasesGrid items={activeCases} emptyLabel="No hay casos activos asignados en este momento." />
         </TabsContent>
 
         <TabsContent value="finished">
-          <LawyerCasesGrid items={finishedCases} emptyLabel="Todavía no cerraste casos en este panel." />
+          <LawyerCasesGrid items={finishedCases} emptyLabel="Aún no hay casos cerrados en este panel." />
         </TabsContent>
       </Tabs>
     </div>
@@ -140,9 +171,11 @@ interface LawyerCasesGridProps {
 function LawyerCasesGrid({ items, emptyLabel }: LawyerCasesGridProps) {
   if (!items.length) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-          <BriefcaseBusiness className="h-12 w-12 text-muted-foreground/50" />
+      <Card className="overflow-hidden border-dashed border-border/70 bg-muted/20">
+        <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+          <div className="rounded-full bg-petroleo/10 p-4 text-petroleo">
+            <BriefcaseBusiness className="h-12 w-12" />
+          </div>
           <p className="text-sm text-muted-foreground">{emptyLabel}</p>
         </CardContent>
       </Card>
@@ -157,8 +190,8 @@ function LawyerCasesGrid({ items, emptyLabel }: LawyerCasesGridProps) {
         const subject = toSubject(item.subject);
 
         return (
-          <Card key={item.id}>
-            <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <Card key={item.id} className="overflow-hidden rounded-3xl border border-border/70 bg-card/95 shadow-sm">
+            <CardHeader className="gap-4 border-b border-border/60 bg-muted/20 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <CardDescription>#{item.code ?? item.id}</CardDescription>
@@ -169,21 +202,21 @@ function LawyerCasesGrid({ items, emptyLabel }: LawyerCasesGridProps) {
               </div>
               {subject ? <SubjectBadge subject={subject} /> : null}
             </CardHeader>
-            <CardContent className="space-y-5">
+            <CardContent className="space-y-5 p-6">
               <p className="text-sm leading-6 text-muted-foreground">
                 {item.description ?? "Sin descripción operativa disponible."}
               </p>
 
-              <dl className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                <div>
+              <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+                <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
                   <dt className="font-medium text-foreground">Fecha</dt>
-                  <dd>{formatPortalDate(item.date)}</dd>
+                  <dd className="mt-2">{formatPortalDate(item.date)}</dd>
                 </div>
-                <div>
+                <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
                   <dt className="font-medium text-foreground">Workspace</dt>
-                  <dd>Disponible para seguimiento y contexto</dd>
+                  <dd className="mt-2">Disponible para seguimiento y contexto</dd>
                 </div>
-              </dl>
+              </div>
 
               <div className="flex justify-end">
                 <Button asChild variant="outline" className="gap-2">

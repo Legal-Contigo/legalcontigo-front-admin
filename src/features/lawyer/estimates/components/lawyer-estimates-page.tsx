@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { CreditCard, ReceiptText, WalletCards } from "lucide-react";
+import { PortalHeroBanner } from "@/features/shared/components";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -17,7 +19,7 @@ import type { EstimateStatus } from "@/shared/lib/api/types";
 
 const estimateStatusMap: Record<EstimateStatus, string> = {
   1: "Pendiente",
-  2: "En proceso",
+  2: "Rechazado",
   3: "Aceptado",
 };
 
@@ -63,49 +65,53 @@ export function LawyerEstimatesPage() {
 
   const pending = estimates.filter((item) => item.status === 1).length;
   const accepted = estimates.filter((item) => item.status === 3).length;
+  const rejected = estimates.filter((item) => item.status === 2).length;
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Presupuestos</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Presupuestos asignados al abogado para seguimiento y consulta.
-        </p>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total</CardDescription>
-            <CardTitle className="text-3xl">{estimates.length}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Pendientes</CardDescription>
-            <CardTitle className="text-3xl">{pending}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Aceptados</CardDescription>
-            <CardTitle className="text-3xl">{accepted}</CardTitle>
-          </CardHeader>
-        </Card>
-      </section>
+      <PortalHeroBanner
+        eyebrow="Abogado"
+        title="Presupuestos asignados"
+        description="Seguimiento rápido de presupuestos vinculados a casos, con visibilidad del estado y acceso directo al detalle de cada documento."
+        metrics={[
+          {
+            label: "Total",
+            value: String(estimates.length),
+            icon: <WalletCards className="h-4 w-4" />,
+            helper: "Documentos visibles",
+          },
+          {
+            label: "Pendientes",
+            value: String(pending),
+            icon: <ReceiptText className="h-4 w-4" />,
+            helper: "A la espera de respuesta",
+          },
+          {
+            label: "Aceptados",
+            value: String(accepted),
+            icon: <CreditCard className="h-4 w-4" />,
+            helper: "Aprobados por cliente",
+          },
+          {
+            label: "Rechazados",
+            value: String(rejected),
+            helper: "Cerrados sin aprobación",
+          },
+        ]}
+      />
 
       {error ? (
-        <Card className="border-destructive/40">
+        <Card className="border-destructive/40 bg-destructive/5">
           <CardContent className="py-6 text-sm text-destructive">
-            No pudimos cargar los presupuestos asignados.
+            No fue posible cargar los presupuestos asignados.
           </CardContent>
         </Card>
       ) : null}
 
       {!estimates.length ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            Todavía no tenés presupuestos asignados.
+        <Card className="overflow-hidden border-dashed border-border/70 bg-muted/20">
+          <CardContent className="py-14 text-center text-sm leading-6 text-muted-foreground">
+            Aún no hay presupuestos asignados.
           </CardContent>
         </Card>
       ) : (
@@ -116,28 +122,28 @@ export function LawyerEstimatesPage() {
               : estimate.lawyer?.name ?? `${estimate.lawyer?.first_names ?? ""} ${estimate.lawyer?.last_names ?? ""}`.trim();
 
             return (
-              <Card key={estimate.id}>
-                <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <Card key={estimate.id} className="overflow-hidden rounded-3xl border border-border/70 bg-card/95 shadow-sm">
+                <CardHeader className="gap-4 border-b border-border/60 bg-muted/20 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-2">
                     <CardDescription>{estimate.code}</CardDescription>
                     <CardTitle className="text-xl">{estimate.subject}</CardTitle>
                   </div>
                   <Badge variant="outline">{estimateStatusMap[estimate.status] ?? "Desconocido"}</Badge>
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 p-6">
                   <p className="text-sm leading-6 text-muted-foreground">
                     {estimate.description ?? "Sin descripción disponible."}
                   </p>
-                  <dl className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                    <div>
+                  <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
                       <dt className="font-medium text-foreground">Monto</dt>
-                      <dd>{formatBsCurrency(estimate.amount)}</dd>
+                      <dd className="mt-2">{formatBsCurrency(estimate.amount)}</dd>
                     </div>
-                    <div>
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
                       <dt className="font-medium text-foreground">Abogado</dt>
-                      <dd>{lawyerName || "Sin abogado visible"}</dd>
+                      <dd className="mt-2">{lawyerName || "Sin abogado visible"}</dd>
                     </div>
-                  </dl>
+                  </div>
                   <div className="flex justify-end">
                     <Button asChild variant="outline">
                       <Link href={`/lawyer/estimates/${estimate.id}`}>Ver detalle</Link>

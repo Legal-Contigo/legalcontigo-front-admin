@@ -27,9 +27,9 @@ interface CaseDetailEstimatesProps {
   caseDetail: ApiCaseDetail;
 }
 
-const STATUS_MAP: Record<number, { label: "Pendiente" | "En proceso" | "Aceptado"; variant: "default" | "secondary" | "outline" }> = {
+const STATUS_MAP: Record<number, { label: "Pendiente" | "Rechazado" | "Aceptado"; variant: "default" | "secondary" | "outline" }> = {
   1: { label: "Pendiente", variant: "outline" },
-  2: { label: "En proceso", variant: "secondary" },
+  2: { label: "Rechazado", variant: "secondary" },
   3: { label: "Aceptado", variant: "default" },
 };
 

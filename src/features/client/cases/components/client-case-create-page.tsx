@@ -19,6 +19,7 @@ import {
 } from "@/shared/components/ui/form";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { PortalHeroBanner } from "@/features/shared/components";
 import {
   Select,
   SelectContent,
@@ -32,9 +33,8 @@ import { useSubjectsList } from "@/shared/hooks/use-subjects";
 import type { ApiSubject } from "@/shared/lib/api/types";
 
 const clientCaseFormSchema = z.object({
-  subjectId: z.string().min(1, "Seleccioná una materia"),
-  priority: z.enum(["low", "medium", "high"]),
-  description: z.string().min(5, "Contanos al menos un resumen breve del caso"),
+  subjectId: z.string().min(1, "Seleccione una materia"),
+  description: z.string().min(5, "Describa al menos un resumen breve del caso"),
 });
 
 type ClientCaseFormValues = z.infer<typeof clientCaseFormSchema>;
@@ -51,7 +51,6 @@ export function ClientCaseCreatePage() {
     resolver: zodResolver(clientCaseFormSchema),
     defaultValues: {
       subjectId: "",
-      priority: "low",
       description: "",
     },
   });
@@ -68,35 +67,28 @@ export function ClientCaseCreatePage() {
       const response = await createCaseMutation.mutateAsync({
         client_id: clientId,
         subject_id: values.subjectId,
-        priority: values.priority,
         description: values.description.trim(),
       });
 
       toast.success(response.message ?? "Solicitud registrada correctamente");
       router.push(`/client/cases/${response.data.id}`);
     } catch {
-      toast.error("No se pudo registrar tu solicitud. Intentá nuevamente.");
+      toast.error("No se pudo registrar su solicitud. Intente nuevamente.");
     }
   });
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <Button asChild size="icon" variant="ghost">
-          <Link href="/client/cases">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Nueva solicitud</h1>
-          <p className="text-sm text-muted-foreground">
-            Registrá el motivo de la consulta para que el equipo lo reciba y lo
-            asigne al abogado correspondiente.
-          </p>
-        </div>
-      </div>
+      <PortalHeroBanner
+        eyebrow="Cliente"
+        title="Nueva solicitud legal"
+        description="Registre el motivo de la consulta para que el equipo la reciba, la clasifique y la asigne al abogado correspondiente."
+        backHref="/client/cases"
+        backLabel="Volver a casos"
+        badge={<ArrowLeft className="hidden" />}
+      />
 
-      <Card>
+      <Card className="rounded-3xl border border-border/70 shadow-sm">
         <CardHeader>
           <CardTitle>Datos del caso</CardTitle>
         </CardHeader>
@@ -112,7 +104,7 @@ export function ClientCaseCreatePage() {
                     <Select onValueChange={field.onChange} value={field.value || undefined}>
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder={subjectsLoading ? "Cargando materias..." : "Seleccioná una materia"} />
+                          <SelectValue placeholder={subjectsLoading ? "Cargando materias..." : "Seleccione una materia"} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -124,33 +116,7 @@ export function ClientCaseCreatePage() {
                       </SelectContent>
                     </Select>
                     <FormDescription>
-                      Elegí el área legal que mejor describe tu consulta.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="priority"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Urgencia</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Seleccioná prioridad" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="low">Baja</SelectItem>
-                        <SelectItem value="medium">Media</SelectItem>
-                        <SelectItem value="high">Alta</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Esto ayuda a ordenar el ingreso inicial del caso.
+                      Seleccione el área legal que mejor describe la consulta.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -166,13 +132,12 @@ export function ClientCaseCreatePage() {
                     <FormControl>
                       <Textarea
                         {...field}
-                        placeholder="Contanos qué pasó, qué necesitás resolver y cualquier dato que el abogado deba ver primero."
+                        placeholder="Describa qué ocurrió, qué necesita resolver y cualquier dato que el abogado deba revisar primero."
                         rows={7}
                       />
                     </FormControl>
                     <FormDescription>
-                      Cuanto más claro esté el contexto, más rápido se puede
-                      canalizar el caso.
+                      Cuanto más claro sea el contexto, más rápido se podrá canalizar el caso.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

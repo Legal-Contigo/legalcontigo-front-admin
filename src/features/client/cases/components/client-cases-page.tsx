@@ -4,8 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { ArrowRight, FileSearch, Plus } from "lucide-react";
-import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { ArrowRight, CheckCircle2, FileSearch, Plus, Scale, UserRound } from "lucide-react";
+import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -93,11 +93,13 @@ export function ClientCasesPage() {
   const summary = React.useMemo(() => {
     const active = cases.filter((item) => mapPortalCaseStatus(item.status) !== "finalizado").length;
     const finished = cases.length - active;
+    const assigned = cases.filter((item) => Boolean(item.lawyer_name)).length;
 
     return {
       total: cases.length,
       active,
       finished,
+      assigned,
     };
   }, [cases]);
 
@@ -107,67 +109,64 @@ export function ClientCasesPage() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col gap-4 rounded-3xl border border-border/60 bg-card p-6 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-        <div className="space-y-2">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
-            Cliente
-          </p>
-          <div className="space-y-1">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              Tus solicitudes legales
-            </h1>
-            <p className="max-w-2xl text-sm text-muted-foreground">
-              Desde acá seguís el estado de cada caso, revisás si ya fue asignado
-              y entrás al detalle cuando necesites contexto o próximos pasos.
-            </p>
-          </div>
-        </div>
-        <Button asChild className="gap-2 bg-petroleo hover:bg-petroleo/90">
-          <Link href="/client/cases/new">
-            <Plus className="h-4 w-4" />
-            Nueva solicitud
-          </Link>
-        </Button>
-      </section>
-
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total</CardDescription>
-            <CardTitle className="text-3xl">{summary.total}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Activos</CardDescription>
-            <CardTitle className="text-3xl">{summary.active}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Finalizados</CardDescription>
-            <CardTitle className="text-3xl">{summary.finished}</CardTitle>
-          </CardHeader>
-        </Card>
-      </section>
+      <PortalHeroBanner
+        eyebrow="Cliente"
+        title="Sus solicitudes legales"
+        description="Desde aquí puede consultar el estado de cada caso, revisar si ya fue asignado y abrir el detalle cuando necesite contexto o próximos pasos."
+        action={
+          <Button asChild className="gap-2 bg-white text-petroleo hover:bg-white/90">
+            <Link href="/client/cases/new">
+              <Plus className="h-4 w-4" />
+              Nueva solicitud
+            </Link>
+          </Button>
+        }
+        metrics={[
+          {
+            label: "Casos",
+            value: String(summary.total),
+            icon: <Scale className="h-4 w-4" />,
+            helper: "Solicitudes registradas",
+          },
+          {
+            label: "Activos",
+            value: String(summary.active),
+            icon: <UserRound className="h-4 w-4" />,
+            helper: "Pendientes de cierre",
+          },
+          {
+            label: "Asignados",
+            value: String(summary.assigned),
+            icon: <CheckCircle2 className="h-4 w-4" />,
+            helper: "Con abogado visible",
+          },
+          {
+            label: "Finalizados",
+            value: String(summary.finished),
+            helper: "Historial cerrado",
+          },
+        ]}
+      />
 
       {error ? (
-        <Card className="border-destructive/40">
+        <Card className="border-destructive/40 bg-destructive/5">
           <CardContent className="py-6 text-sm text-destructive">
-            No pudimos cargar tus casos. Intentá nuevamente en unos minutos.
+            No fue posible cargar sus casos. Vuelva a intentarlo en unos minutos.
           </CardContent>
         </Card>
       ) : null}
 
       {cases.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-            <FileSearch className="h-12 w-12 text-muted-foreground/50" />
-            <div className="space-y-1">
-              <h2 className="text-xl font-semibold">Todavía no registraste solicitudes</h2>
-              <p className="max-w-md text-sm text-muted-foreground">
-                Cuando cargues tu primer caso, lo vas a ver acá con su estado,
-                la materia y el abogado asignado si ya fue tomado.
+        <Card className="overflow-hidden border-dashed border-border/70 bg-muted/20">
+          <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+            <div className="rounded-full bg-petroleo/10 p-4 text-petroleo">
+              <FileSearch className="h-12 w-12" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-xl font-semibold">Aún no hay solicitudes registradas</h2>
+              <p className="max-w-md text-sm leading-6 text-muted-foreground">
+                Cuando se cargue el primer caso, aparecerá aquí con su estado,
+                la materia y el abogado asignado cuando corresponda.
               </p>
             </div>
             <Button asChild className="gap-2 bg-petroleo hover:bg-petroleo/90">
@@ -186,36 +185,41 @@ export function ClientCasesPage() {
             const subject = toSubject(item.subject);
 
             return (
-              <Card key={item.id} className="border-border/70">
-                <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="space-y-2">
+              <Card
+                key={item.id}
+                className="group overflow-hidden rounded-3xl border border-border/70 bg-card/95 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+              >
+                <CardHeader className="gap-4 border-b border-border/60 bg-muted/20 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardDescription>#{item.code ?? item.id}</CardDescription>
                       <StatusBadge status={uiStatus} />
                       <PriorityBadge priority={uiPriority} />
                     </div>
-                    <CardTitle className="text-xl">{item.subject ?? "Caso sin materia"}</CardTitle>
+                    <CardTitle className="text-xl leading-tight">
+                      {item.subject ?? "Caso sin materia"}
+                    </CardTitle>
                   </div>
                   {subject ? <SubjectBadge subject={subject} /> : null}
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 p-6">
                   <p className="text-sm leading-6 text-muted-foreground">
                     {item.description ?? "Sin descripción disponible."}
                   </p>
 
-                  <dl className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                    <div>
-                      <dt className="font-medium text-foreground">Fecha</dt>
-                      <dd>{formatPortalDate(item.date)}</dd>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Fecha</p>
+                      <p className="mt-2 text-sm font-medium text-foreground">{formatPortalDate(item.date)}</p>
                     </div>
-                    <div>
-                      <dt className="font-medium text-foreground">Abogado</dt>
-                      <dd>{item.lawyer_name ?? "Aún sin asignar"}</dd>
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Abogado asignado</p>
+                      <p className="mt-2 text-sm font-medium text-foreground">{item.lawyer_name ?? "Asignación pendiente"}</p>
                     </div>
-                  </dl>
+                  </div>
 
                   <div className="flex items-center justify-end">
-                    <Button asChild variant="outline" className="gap-2">
+                    <Button asChild variant="outline" className="gap-2 group-hover:border-petroleo/40 group-hover:text-petroleo">
                       <Link href={`/client/cases/${item.id}`}>
                         Ver detalle
                         <ArrowRight className="h-4 w-4" />

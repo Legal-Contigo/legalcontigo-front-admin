@@ -5,14 +5,13 @@ import Link from "next/link";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import {
-  ArrowLeft,
   MessageCircle,
   PhoneCall,
   ShieldAlert,
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -143,43 +142,50 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex items-center gap-3">
-          <Button asChild size="icon" variant="ghost">
-            <Link href="/lawyer/cases">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                Workspace #{caseDetail.code ?? caseDetail.id}
-              </h1>
-              <StatusBadge status={status} />
-              <PriorityBadge priority={priority} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Espacio operativo del abogado para seguimiento, contexto y próximas acciones.
-            </p>
+      <PortalHeroBanner
+        eyebrow="Abogado"
+        title={`Workspace #${caseDetail.code ?? caseDetail.id}`}
+        description="Espacio operativo para revisar contexto, tomar contacto con el cliente y seguir el avance de cada expediente desde una sola vista."
+        backHref="/lawyer/cases"
+        backLabel="Volver a casos"
+        badge={
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={status} />
+            <PriorityBadge priority={priority} />
+            {subject ? <SubjectBadge subject={subject} /> : null}
           </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {subject ? <SubjectBadge subject={subject} /> : null}
-          {status === "asignado" ? (
-            <Button
-              onClick={handleMarkAsReceived}
-              disabled={changeStatusMutation.isPending}
-              className="bg-petroleo hover:bg-petroleo/90"
-            >
-              Confirmar recepción
-            </Button>
-          ) : null}
-        </div>
-      </div>
+        }
+        action={status === "asignado" ? (
+          <Button
+            onClick={handleMarkAsReceived}
+            disabled={changeStatusMutation.isPending}
+            className="bg-white text-petroleo hover:bg-white/90"
+          >
+            Confirmar recepción
+          </Button>
+        ) : null}
+        metrics={[
+          {
+            label: "Cliente",
+            value: clientName || "Sin nombre",
+            helper: "Contacto principal",
+          },
+          {
+            label: "Llamada",
+            value: `${caseDetail.time_call ?? 0} min`,
+            helper: "Duración objetivo",
+          },
+          {
+            label: "Actividad",
+            value: String(activityFeed.length),
+            helper: "Movimientos visibles",
+          },
+        ]}
+      />
 
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <div className="space-y-6">
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle>Contexto del caso</CardTitle>
               <CardDescription>
@@ -195,7 +201,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Card className="border-dashed">
+                <Card className="rounded-2xl border-dashed border-border/70 bg-muted/15">
                   <CardHeader>
                     <CardTitle className="text-base">Caso padre</CardTitle>
                   </CardHeader>
@@ -205,7 +211,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
                       : "No tiene caso padre asociado."}
                   </CardContent>
                 </Card>
-                <Card className="border-dashed">
+                <Card className="rounded-2xl border-dashed border-border/70 bg-muted/15">
                   <CardHeader>
                     <CardTitle className="text-base">Subcasos</CardTitle>
                   </CardHeader>
@@ -219,7 +225,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
             </CardContent>
           </Card>
 
-          <Card className="border-dashed border-amber-300/60 bg-amber-50/60 dark:border-amber-500/30 dark:bg-amber-950/15">
+          <Card className="rounded-3xl border-dashed border-amber-300/60 bg-amber-50/60 shadow-sm dark:border-amber-500/30 dark:bg-amber-950/15">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <PhoneCall className="h-4 w-4" />
@@ -247,7 +253,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle>Actividad reciente</CardTitle>
             </CardHeader>
@@ -274,7 +280,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
         </div>
 
         <div className="space-y-6">
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <UserRound className="h-4 w-4" />
@@ -297,7 +303,7 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="rounded-3xl border border-border/70 shadow-sm">
             <CardHeader>
               <CardTitle className="text-base">Estado operativo</CardTitle>
             </CardHeader>

@@ -39,3 +39,7 @@ export async function deleteEstimate(id: string | number) {
 export async function acceptEstimate(id: string | number) {
   return apiClient.post(`/estimates/${id}/accept`);
 }
+
+export async function rejectEstimate(id: string | number) {
+  return apiClient.patch(`/estimates/${id}`, { status: 2 });
+}

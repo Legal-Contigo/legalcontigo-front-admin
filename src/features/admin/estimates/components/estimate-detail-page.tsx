@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ClipboardList } from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -21,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
-import { useEstimateDetail } from "@/shared/hooks/use-estimates";
+import { useAcceptEstimate, useEstimateDetail, useRejectEstimate } from "@/shared/hooks/use-estimates";
 import type { ApiEstimateDetail, EstimateStatus } from "@/shared/lib/api/types";
 import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
@@ -29,11 +30,12 @@ interface EstimateDetailPageProps {
   estimateId: string;
   backHref?: string;
   caseHrefBase?: string;
+  allowDecisionActions?: boolean;
 }
 
 const STATUS_MAP: Record<EstimateStatus, { label: string; variant: "default" | "secondary" | "outline" }> = {
   1: { label: "Pendiente", variant: "outline" },
-  2: { label: "En proceso", variant: "secondary" },
+  2: { label: "Rechazado", variant: "secondary" },
   3: { label: "Aceptado", variant: "default" },
 };
 
@@ -222,8 +224,11 @@ export function EstimateDetailPage({
   estimateId,
   backHref = "/admin/finance/estimates",
   caseHrefBase = "/admin/cases",
+  allowDecisionActions = false,
 }: EstimateDetailPageProps) {
   const { data, isLoading, error } = useEstimateDetail(estimateId);
+  const acceptEstimateMutation = useAcceptEstimate();
+  const rejectEstimateMutation = useRejectEstimate();
 
   if (isLoading) return <EstimateDetailSkeleton />;
 
@@ -249,16 +254,53 @@ export function EstimateDetailPage({
   }
 
   const estimate = data.data;
+  const canDecide = allowDecisionActions && estimate.status === 1;
+
+  async function handleAccept() {
+    try {
+      await acceptEstimateMutation.mutateAsync(estimateId);
+      toast.success("Presupuesto aceptado correctamente");
+    } catch (actionError) {
+      toast.error(actionError instanceof Error ? actionError.message : "No se pudo aceptar el presupuesto.");
+    }
+  }
+
+  async function handleReject() {
+    try {
+      await rejectEstimateMutation.mutateAsync(estimateId);
+      toast.success("Presupuesto rechazado correctamente");
+    } catch (actionError) {
+      toast.error(actionError instanceof Error ? actionError.message : "No se pudo rechazar el presupuesto.");
+    }
+  }
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href={backHref}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a presupuestos
           </Link>
         </Button>
+        {canDecide ? (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="outline"
+              onClick={handleReject}
+              disabled={acceptEstimateMutation.isPending || rejectEstimateMutation.isPending}
+            >
+              Rechazar presupuesto
+            </Button>
+            <Button
+              onClick={handleAccept}
+              disabled={acceptEstimateMutation.isPending || rejectEstimateMutation.isPending}
+              className="bg-petroleo hover:bg-petroleo/90"
+            >
+              Aceptar presupuesto
+            </Button>
+          </div>
+        ) : null}
       </div>
 
       <EstimateHeader estimate={estimate} />

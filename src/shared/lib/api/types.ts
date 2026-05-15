@@ -215,7 +215,6 @@ export interface UpdateCaseRequestApi {
 export interface CreateCaseRequestApi {
   client_id: number | string;
   subject_id: number | string;
-  priority?: "low" | "medium" | "high";
   description: string;
 }
 
@@ -901,7 +900,7 @@ export interface CalculateInvoiceResponse {
 }
 
 // ─── Estimates (Presupuestos) ─────────────────────────────────────────────────
-export type EstimateStatus = 1 | 2 | 3; // 1=Pendiente, 2=En proceso, 3=Aceptado
+export type EstimateStatus = 1 | 2 | 3; // 1=Pendiente, 2=Rechazado, 3=Aceptado
 
 export interface ApiEstimateLawyer {
   id: number;

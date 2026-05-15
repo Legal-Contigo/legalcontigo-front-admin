@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { Archive, ArrowRight } from "lucide-react";
-import { PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
+import { Archive, ArrowRight, BriefcaseBusiness, FileCheck2, UserRound } from "lucide-react";
+import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
   Card,
@@ -74,6 +74,7 @@ function ClientHistorySkeleton() {
 export function ClientHistoryPage() {
   const { data, error, isLoading } = useClientCaseHistory({ per_page: 20 });
   const cases = data?.data ?? [];
+  const withLawyer = cases.filter((item) => Boolean(item.lawyer_name)).length;
 
   if (isLoading) {
     return <ClientHistorySkeleton />;
@@ -81,38 +82,56 @@ export function ClientHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Historial</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Casos cerrados o finalizados que quedan como referencia de tu actividad legal.
-        </p>
-      </section>
-
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="md:col-span-2 xl:col-span-1">
-          <CardHeader className="pb-2">
-            <CardDescription>Total</CardDescription>
-            <CardTitle className="text-3xl">{cases.length}</CardTitle>
-          </CardHeader>
-        </Card>
-      </div>
+      <PortalHeroBanner
+        eyebrow="Cliente"
+        title="Historial de casos"
+        description="Aquí se conservan los casos finalizados para consulta, referencia y seguimiento del trabajo ya cerrado."
+        metrics={[
+          {
+            label: "Historial",
+            value: String(cases.length),
+            icon: <Archive className="h-4 w-4" />,
+            helper: "Casos cerrados",
+          },
+          {
+            label: "Con abogado",
+            value: String(withLawyer),
+            icon: <UserRound className="h-4 w-4" />,
+            helper: "Con responsable visible",
+          },
+          {
+            label: "Con código",
+            value: String(cases.filter((item) => Boolean(item.code)).length),
+            icon: <FileCheck2 className="h-4 w-4" />,
+            helper: "Expedientes identificados",
+          },
+          {
+            label: "Registros",
+            value: String(cases.length),
+            icon: <BriefcaseBusiness className="h-4 w-4" />,
+            helper: "Referencia histórica",
+          },
+        ]}
+      />
 
       {error ? (
-        <Card className="border-destructive/40">
+        <Card className="border-destructive/40 bg-destructive/5">
           <CardContent className="py-6 text-sm text-destructive">
-            No pudimos cargar tu historial en este momento.
+            No fue posible cargar el historial en este momento.
           </CardContent>
         </Card>
       ) : null}
 
       {!cases.length ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-            <Archive className="h-12 w-12 text-muted-foreground/50" />
-            <div className="space-y-1">
-              <h2 className="text-xl font-semibold">Todavía no tenés historial</h2>
-              <p className="max-w-md text-sm text-muted-foreground">
-                Cuando un caso se cierre, lo vas a seguir viendo acá como referencia.
+        <Card className="overflow-hidden border-dashed border-border/70 bg-muted/20">
+          <CardContent className="flex flex-col items-center gap-4 py-16 text-center">
+            <div className="rounded-full bg-petroleo/10 p-4 text-petroleo">
+              <Archive className="h-12 w-12" />
+            </div>
+            <div className="space-y-1.5">
+              <h2 className="text-xl font-semibold">Aún no hay historial disponible</h2>
+              <p className="max-w-md text-sm leading-6 text-muted-foreground">
+                Cuando un caso se cierre, permanecerá aquí como referencia para futuras consultas.
               </p>
             </div>
           </CardContent>
@@ -125,8 +144,8 @@ export function ClientHistoryPage() {
             const subject = toSubject(item.subject);
 
             return (
-              <Card key={item.id}>
-                <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <Card key={item.id} className="overflow-hidden rounded-3xl border border-border/70 bg-card/95 shadow-sm">
+                <CardHeader className="gap-4 border-b border-border/60 bg-muted/20 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardDescription>#{item.code ?? item.id}</CardDescription>
@@ -137,21 +156,21 @@ export function ClientHistoryPage() {
                   </div>
                   {subject ? <SubjectBadge subject={subject} /> : null}
                 </CardHeader>
-                <CardContent className="space-y-5">
+                <CardContent className="space-y-5 p-6">
                   <p className="text-sm leading-6 text-muted-foreground">
                     {item.description ?? "Sin descripción disponible."}
                   </p>
 
-                  <dl className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
-                    <div>
-                      <dt className="font-medium text-foreground">Fecha</dt>
-                      <dd>{formatPortalDate(item.date)}</dd>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Fecha</p>
+                      <p className="mt-2 text-sm font-medium text-foreground">{formatPortalDate(item.date)}</p>
                     </div>
-                    <div>
-                      <dt className="font-medium text-foreground">Abogado</dt>
-                      <dd>{item.lawyer_name ?? "Sin abogado visible"}</dd>
+                    <div className="rounded-2xl border border-border/60 bg-muted/15 p-4">
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Abogado</p>
+                      <p className="mt-2 text-sm font-medium text-foreground">{item.lawyer_name ?? "Sin abogado visible"}</p>
                     </div>
-                  </dl>
+                  </div>
 
                   <div className="flex justify-end">
                     <Button asChild variant="outline" className="gap-2">
