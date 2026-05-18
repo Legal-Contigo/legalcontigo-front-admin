@@ -101,6 +101,7 @@ export default function GuardsPage() {
         onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
+        paginationLinks={data?.links}
         onPageChange={setPage}
         headerActions={
           <Button

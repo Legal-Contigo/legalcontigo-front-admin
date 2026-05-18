@@ -90,6 +90,7 @@ export default function AdminLeadsPage() {
         onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
+        paginationLinks={data?.links}
         onPageChange={setPage}
       />
     </div>

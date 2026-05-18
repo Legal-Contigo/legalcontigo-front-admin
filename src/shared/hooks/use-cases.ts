@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   assignCaseLawyer,
   changeCaseStatus,
@@ -75,6 +75,7 @@ export function useCasesList(params?: CasesListParams) {
   return useQuery({
     queryKey: queryKeys.cases.list(params),
     queryFn: () => getCases(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -82,6 +83,7 @@ export function useClientCasesList(params?: PortalCasesParams) {
   return useQuery({
     queryKey: queryKeys.client.cases.list(params),
     queryFn: () => getClientCases(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -89,6 +91,7 @@ export function useClientCaseHistory(params?: PortalCasesParams) {
   return useQuery({
     queryKey: queryKeys.client.cases.history(params),
     queryFn: () => getClientCaseHistory(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -96,6 +99,7 @@ export function useLawyerCasesList(params?: PortalCasesParams) {
   return useQuery({
     queryKey: queryKeys.lawyer.cases.list(params),
     queryFn: () => getLawyerCases(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -103,6 +107,7 @@ export function useLawyerCaseHistory(params?: PortalCasesParams) {
   return useQuery({
     queryKey: queryKeys.lawyer.cases.history(params),
     queryFn: () => getLawyerCaseHistory(params),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -118,6 +123,7 @@ export function useSubCasesList(params?: SubCasesListParams) {
   return useQuery({
     queryKey: queryKeys.subCases.list(params),
     queryFn: () => getSubCases(params),
+    placeholderData: keepPreviousData,
   });
 }
 

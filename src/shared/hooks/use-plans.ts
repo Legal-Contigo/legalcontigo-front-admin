@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getPlans,
@@ -18,6 +18,7 @@ export function usePlans(params?: PaginationParams) {
   return useQuery({
     queryKey: queryKeys.plans.list(params),
     queryFn: () => getPlans(params),
+    placeholderData: keepPreviousData,
   });
 }
 

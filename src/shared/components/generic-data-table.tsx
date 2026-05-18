@@ -24,6 +24,13 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import type { PaginationLink } from "@/shared/lib/api/types";
+import {
+  getPaginationLinkKey,
+  getPaginationTargetPage,
+  normalizePaginationLabel,
+} from "@/shared/lib/pagination";
+import { cn } from "@/shared/lib/utils";
 import {
   ChevronLeft,
   ChevronRight,
@@ -45,6 +52,7 @@ interface DataTableProps<TData, TValue> {
   // Paginación del servidor (manual)
   pageCount?: number;
   currentPage?: number;
+  paginationLinks?: PaginationLink[];
   onPageChange?: (page: number) => void;
   // Slot para acciones en el header (ej: botón "Nuevo")
   headerActions?: React.ReactNode;
@@ -80,6 +88,7 @@ export function GenericDataTable<TData, TValue>({
   onSearchChange,
   pageCount,
   currentPage,
+  paginationLinks,
   onPageChange,
   headerActions,
 }: DataTableProps<TData, TValue>) {
@@ -90,6 +99,7 @@ export function GenericDataTable<TData, TValue>({
   const [globalFilter, setGlobalFilter] = React.useState("");
 
   const isServerPagination = pageCount !== undefined && onPageChange !== undefined;
+  const hasLaravelPagination = isServerPagination && (paginationLinks?.length ?? 0) > 0;
 
   const table = useReactTable({
     data,
@@ -202,75 +212,106 @@ export function GenericDataTable<TData, TValue>({
             ? `Página ${currentPage ?? 1} de ${pageCount}`
             : `${table.getFilteredRowModel().rows.length} resultado(s)`}
         </p>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() =>
-              isServerPagination
-                ? onPageChange?.(1)
-                : table.setPageIndex(0)
-            }
-            disabled={
-              isServerPagination
-                ? (currentPage ?? 1) <= 1
-                : !table.getCanPreviousPage()
-            }
-          >
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() =>
-              isServerPagination
-                ? onPageChange?.((currentPage ?? 1) - 1)
-                : table.previousPage()
-            }
-            disabled={
-              isServerPagination
-                ? (currentPage ?? 1) <= 1
-                : !table.getCanPreviousPage()
-            }
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() =>
-              isServerPagination
-                ? onPageChange?.((currentPage ?? 1) + 1)
-                : table.nextPage()
-            }
-            disabled={
-              isServerPagination
-                ? (currentPage ?? 1) >= (pageCount ?? 1)
-                : !table.getCanNextPage()
-            }
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() =>
-              isServerPagination
-                ? onPageChange?.(pageCount ?? 1)
-                : table.setPageIndex(table.getPageCount() - 1)
-            }
-            disabled={
-              isServerPagination
-                ? (currentPage ?? 1) >= (pageCount ?? 1)
-                : !table.getCanNextPage()
-            }
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          {hasLaravelPagination ? (
+            paginationLinks?.map((link, index) => {
+              const label = normalizePaginationLabel(link.label);
+              const targetPage = getPaginationTargetPage(link);
+              const isEllipsis = label === "…";
+
+              return (
+                <Button
+                  key={getPaginationLinkKey(link, index)}
+                  variant={link.active ? "default" : "outline"}
+                  size="sm"
+                  className={cn(
+                    "min-w-8 px-2 sm:px-3",
+                    link.active && "bg-petroleo text-white hover:bg-petroleo/90",
+                  )}
+                  onClick={() => {
+                    if (targetPage) {
+                      onPageChange?.(targetPage);
+                    }
+                  }}
+                  disabled={isEllipsis || targetPage === null || link.active}
+                  aria-current={link.active ? "page" : undefined}
+                >
+                  {label}
+                </Button>
+              );
+            })
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() =>
+                  isServerPagination
+                    ? onPageChange?.(1)
+                    : table.setPageIndex(0)
+                }
+                disabled={
+                  isServerPagination
+                    ? (currentPage ?? 1) <= 1
+                    : !table.getCanPreviousPage()
+                }
+              >
+                <ChevronsLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() =>
+                  isServerPagination
+                    ? onPageChange?.((currentPage ?? 1) - 1)
+                    : table.previousPage()
+                }
+                disabled={
+                  isServerPagination
+                    ? (currentPage ?? 1) <= 1
+                    : !table.getCanPreviousPage()
+                }
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() =>
+                  isServerPagination
+                    ? onPageChange?.((currentPage ?? 1) + 1)
+                    : table.nextPage()
+                }
+                disabled={
+                  isServerPagination
+                    ? (currentPage ?? 1) >= (pageCount ?? 1)
+                    : !table.getCanNextPage()
+                }
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() =>
+                  isServerPagination
+                    ? onPageChange?.(pageCount ?? 1)
+                    : table.setPageIndex(table.getPageCount() - 1)
+                }
+                disabled={
+                  isServerPagination
+                    ? (currentPage ?? 1) >= (pageCount ?? 1)
+                    : !table.getCanNextPage()
+                }
+              >
+                <ChevronsRight className="h-4 w-4" />
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>

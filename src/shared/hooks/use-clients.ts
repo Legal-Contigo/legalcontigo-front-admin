@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getClients,
@@ -20,6 +20,7 @@ export function useClients(params?: ClientsParams) {
   return useQuery({
     queryKey: queryKeys.clients.list(params),
     queryFn: () => getClients(params),
+    placeholderData: keepPreviousData,
   });
 }
 

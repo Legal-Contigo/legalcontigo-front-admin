@@ -21,6 +21,12 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip";
+import type { PaginationLink } from "@/shared/lib/api/types";
+import {
+  getPaginationLinkKey,
+  getPaginationTargetPage,
+  normalizePaginationLabel,
+} from "@/shared/lib/pagination";
 import { cn } from "@/shared/lib/utils";
 import type { ApiClient } from "@/shared/lib/api/types";
 import {
@@ -41,6 +47,7 @@ interface ClientDirectoryProps {
   isLoading?: boolean;
   pageCount: number;
   currentPage: number;
+  paginationLinks?: PaginationLink[];
   onPageChange: (page: number) => void;
   onCreateClick: () => void;
   total?: number;
@@ -57,6 +64,7 @@ export function ClientDirectory({
   isLoading = false,
   pageCount,
   currentPage,
+  paginationLinks,
   onPageChange,
   onCreateClick,
   total,
@@ -68,6 +76,7 @@ export function ClientDirectory({
   const [viewMode, setViewMode] = React.useState<ViewMode>("list");
   const [sortMode, setSortMode] = React.useState<ClientSortMode>("id");
   const sectionRefs = React.useRef<Map<string, HTMLDivElement>>(new Map());
+  const hasLaravelPagination = (paginationLinks?.length ?? 0) > 0;
 
   const resolvedSearchValue = searchValue ?? internalSearchQuery;
 
@@ -185,11 +194,42 @@ export function ClientDirectory({
         {pageCount > 1 && (
           <div className="flex items-center justify-between pt-3 pr-16 sm:pr-20">
             <p className="text-xs text-muted-foreground tabular-nums">Página {currentPage} de {pageCount}</p>
-            <div className="flex items-center gap-1">
-              <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage <= 1} onClick={() => onPageChange(1)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
-              <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
-              <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
-              <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage >= pageCount} onClick={() => onPageChange(pageCount)}><ChevronsRight className="h-3.5 w-3.5" /></Button>
+            <div className="flex flex-wrap items-center justify-end gap-1">
+              {hasLaravelPagination ? (
+                paginationLinks?.map((link, index) => {
+                  const label = normalizePaginationLabel(link.label);
+                  const targetPage = getPaginationTargetPage(link);
+                  const isEllipsis = label === "…";
+
+                  return (
+                    <Button
+                      key={getPaginationLinkKey(link, index)}
+                      variant={link.active ? "default" : "outline"}
+                      size="xs"
+                      className={cn(
+                        "min-w-7 px-2",
+                        link.active && "bg-petroleo text-white hover:bg-petroleo/90",
+                      )}
+                      onClick={() => {
+                        if (targetPage) {
+                          onPageChange(targetPage);
+                        }
+                      }}
+                      disabled={isEllipsis || targetPage === null || link.active}
+                      aria-current={link.active ? "page" : undefined}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })
+              ) : (
+                <>
+                  <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage <= 1} onClick={() => onPageChange(1)}><ChevronsLeft className="h-3.5 w-3.5" /></Button>
+                  <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}><ChevronLeft className="h-3.5 w-3.5" /></Button>
+                  <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage >= pageCount} onClick={() => onPageChange(currentPage + 1)}><ChevronRight className="h-3.5 w-3.5" /></Button>
+                  <Button variant="outline" size="icon" className="h-7 w-7" disabled={currentPage >= pageCount} onClick={() => onPageChange(pageCount)}><ChevronsRight className="h-3.5 w-3.5" /></Button>
+                </>
+              )}
             </div>
           </div>
         )}

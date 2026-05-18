@@ -49,6 +49,7 @@ export default function ClientsPage() {
         isLoading={isLoading}
         pageCount={pageCount}
         currentPage={page}
+        paginationLinks={data?.links}
         onPageChange={setPage}
         onCreateClick={() => router.push("/admin/persons/clients/new")}
         total={total}

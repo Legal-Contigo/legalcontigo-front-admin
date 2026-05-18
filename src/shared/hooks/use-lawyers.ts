@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getLawyers,
@@ -21,6 +21,7 @@ export function useLawyers(params?: PaginationParams) {
   return useQuery({
     queryKey: queryKeys.lawyers.list(params),
     queryFn: () => getLawyers(params),
+    placeholderData: keepPreviousData,
   });
 }
 

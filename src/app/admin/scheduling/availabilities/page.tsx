@@ -105,6 +105,7 @@ export default function AvailabilitiesPage() {
         onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
+        paginationLinks={data?.links}
         onPageChange={setPage}
         headerActions={
           <Button

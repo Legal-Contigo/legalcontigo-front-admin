@@ -148,6 +148,7 @@ export default function AdminUsersPage() {
         onSearchChange={setSearch}
         pageCount={pageCount}
         currentPage={page}
+        paginationLinks={data?.links}
         onPageChange={setPage}
         headerActions={
           <Button
