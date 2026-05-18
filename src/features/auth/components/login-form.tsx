@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
     IconLoader2,
     IconMail,
@@ -18,11 +18,31 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import Image from "next/image";
 
+function getLoginErrorMessage(error?: string, code?: string) {
+    if (error !== "CredentialsSignin") {
+        return "Ocurrió un error. Intenta de nuevo.";
+    }
+
+    switch (code) {
+        case "401":
+            return "Tu usuario no tiene acceso para iniciar sesión en este momento.";
+        case "500":
+            return "Ocurrió un error del servidor al iniciar sesión. Intenta más tarde.";
+        case "0":
+            return "No se pudo conectar con el servidor. Intenta de nuevo.";
+        case "422":
+        case "credentials":
+        default:
+            return "Credenciales inválidas. Intenta de nuevo.";
+    }
+}
+
 export function LoginForm() {
     const [error, setError] = React.useState("");
     const [isLoading, setIsLoading] = React.useState(false);
     const [showPassword, setShowPassword] = React.useState(false);
     const formRef = React.useRef<HTMLFormElement>(null);
+    const router = useRouter();
     const searchParams = useSearchParams();
     const sessionExpired = searchParams.get("reason") === "session_expired";
 
@@ -49,9 +69,19 @@ export function LoginForm() {
             });
 
             if (result?.error) {
-                setError("Credenciales inválidas. Intenta de nuevo.");
+                setError(getLoginErrorMessage(result.error, result.code));
+            } else if (result?.ok) {
+                const targetUrl = result.url
+                    ? new URL(result.url, window.location.origin)
+                    : null;
+
+                router.replace(
+                    targetUrl
+                        ? `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`
+                        : "/"
+                );
             } else {
-                window.location.href = "/";
+                setError("Ocurrió un error. Intenta de nuevo.");
             }
         } catch {
             setError("Ocurrió un error. Intenta de nuevo.");

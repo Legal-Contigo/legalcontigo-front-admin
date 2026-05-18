@@ -1,10 +1,28 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import type { User } from "./types";
 import { SERVER_API_BASE_URL, SERVER_AUTH_API_BASE_URL } from "./api/server-config";
 import { extractUserRoles, resolvePrimaryRole } from "./roles";
 
 const BACKEND_DEFAULT_TIMEZONE_OFFSET = "-04:00";
+
+class LoginStatusError extends CredentialsSignin {
+  constructor(code: string) {
+    super();
+    this.code = code;
+  }
+}
+
+function resolveLoginErrorCode(status: number): string {
+  switch (status) {
+    case 401:
+    case 422:
+    case 500:
+      return String(status);
+    default:
+      return "0";
+  }
+}
 
 function parseBackendExpiration(value: string): number | null {
   const normalizedValue = value.trim();
@@ -93,13 +111,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             console.warn(
               `[Auth] Login fallido para ${email} — HTTP ${res.status}: ${detail}`
             );
-            return null;
+            throw new LoginStatusError(resolveLoginErrorCode(res.status));
           }
 
           const json = await res.json();
           const { token, user, expires_at } = json.data;
 
-          if (!token || !user) return null;
+          if (!token || !user) {
+            console.error("[Auth] Login failed: respuesta incompleta del backend");
+            throw new LoginStatusError("0");
+          }
 
           // 2. Resolver roles del usuario.
           // Prioridad: login.roles[] > login.role > GET /users/{id}.roles[] > sin_rol.
@@ -149,8 +170,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             apiTokenExpiresAt: expires_at ?? null,
           };
         } catch (error) {
+          if (error instanceof CredentialsSignin) {
+            throw error;
+          }
+
           console.error("[Auth] Login failed:", error);
-          return null;
+          throw new LoginStatusError("0");
         }
       },
     }),
