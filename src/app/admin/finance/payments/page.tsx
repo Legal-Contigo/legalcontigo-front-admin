@@ -27,6 +27,7 @@ import {
 
 export default function AdminPaymentsPage() {
   const router = useRouter();
+  const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
@@ -34,12 +35,20 @@ export default function AdminPaymentsPage() {
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = usePaymentsList({
+    page,
+    per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
   const updateMutation = useUpdatePayment();
   const deleteMutation = useDeletePayment();
 
   const payments = Array.isArray(data) ? data : data?.data ?? [];
+  const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
+  const paginationLinks = Array.isArray(data) ? undefined : data?.links;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -109,6 +118,10 @@ export default function AdminPaymentsPage() {
         searchPlaceholder="Buscar pago..."
         searchValue={search}
         onSearchChange={setSearch}
+        pageCount={pageCount}
+        currentPage={page}
+        paginationLinks={paginationLinks}
+        onPageChange={setPage}
         headerActions={
           <Button
             onClick={() => router.push("/admin/finance/payments/new")}

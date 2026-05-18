@@ -31,19 +31,28 @@ import { Button } from "@/shared/components/ui/button";
 
 export default function AdminInvoicesPage() {
   const router = useRouter();
+  const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiInvoice | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = useInvoicesList({
+    page,
+    per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
   const deleteMutation = useDeleteInvoice();
 
   const invoices = Array.isArray(data) ? data : data?.data ?? [];
   const total = Array.isArray(data) ? data.length : data?.total ?? 0;
+  const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
+  const paginationLinks = Array.isArray(data) ? undefined : data?.links;
   const paidCount = invoices.filter((invoice) => invoice.status === "Pagada").length;
   const pendingCount = invoices.filter((invoice) => invoice.status === "Pendiente").length;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -119,6 +128,10 @@ export default function AdminInvoicesPage() {
         searchPlaceholder="Buscar factura..."
         searchValue={search}
         onSearchChange={setSearch}
+        pageCount={pageCount}
+        currentPage={page}
+        paginationLinks={paginationLinks}
+        onPageChange={setPage}
         headerActions={
           <Button
             onClick={() => router.push("/admin/finance/invoices/new")}

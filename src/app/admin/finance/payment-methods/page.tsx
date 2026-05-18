@@ -23,16 +23,25 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentMethodsPage() {
+  const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPaymentMethod | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = usePaymentMethodsList({
+    page,
+    per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
   const deleteMutation = useDeletePaymentMethod();
 
   const methods = Array.isArray(data) ? data : data?.data ?? [];
+  const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
+  const paginationLinks = Array.isArray(data) ? undefined : data?.links;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -78,6 +87,10 @@ export default function AdminPaymentMethodsPage() {
         searchPlaceholder="Buscar método..."
         searchValue={search}
         onSearchChange={setSearch}
+        pageCount={pageCount}
+        currentPage={page}
+        paginationLinks={paginationLinks}
+        onPageChange={setPage}
       />
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>

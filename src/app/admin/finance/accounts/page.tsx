@@ -26,6 +26,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminAccountsPage() {
+  const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiAccount | null>(null);
@@ -33,6 +34,8 @@ export default function AdminAccountsPage() {
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = useAccountsList({
+    page,
+    per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
   const createMutation = useCreateAccount();
@@ -40,6 +43,12 @@ export default function AdminAccountsPage() {
   const deleteMutation = useDeleteAccount();
 
   const accounts = Array.isArray(data) ? data : data?.data ?? [];
+  const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
+  const paginationLinks = Array.isArray(data) ? undefined : data?.links;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -127,6 +136,10 @@ export default function AdminAccountsPage() {
         searchPlaceholder="Buscar cuenta..."
         searchValue={search}
         onSearchChange={setSearch}
+        pageCount={pageCount}
+        currentPage={page}
+        paginationLinks={paginationLinks}
+        onPageChange={setPage}
         headerActions={
           <Button
             onClick={() => {

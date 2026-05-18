@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/shared/components/ui/button";
+import { ServerPagination } from "@/shared/components/server-pagination";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { CASE_STATUS_FILTERS, type CasesFilterValue } from "@/features/admin/cases/components/cases-table";
 import { SubCasesTable } from "@/features/admin/cases/components/sub-cases-table";
@@ -23,6 +23,7 @@ export function AdminSubCasesPage() {
 
     const subCases = data?.data ?? [];
     const pageCount = data?.last_page ?? 1;
+    const paginationLinks = data?.links;
 
     React.useEffect(() => {
         setPage(1);
@@ -58,19 +59,13 @@ export function AdminSubCasesPage() {
                         />
 
                         {pageCount > 1 && (
-                            <div className="mt-4 flex items-center justify-between gap-3">
-                                <p className="text-sm text-muted-foreground">
-                                    Página {page} de {pageCount}
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((current) => Math.max(current - 1, 1))}>
-                                        Anterior
-                                    </Button>
-                                    <Button variant="outline" size="sm" disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(current + 1, pageCount))}>
-                                        Siguiente
-                                    </Button>
-                                </div>
-                            </div>
+                            <ServerPagination
+                                pageCount={pageCount}
+                                currentPage={page}
+                                paginationLinks={paginationLinks}
+                                onPageChange={setPage}
+                                containerClassName="mt-4"
+                            />
                         )}
                     </TabsContent>
                 </Tabs>

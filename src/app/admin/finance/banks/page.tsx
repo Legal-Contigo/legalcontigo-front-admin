@@ -26,6 +26,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 export default function AdminBanksPage() {
+  const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiBank | null>(null);
@@ -33,6 +34,8 @@ export default function AdminBanksPage() {
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = useBanksList({
+    page,
+    per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
   const createMutation = useCreateBank();
@@ -40,6 +43,12 @@ export default function AdminBanksPage() {
   const deleteMutation = useDeleteBank();
 
   const banks = Array.isArray(data) ? data : data?.data ?? [];
+  const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
+  const paginationLinks = Array.isArray(data) ? undefined : data?.links;
+
+  React.useEffect(() => {
+    setPage(1);
+  }, [search]);
 
   const columns = React.useMemo(
     () =>
@@ -121,6 +130,10 @@ export default function AdminBanksPage() {
         searchPlaceholder="Buscar banco..."
         searchValue={search}
         onSearchChange={setSearch}
+        pageCount={pageCount}
+        currentPage={page}
+        paginationLinks={paginationLinks}
+        onPageChange={setPage}
         headerActions={
           <Button
             onClick={() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getBanks,
@@ -21,6 +21,7 @@ export function useBanksList(params?: BanksParams) {
   return useQuery({
     queryKey: queryKeys.banks.list(params),
     queryFn: () => getBanks(params),
+    placeholderData: keepPreviousData,
   });
 }
 
