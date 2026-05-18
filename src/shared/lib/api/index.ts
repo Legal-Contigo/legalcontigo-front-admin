@@ -88,7 +88,14 @@ export { getBanks, getBank, createBank, updateBank, deleteBank } from "./banks";
 export { getAccounts, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
 
 // Payments
-export { getPayments, getPayment, createPayment, updatePayment, deletePayment } from "./payments";
+export {
+  getPayments,
+  getPayment,
+  createPayment,
+  updatePayment,
+  deletePayment,
+  validatePayment,
+} from "./payments";
 
 // Payment Methods
 export {

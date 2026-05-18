@@ -14,8 +14,13 @@ import {
   usePaymentsList,
   useUpdatePayment,
   useDeletePayment,
+  useValidatePayment,
 } from "@/shared/hooks/use-payment-records";
-import type { ApiPayment, CreatePaymentRequest } from "@/shared/lib/api/types";
+import type {
+  ApiPayment,
+  CreatePaymentRequest,
+  ValidatePaymentStatus,
+} from "@/shared/lib/api/types";
 import {
   Dialog,
   DialogContent,
@@ -32,6 +37,7 @@ export default function AdminPaymentsPage() {
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPayment | null>(null);
+  const [validatingPaymentId, setValidatingPaymentId] = React.useState<number | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
   const { data, isLoading } = usePaymentsList({
@@ -41,6 +47,7 @@ export default function AdminPaymentsPage() {
   });
   const updateMutation = useUpdatePayment();
   const deleteMutation = useDeletePayment();
+  const validateMutation = useValidatePayment();
 
   const payments = Array.isArray(data) ? data : data?.data ?? [];
   const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
@@ -50,16 +57,52 @@ export default function AdminPaymentsPage() {
     setPage(1);
   }, [search]);
 
+  const handleValidate = React.useCallback(
+    async (payment: ApiPayment, status: ValidatePaymentStatus) => {
+      setValidatingPaymentId(payment.id);
+
+      try {
+        const response = await validateMutation.mutateAsync({ id: payment.id, status });
+        toast.success(
+          response.message ??
+            (status === 2
+              ? "Documento aceptado correctamente"
+              : "Documento rechazado correctamente"),
+        );
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : status === 2
+              ? "No se pudo aceptar el documento del pago"
+              : "No se pudo rechazar el documento del pago",
+        );
+      } finally {
+        setValidatingPaymentId((currentId) =>
+          currentId === payment.id ? null : currentId,
+        );
+      }
+    },
+    [validateMutation],
+  );
+
   const columns = React.useMemo(
     () =>
       getPaymentColumns({
+        onApprove: (payment) => {
+          void handleValidate(payment, 2);
+        },
+        onReject: (payment) => {
+          void handleValidate(payment, 3);
+        },
         onEdit: (payment) => {
           setEditTarget(payment);
           setCreateOpen(true);
         },
         onDelete: (payment) => setDeleteTarget(payment),
+        isActionDisabled: (payment) => validatingPaymentId === payment.id,
       }),
-    [],
+    [handleValidate, validatingPaymentId],
   );
 
   function handleSubmit(values: CreatePaymentRequest) {

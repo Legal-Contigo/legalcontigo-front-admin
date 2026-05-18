@@ -8,11 +8,13 @@ import {
   createPayment,
   updatePayment,
   deletePayment,
+  validatePayment,
 } from "@/shared/lib/api/payments";
 import type {
   PaymentsParams,
   CreatePaymentRequest,
   UpdatePaymentRequest,
+  ValidatePaymentStatus,
 } from "@/shared/lib/api/types";
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
@@ -60,6 +62,22 @@ export function useDeletePayment() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string | number) => deletePayment(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.payments.all });
+    },
+  });
+}
+
+export function useValidatePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string | number;
+      status: ValidatePaymentStatus;
+    }) => validatePayment(id, { status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.payments.all });
     },

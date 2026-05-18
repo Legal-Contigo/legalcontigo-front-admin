@@ -7,6 +7,7 @@ import type {
   PaymentsParams,
   CreatePaymentRequest,
   UpdatePaymentRequest,
+  ValidatePaymentRequest,
 } from "./types";
 
 export async function getPayments(
@@ -39,4 +40,11 @@ export async function updatePayment(
 
 export async function deletePayment(id: string | number): Promise<MutationResponse> {
   return apiClient.delete<MutationResponse>(`/payments/${id}`);
+}
+
+export async function validatePayment(
+  id: string | number,
+  data: ValidatePaymentRequest,
+): Promise<MutationResponse> {
+  return apiClient.post<MutationResponse>(`/payments/${id}/validate`, data);
 }

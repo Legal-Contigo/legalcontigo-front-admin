@@ -2,14 +2,17 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Pencil, Trash2 } from "lucide-react";
-import { TableRowActions } from "@/shared/components/table-row-actions";
+import { Check, Pencil, Trash2, X } from "lucide-react";
+import { TableRowActions, type TableRowActionItem } from "@/shared/components/table-row-actions";
 import type { ApiPayment } from "@/shared/lib/api/types";
 import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 interface PaymentColumnsOptions {
+  onApprove?: (payment: ApiPayment) => void;
+  onReject?: (payment: ApiPayment) => void;
   onEdit?: (payment: ApiPayment) => void;
   onDelete?: (payment: ApiPayment) => void;
+  isActionDisabled?: (payment: ApiPayment) => boolean;
 }
 
 function formatDate(value: string | null) {
@@ -18,8 +21,11 @@ function formatDate(value: string | null) {
 }
 
 export function getPaymentColumns({
+  onApprove,
+  onReject,
   onEdit,
   onDelete,
+  isActionDisabled,
 }: PaymentColumnsOptions = {}): ColumnDef<ApiPayment>[] {
   return [
     {
@@ -64,25 +70,49 @@ export function getPaymentColumns({
     {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <TableRowActions
-          actions={[
-            {
-              label: "Editar",
-              icon: Pencil,
-              onClick: () => onEdit?.(row.original),
-              disabled: !onEdit,
-            },
-            {
-              label: "Eliminar",
-              icon: Trash2,
-              onClick: () => onDelete?.(row.original),
-              destructive: true,
-              disabled: !onDelete,
-            },
-          ]}
-        />
-      ),
+      cell: ({ row }) => {
+        const payment = row.original;
+        const actions: TableRowActionItem[] = [];
+        const disabled = isActionDisabled?.(payment) ?? false;
+        const canValidate = payment.status == null || String(payment.status) === "1";
+
+        if (onApprove && canValidate) {
+          actions.push({
+            label: "Aceptar documento",
+            icon: Check,
+            onClick: () => onApprove(payment),
+            disabled,
+          });
+        }
+
+        if (onReject && canValidate) {
+          actions.push({
+            label: "Rechazar documento",
+            icon: X,
+            onClick: () => onReject(payment),
+            destructive: true,
+            disabled,
+          });
+        }
+
+        actions.push(
+          {
+            label: "Editar",
+            icon: Pencil,
+            onClick: () => onEdit?.(payment),
+            disabled: disabled || !onEdit,
+          },
+          {
+            label: "Eliminar",
+            icon: Trash2,
+            onClick: () => onDelete?.(payment),
+            destructive: true,
+            disabled: disabled || !onDelete,
+          },
+        );
+
+        return <TableRowActions actions={actions} />;
+      },
     },
   ];
 }
