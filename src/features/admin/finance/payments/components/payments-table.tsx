@@ -2,9 +2,9 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, CheckCircle2, Clock3, Pencil, Trash2, X, XCircle } from "lucide-react";
 import { TableRowActions, type TableRowActionItem } from "@/shared/components/table-row-actions";
-import type { ApiPayment } from "@/shared/lib/api/types";
+import type { ApiPayment, PaymentStatus } from "@/shared/lib/api/types";
 import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 interface PaymentColumnsOptions {
@@ -18,6 +18,32 @@ interface PaymentColumnsOptions {
 function formatDate(value: string | null) {
   if (!value) return "—";
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" });
+}
+
+const PAYMENT_STATUS_MAP: Record<PaymentStatus, {
+  label: string;
+  className: string;
+  icon: typeof Clock3;
+}> = {
+  1: {
+    label: "Pendiente",
+    className: "border-warning/30 bg-warning/10 text-warning",
+    icon: Clock3,
+  },
+  2: {
+    label: "Pagado",
+    className: "border-success/25 bg-success/10 text-success",
+    icon: CheckCircle2,
+  },
+  3: {
+    label: "Rechazado",
+    className: "border-destructive/25 bg-destructive/10 text-destructive",
+    icon: XCircle,
+  },
+};
+
+function getPaymentStatusConfig(status: PaymentStatus) {
+  return PAYMENT_STATUS_MAP[status];
 }
 
 export function getPaymentColumns({
@@ -43,6 +69,21 @@ export function getPaymentColumns({
       cell: ({ row }) => (
         <span className="font-semibold">{formatBsCurrency(row.original.amount)}</span>
       ),
+    },
+    {
+      accessorKey: "status",
+      header: "Estado",
+      cell: ({ row }) => {
+        const config = getPaymentStatusConfig(row.original.status);
+        const Icon = config.icon;
+
+        return (
+          <Badge variant="outline" className={config.className}>
+            <Icon className="h-3.5 w-3.5" />
+            {config.label}
+          </Badge>
+        );
+      },
     },
     {
       accessorKey: "account",
@@ -74,7 +115,7 @@ export function getPaymentColumns({
         const payment = row.original;
         const actions: TableRowActionItem[] = [];
         const disabled = isActionDisabled?.(payment) ?? false;
-        const canValidate = payment.status == null || String(payment.status) === "1";
+        const canValidate = payment.status === 1;
 
         if (onApprove && canValidate) {
           actions.push({

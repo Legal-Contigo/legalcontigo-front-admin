@@ -629,10 +629,12 @@ export interface AccountsParams extends PaginationParams {
 }
 
 // ─── Payments ─────────────────────────────────────────────────────────────────
+export type PaymentStatus = 1 | 2 | 3;
+
 export interface ApiPayment {
   id: number;
   code: string;
-  status?: number | string | null;
+  status: PaymentStatus;
   reference: string | null;
   amount: string | number;
   account: string | null;
@@ -647,7 +649,7 @@ export interface ApiPayment {
 export interface ApiPaymentDetail {
   id: number;
   code: string;
-  status?: number | string | null;
+  status?: PaymentStatus | null;
   reference: string | null;
   amount: string | number;
   account: { id: number; name: string; nro_account: string | null } | null;
