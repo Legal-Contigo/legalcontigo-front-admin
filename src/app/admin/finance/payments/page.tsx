@@ -169,6 +169,10 @@ export default function AdminPaymentsPage() {
         }
     : null;
 
+  function getPaymentReference(payment: ApiPayment | null) {
+    return payment?.reference?.trim() || "Sin referencia";
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center gap-3">
@@ -237,7 +241,7 @@ export default function AdminPaymentsPage() {
             <DialogTitle>¿Eliminar pago?</DialogTitle>
             <DialogDescription>
               Esta acción es irreversible. Se eliminará el pago{" "}
-              <strong>{deleteTarget?.reference}</strong> del sistema.
+              <strong>{getPaymentReference(deleteTarget)}</strong> del sistema.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -260,7 +264,7 @@ export default function AdminPaymentsPage() {
             <DialogTitle>{validationCopy?.title}</DialogTitle>
             <DialogDescription>
               {validationCopy?.description}{" "}
-              <strong>{validationTarget?.payment.code}</strong>.
+              <strong>{getPaymentReference(validationTarget?.payment ?? null)}</strong>.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
