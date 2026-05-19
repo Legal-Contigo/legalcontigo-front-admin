@@ -37,6 +37,10 @@ export default function AdminPaymentsPage() {
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPayment | null>(null);
+  const [validationTarget, setValidationTarget] = React.useState<{
+    payment: ApiPayment;
+    status: ValidatePaymentStatus;
+  } | null>(null);
   const [validatingPaymentId, setValidatingPaymentId] = React.useState<number | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -65,7 +69,7 @@ export default function AdminPaymentsPage() {
         const response = await validateMutation.mutateAsync({ id: payment.id, status });
         toast.success(
           response.message ??
-            (status === 2
+            (status === 3
               ? "Documento aceptado correctamente"
               : "Documento rechazado correctamente"),
         );
@@ -73,7 +77,7 @@ export default function AdminPaymentsPage() {
         toast.error(
           error instanceof Error
             ? error.message
-            : status === 2
+            : status === 3
               ? "No se pudo aceptar el documento del pago"
               : "No se pudo rechazar el documento del pago",
         );
@@ -90,10 +94,10 @@ export default function AdminPaymentsPage() {
     () =>
       getPaymentColumns({
         onApprove: (payment) => {
-          void handleValidate(payment, 2);
+          setValidationTarget({ payment, status: 3 });
         },
         onReject: (payment) => {
-          void handleValidate(payment, 3);
+          setValidationTarget({ payment, status: 2 });
         },
         onEdit: (payment) => {
           setEditTarget(payment);
@@ -102,7 +106,7 @@ export default function AdminPaymentsPage() {
         onDelete: (payment) => setDeleteTarget(payment),
         isActionDisabled: (payment) => validatingPaymentId === payment.id,
       }),
-    [handleValidate, validatingPaymentId],
+    [validatingPaymentId],
   );
 
   function handleSubmit(values: CreatePaymentRequest) {
@@ -137,6 +141,33 @@ export default function AdminPaymentsPage() {
       },
     });
   }
+
+  async function handleConfirmValidation() {
+    if (!validationTarget) return;
+
+    await handleValidate(validationTarget.payment, validationTarget.status);
+    setValidationTarget(null);
+  }
+
+  const validationCopy = validationTarget
+    ? validationTarget.status === 3
+      ? {
+          title: "¿Aceptar documento del pago?",
+          description:
+            "Se validará la documentación del pago y el registro quedará marcado como pagado.",
+          confirmLabel: "Aceptar documento",
+          confirmVariant: "default" as const,
+          confirmClassName: "bg-petroleo hover:bg-petroleo/90",
+        }
+      : {
+          title: "¿Rechazar documento del pago?",
+          description:
+            "Se rechazará la documentación enviada para este pago. Podrás volver a revisarlo más adelante si el backend lo permite.",
+          confirmLabel: "Rechazar documento",
+          confirmVariant: "destructive" as const,
+          confirmClassName: undefined,
+        }
+    : null;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -215,6 +246,40 @@ export default function AdminPaymentsPage() {
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
               Eliminar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!validationTarget}
+        onOpenChange={(open) => !open && setValidationTarget(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{validationCopy?.title}</DialogTitle>
+            <DialogDescription>
+              {validationCopy?.description}{" "}
+              <strong>{validationTarget?.payment.code}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setValidationTarget(null)}
+              disabled={validateMutation.isPending}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant={validationCopy?.confirmVariant}
+              className={validationCopy?.confirmClassName}
+              onClick={() => {
+                void handleConfirmValidation();
+              }}
+              disabled={validateMutation.isPending}
+            >
+              {validationCopy?.confirmLabel}
             </Button>
           </DialogFooter>
         </DialogContent>

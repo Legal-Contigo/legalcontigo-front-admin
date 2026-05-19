@@ -31,14 +31,14 @@ const PAYMENT_STATUS_MAP: Record<PaymentStatus, {
     icon: Clock3,
   },
   2: {
-    label: "Pagado",
-    className: "border-success/25 bg-success/10 text-success",
-    icon: CheckCircle2,
-  },
-  3: {
     label: "Rechazado",
     className: "border-destructive/25 bg-destructive/10 text-destructive",
     icon: XCircle,
+  },
+  3: {
+    label: "Pagado",
+    className: "border-success/25 bg-success/10 text-success",
+    icon: CheckCircle2,
   },
 };
 
