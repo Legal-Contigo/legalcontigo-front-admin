@@ -4,8 +4,7 @@ import Link from "next/link";
 import { Mail, Phone, UserRound, FileText } from "lucide-react";
 import type { ApiCaseDetail } from "@/shared/lib/api/types";
 import { getCaseClientFullName } from "@/features/admin/cases/lib/case-api-mappers";
-import type { LawyerOption } from "@/shared/hooks/use-api-lawyer-options";
-import type { CaseDetailAssignmentFormValues } from "./case-detail-assignment-dialog";
+import type { CaseDetailAssignmentSubmitPayload } from "./case-detail-assignment-dialog";
 import { CaseDetailLawyerCard } from "./case-detail-lawyer-card";
 
 interface DisplayedLawyerSummary {
@@ -20,10 +19,8 @@ interface CaseDetailInfoCardsProps {
   displayedDescription: string | null;
   displayedLawyer: DisplayedLawyerSummary | null;
   initialLawyerId: string;
-  lawyers: LawyerOption[];
-  lawyersLoading: boolean;
   assignPending: boolean;
-  onAssignSubmit: (values: CaseDetailAssignmentFormValues) => Promise<boolean>;
+  onAssignSubmit: (values: CaseDetailAssignmentSubmitPayload) => Promise<boolean>;
 }
 
 export function CaseDetailInfoCards({
@@ -31,8 +28,6 @@ export function CaseDetailInfoCards({
   displayedDescription,
   displayedLawyer,
   initialLawyerId,
-  lawyers,
-  lawyersLoading,
   assignPending,
   onAssignSubmit,
 }: CaseDetailInfoCardsProps) {
@@ -79,8 +74,6 @@ export function CaseDetailInfoCards({
         <CaseDetailLawyerCard
           lawyer={displayedLawyer}
           initialLawyerId={initialLawyerId}
-          lawyers={lawyers}
-          lawyersLoading={lawyersLoading}
           assignPending={assignPending}
           onAssignSubmit={onAssignSubmit}
         />

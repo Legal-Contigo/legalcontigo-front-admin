@@ -37,14 +37,10 @@ import { CaseDetailOperations } from "./case-detail-operations";
 import { CaseDetailTimeline } from "./case-detail-timeline";
 import { CaseDetailRelations } from "./case-detail-relations";
 import { CaseDetailEstimates } from "./case-detail-estimates";
+import type { CaseDetailAssignmentSubmitPayload } from "./case-detail-assignment-dialog";
 
 interface AdminCaseDetailPageProps {
   caseId: string;
-}
-
-interface AssignmentPayload {
-  lawyerId: string;
-  observations: string;
 }
 
 interface SettingsPayload {
@@ -68,7 +64,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
   const { data, isLoading, error } = useCaseApiDetail(caseId);
   const { data: timelineResponse, isLoading: statusTimelineLoading } = useCaseTimeline(caseId);
   const { data: lawyerHistoryResponse, isLoading: lawyerTimelineLoading } = useCaseLawyerHistory(caseId);
-  const { lawyers, isLoading: lawyersLoading } = useApiLawyerOptions();
+  const { lawyers } = useApiLawyerOptions();
   const { data: subjectsResponse } = useSubjects({ remove_pagination: 1 });
   const { data: acceptedEstimatesResponse } = useEstimatesList({ per_page: 100, status: 3 });
   const updateMutation = useUpdateCaseMutation(caseId);
@@ -77,7 +73,14 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
 
   const [localEvents, setLocalEvents] = React.useState<CaseActivityItem[]>([]);
   const [mockOverrides, setMockOverrides] = React.useState<{
-    description?: string; priority?: Priority; subjectName?: string | null; lawyerId?: string; statusLabel?: string;
+    description?: string;
+    priority?: Priority;
+    subjectName?: string | null;
+    lawyerId?: string;
+    lawyerName?: string;
+    lawyerIdentification?: string | null;
+    lawyerOnDuty?: boolean;
+    statusLabel?: string;
   }>({});
 
   const caseDetail = data?.data;
@@ -150,11 +153,21 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
 
     return {
       id: matchedOption?.id ?? targetId,
-      name: matchedOption?.name ?? caseLawyerName ?? "Abogado asignado",
-      identification: matchedOption?.identification ?? (isCurrentCaseLawyer ? caseDetail?.lawyer?.identification ?? null : null),
-      isOnDuty: matchedOption?.isOnDuty ?? false,
+      name: matchedOption?.name ?? mockOverrides.lawyerName ?? caseLawyerName ?? "Abogado asignado",
+      identification:
+        matchedOption?.identification ??
+        mockOverrides.lawyerIdentification ??
+        (isCurrentCaseLawyer ? caseDetail?.lawyer?.identification ?? null : null),
+      isOnDuty: matchedOption?.isOnDuty ?? mockOverrides.lawyerOnDuty ?? false,
     };
-  }, [caseDetail, lawyers, mockOverrides.lawyerId]);
+  }, [
+    caseDetail,
+    lawyers,
+    mockOverrides.lawyerId,
+    mockOverrides.lawyerIdentification,
+    mockOverrides.lawyerName,
+    mockOverrides.lawyerOnDuty,
+  ]);
 
   const lawyerTimeline = React.useMemo(() => {
     const lawyerItems = mapLawyerHistoryToFeedItems(lawyerHistoryResponse?.data ?? []);
@@ -214,13 +227,16 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
     }
   }
 
-  async function handleAssignLawyer({ lawyerId, observations }: AssignmentPayload): Promise<boolean> {
-    const selectedLawyer = lawyers.find((lawyer) => lawyer.id === lawyerId);
-    if (!selectedLawyer) return false;
-
+  async function handleAssignLawyer({ lawyerId, observations, selectedLawyer }: CaseDetailAssignmentSubmitPayload): Promise<boolean> {
     try {
-      await assignMutation.mutateAsync({ lawyer_id: Number(selectedLawyer.id), since: new Date().toISOString(), observations: observations || undefined });
-      setMockOverrides((c) => ({ ...c, lawyerId }));
+      await assignMutation.mutateAsync({ lawyer_id: Number(lawyerId), since: new Date().toISOString(), observations: observations || undefined });
+      setMockOverrides((current) => ({
+        ...current,
+        lawyerId,
+        lawyerName: selectedLawyer?.name,
+        lawyerIdentification: selectedLawyer?.identification ?? null,
+        lawyerOnDuty: selectedLawyer?.isOnDuty ?? false,
+      }));
       toast.success("Abogado asignado correctamente");
       return true;
     } catch (err) {
@@ -299,8 +315,6 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
         displayedDescription={displayedDescription}
         displayedLawyer={displayedLawyer}
         initialLawyerId={displayedLawyer?.id ?? ""}
-        lawyers={lawyers}
-        lawyersLoading={lawyersLoading}
         assignPending={assignMutation.isPending}
         onAssignSubmit={handleAssignLawyer}
       />

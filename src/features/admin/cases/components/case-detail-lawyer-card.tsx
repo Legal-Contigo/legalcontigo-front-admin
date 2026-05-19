@@ -3,10 +3,9 @@
 import * as React from "react";
 import { UserCheck } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import type { LawyerOption } from "@/shared/hooks/use-api-lawyer-options";
 import {
   CaseDetailAssignmentDialog,
-  type CaseDetailAssignmentFormValues,
+  type CaseDetailAssignmentSubmitPayload,
 } from "./case-detail-assignment-dialog";
 
 interface DisplayedLawyerSummary {
@@ -19,17 +18,13 @@ interface DisplayedLawyerSummary {
 interface CaseDetailLawyerCardProps {
   lawyer: DisplayedLawyerSummary | null;
   initialLawyerId: string;
-  lawyers: LawyerOption[];
-  lawyersLoading: boolean;
   assignPending: boolean;
-  onAssignSubmit: (values: CaseDetailAssignmentFormValues) => Promise<boolean>;
+  onAssignSubmit: (values: CaseDetailAssignmentSubmitPayload) => Promise<boolean>;
 }
 
 export function CaseDetailLawyerCard({
   lawyer,
   initialLawyerId,
-  lawyers,
-  lawyersLoading,
   assignPending,
   onAssignSubmit,
 }: CaseDetailLawyerCardProps) {
@@ -72,8 +67,6 @@ export function CaseDetailLawyerCard({
         onOpenChange={setAssignmentOpen}
         currentLawyerName={lawyer?.name ?? null}
         initialLawyerId={initialLawyerId}
-        lawyers={lawyers}
-        lawyersLoading={lawyersLoading}
         isPending={assignPending}
         onSubmit={onAssignSubmit}
       />

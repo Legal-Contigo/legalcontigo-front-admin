@@ -10,7 +10,7 @@
 import { useMemo } from "react";
 import { useLawyers } from "@/shared/hooks/use-lawyers";
 import { useGuards } from "@/shared/hooks/use-guards";
-import type { ApiLawyer, ApiGuard } from "@/shared/lib/api/types";
+import type { ApiLawyer, ApiGuard, PaginationParams } from "@/shared/lib/api/types";
 
 // ─── Tipo unificado para selects de asignación ───────────────────────────────
 
@@ -49,12 +49,12 @@ function buildFullName(lawyer: ApiLawyer): string {
 
 // ─── Hook principal ───────────────────────────────────────────────────────────
 
-export function useApiLawyerOptions() {
+export function useApiLawyerOptions(params?: PaginationParams) {
   const {
     data: lawyersResponse,
     isLoading: lawyersLoading,
     error: lawyersError,
-  } = useLawyers({ per_page: 100 });
+  } = useLawyers({ per_page: 100, ...params });
 
   const {
     data: guardsResponse,
