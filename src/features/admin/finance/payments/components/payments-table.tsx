@@ -64,6 +64,15 @@ export function getPaymentColumns({
       ),
     },
     {
+      accessorKey: "reference",
+      header: "Referencia",
+      cell: ({ row }) => (
+        <Badge variant="outline" className="font-mono">
+          {row.original.reference}
+        </Badge>
+      ),
+    },
+    {
       accessorKey: "amount",
       header: "Monto (Bs.)",
       cell: ({ row }) => (
@@ -119,7 +128,7 @@ export function getPaymentColumns({
 
         if (onApprove && canValidate) {
           actions.push({
-            label: "Aceptar documento",
+            label: "Aceptar pago",
             icon: Check,
             onClick: () => onApprove(payment),
             disabled,
@@ -128,7 +137,7 @@ export function getPaymentColumns({
 
         if (onReject && canValidate) {
           actions.push({
-            label: "Rechazar documento",
+            label: "Rechazar pago",
             icon: X,
             onClick: () => onReject(payment),
             destructive: true,

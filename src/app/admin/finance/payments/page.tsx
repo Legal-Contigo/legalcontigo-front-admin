@@ -70,16 +70,16 @@ export default function AdminPaymentsPage() {
         toast.success(
           response.message ??
             (status === 3
-              ? "Documento aceptado correctamente"
-              : "Documento rechazado correctamente"),
+              ? "Pago aceptado correctamente"
+              : "Pago rechazado correctamente"),
         );
       } catch (error) {
         toast.error(
           error instanceof Error
             ? error.message
             : status === 3
-              ? "No se pudo aceptar el documento del pago"
-              : "No se pudo rechazar el documento del pago",
+              ? "No se pudo aceptar el pago"
+              : "No se pudo rechazar el pago",
         );
       } finally {
         setValidatingPaymentId((currentId) =>
@@ -152,18 +152,18 @@ export default function AdminPaymentsPage() {
   const validationCopy = validationTarget
     ? validationTarget.status === 3
       ? {
-          title: "¿Aceptar documento del pago?",
+          title: "¿Aceptar pago?",
           description:
-            "Se validará la documentación del pago y el registro quedará marcado como pagado.",
-          confirmLabel: "Aceptar documento",
+            "Se validará el pago y el registro quedará marcado como pagado.",
+          confirmLabel: "Aceptar pago",
           confirmVariant: "default" as const,
           confirmClassName: "bg-petroleo hover:bg-petroleo/90",
         }
       : {
-          title: "¿Rechazar documento del pago?",
+          title: "¿Rechazar pago?",
           description:
-            "Se rechazará la documentación enviada para este pago. Podrás volver a revisarlo más adelante si el backend lo permite.",
-          confirmLabel: "Rechazar documento",
+            "Se rechazará el pago. Podrás volver a revisarlo más adelante si el backend lo permite.",
+          confirmLabel: "Rechazar pago",
           confirmVariant: "destructive" as const,
           confirmClassName: undefined,
         }
