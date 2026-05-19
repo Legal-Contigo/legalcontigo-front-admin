@@ -154,7 +154,7 @@ export default function AdminPaymentsPage() {
       ? {
           title: "¿Aceptar pago?",
           description:
-            "Se validará el pago y el registro quedará marcado como pagado.",
+            "Se validará el pago y el registro quedará marcado como pagado",
           confirmLabel: "Aceptar pago",
           confirmVariant: "default" as const,
           confirmClassName: "bg-petroleo hover:bg-petroleo/90",
@@ -162,7 +162,7 @@ export default function AdminPaymentsPage() {
       : {
           title: "¿Rechazar pago?",
           description:
-            "Se rechazará el pago. Podrás volver a revisarlo más adelante si el backend lo permite.",
+            "Se rechazará el pago",
           confirmLabel: "Rechazar pago",
           confirmVariant: "destructive" as const,
           confirmClassName: undefined,
@@ -237,7 +237,7 @@ export default function AdminPaymentsPage() {
             <DialogTitle>¿Eliminar pago?</DialogTitle>
             <DialogDescription>
               Esta acción es irreversible. Se eliminará el pago{" "}
-              <strong>{deleteTarget?.code}</strong> del sistema.
+              <strong>{deleteTarget?.reference}</strong> del sistema.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
