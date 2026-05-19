@@ -2,7 +2,7 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Check, CheckCircle2, Clock3, Pencil, Trash2, X, XCircle } from "lucide-react";
+import { Check, CheckCircle2, Clock3, X, XCircle } from "lucide-react";
 import { TableRowActions, type TableRowActionItem } from "@/shared/components/table-row-actions";
 import type { ApiPayment, PaymentStatus } from "@/shared/lib/api/types";
 import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
@@ -10,8 +10,6 @@ import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 interface PaymentColumnsOptions {
   onApprove?: (payment: ApiPayment) => void;
   onReject?: (payment: ApiPayment) => void;
-  onEdit?: (payment: ApiPayment) => void;
-  onDelete?: (payment: ApiPayment) => void;
   isActionDisabled?: (payment: ApiPayment) => boolean;
 }
 
@@ -49,8 +47,6 @@ function getPaymentStatusConfig(status: PaymentStatus) {
 export function getPaymentColumns({
   onApprove,
   onReject,
-  onEdit,
-  onDelete,
   isActionDisabled,
 }: PaymentColumnsOptions = {}): ColumnDef<ApiPayment>[] {
   return [
@@ -144,22 +140,6 @@ export function getPaymentColumns({
             disabled,
           });
         }
-
-        actions.push(
-          {
-            label: "Editar",
-            icon: Pencil,
-            onClick: () => onEdit?.(payment),
-            disabled: disabled || !onEdit,
-          },
-          {
-            label: "Eliminar",
-            icon: Trash2,
-            onClick: () => onDelete?.(payment),
-            destructive: true,
-            disabled: disabled || !onDelete,
-          },
-        );
 
         return <TableRowActions actions={actions} />;
       },

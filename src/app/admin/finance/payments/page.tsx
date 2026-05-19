@@ -9,34 +9,24 @@ import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { getPaymentColumns } from "@/features/admin/finance/payments/components/payments-table";
-import { CreatePaymentDialog } from "@/features/admin/finance/payments/components/create-payment-dialog";
 import {
   usePaymentsList,
-  useUpdatePayment,
-  useDeletePayment,
   useValidatePayment,
 } from "@/shared/hooks/use-payment-records";
-import type {
-  ApiPayment,
-  CreatePaymentRequest,
-  ValidatePaymentStatus,
-} from "@/shared/lib/api/types";
+import type { ApiPayment, ValidatePaymentStatus } from "@/shared/lib/api/types";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { DialogFooter } from "@/shared/components/ui/dialog";
 
 export default function AdminPaymentsPage() {
   const router = useRouter();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const [editTarget, setEditTarget] = React.useState<ApiPayment | null>(null);
-  const [deleteTarget, setDeleteTarget] = React.useState<ApiPayment | null>(null);
   const [validationTarget, setValidationTarget] = React.useState<{
     payment: ApiPayment;
     status: ValidatePaymentStatus;
@@ -49,8 +39,6 @@ export default function AdminPaymentsPage() {
     per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
-  const updateMutation = useUpdatePayment();
-  const deleteMutation = useDeletePayment();
   const validateMutation = useValidatePayment();
 
   const payments = Array.isArray(data) ? data : data?.data ?? [];
@@ -99,48 +87,10 @@ export default function AdminPaymentsPage() {
         onReject: (payment) => {
           setValidationTarget({ payment, status: 2 });
         },
-        onEdit: (payment) => {
-          setEditTarget(payment);
-          setCreateOpen(true);
-        },
-        onDelete: (payment) => setDeleteTarget(payment),
         isActionDisabled: (payment) => validatingPaymentId === payment.id,
       }),
     [validatingPaymentId],
   );
-
-  function handleSubmit(values: CreatePaymentRequest) {
-    if (!editTarget) return;
-
-    updateMutation.mutate(
-      { id: editTarget.id, data: values },
-      {
-        onSuccess: () => {
-          toast.success("Pago actualizado exitosamente");
-          setCreateOpen(false);
-          setEditTarget(null);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al actualizar el pago",
-          );
-        },
-      },
-    );
-  }
-
-  function handleDelete() {
-    if (!deleteTarget) return;
-    deleteMutation.mutate(deleteTarget.id, {
-      onSuccess: () => {
-        toast.success("Pago eliminado exitosamente");
-        setDeleteTarget(null);
-      },
-      onError: () => {
-        toast.error("Error al eliminar el pago");
-      },
-    });
-  }
 
   async function handleConfirmValidation() {
     if (!validationTarget) return;
@@ -210,50 +160,6 @@ export default function AdminPaymentsPage() {
           </Button>
         }
       />
-
-      <CreatePaymentDialog
-        open={createOpen}
-        onOpenChange={(open) => {
-          setCreateOpen(open);
-          if (!open) setEditTarget(null);
-        }}
-        onSubmit={handleSubmit}
-        isLoading={updateMutation.isPending}
-        editData={
-          editTarget
-            ? {
-                id: editTarget.id,
-                amount: parseFloat(String(editTarget.amount)),
-                reference: editTarget.reference ?? null,
-                account_id: null,
-                payment_method_id: null,
-                dollar: parseFloat(String(editTarget.dollar ?? 0)),
-                dollar_date: editTarget.dollar_date ?? "",
-                description: editTarget.description ?? null,
-              }
-            : null
-        }
-      />
-
-      <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¿Eliminar pago?</DialogTitle>
-            <DialogDescription>
-              Esta acción es irreversible. Se eliminará el pago{" "}
-              <strong>{getPaymentReference(deleteTarget)}</strong> del sistema.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Cancelar
-            </Button>
-            <Button variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
-              Eliminar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <Dialog
         open={!!validationTarget}
