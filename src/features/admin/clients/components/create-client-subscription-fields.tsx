@@ -83,7 +83,7 @@ export function CreateClientSubscriptionFields({
                     });
                   }
                 }}
-                value={field.value ? String(field.value) : undefined}
+                value={field.value != null ? String(field.value) : ""}
               >
                 <FormControl>
                   <SelectTrigger>

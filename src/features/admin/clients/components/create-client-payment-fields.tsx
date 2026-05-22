@@ -177,7 +177,7 @@ export function CreateClientPaymentFields({
                     onValueChange={(value) =>
                       field.onChange(value === "none" ? null : Number(value))
                     }
-                    value={field.value ? String(field.value) : undefined}
+                    value={field.value != null ? String(field.value) : "none"}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -208,7 +208,7 @@ export function CreateClientPaymentFields({
                     onValueChange={(value) =>
                       field.onChange(value === "none" ? null : Number(value))
                     }
-                    value={field.value ? String(field.value) : undefined}
+                    value={field.value != null ? String(field.value) : "none"}
                   >
                     <FormControl>
                       <SelectTrigger>

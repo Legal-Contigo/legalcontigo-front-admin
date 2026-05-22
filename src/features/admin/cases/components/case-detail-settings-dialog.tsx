@@ -112,7 +112,7 @@ export function CaseDetailSettingsDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Materia</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || undefined}>
+                    <Select onValueChange={field.onChange} value={field.value ?? ""}>
                       <FormControl>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccione una materia" />
@@ -137,7 +137,7 @@ export function CaseDetailSettingsDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Prioridad</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value ?? ""}>
                       <FormControl>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Seleccione prioridad" />

@@ -101,7 +101,7 @@ export function ClientCaseCreatePage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Materia</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || undefined}>
+                    <Select onValueChange={field.onChange} value={field.value ?? ""}>
                       <FormControl>
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder={subjectsLoading ? "Cargando materias..." : "Seleccione una materia"} />

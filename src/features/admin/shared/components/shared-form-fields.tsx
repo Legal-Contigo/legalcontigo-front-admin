@@ -167,7 +167,7 @@ export function DocumentFieldsGroup<T extends FieldValues & BasePersonFields>({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Tipo *</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value ?? ""}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Tipo" />
@@ -228,7 +228,7 @@ export function PhoneFieldsGroup<T extends FieldValues & BasePersonFields>({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Código *</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value ?? ""}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue />
@@ -298,7 +298,7 @@ export function PersonalDataFieldsGroup<T extends FieldValues & BasePersonFields
           render={({ field }) => (
             <FormItem>
               <FormLabel>Género *</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select onValueChange={field.onChange} value={field.value ?? ""}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Seleccionar" />

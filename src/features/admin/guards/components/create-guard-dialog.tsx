@@ -126,7 +126,7 @@ export function CreateGuardDialog({
                   <FormLabel>Abogado *</FormLabel>
                   <Select
                     onValueChange={(v) => field.onChange(Number(v))}
-                    value={field.value?.toString()}
+                    value={field.value?.toString() ?? ""}
                   >
                     <FormControl>
                       <SelectTrigger>
