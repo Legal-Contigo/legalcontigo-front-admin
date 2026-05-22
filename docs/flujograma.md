@@ -45,7 +45,7 @@ LegalContigo es un ecosistema legal digital bajo modelo de suscripción mensual.
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
 | `GET` | `/clients` | Listar clientes (paginado, filtro `?search=`) |
-| `POST` | `/clients` | Crear cliente (name, last_name, type[V,E,J,G,P], identification, code, phone, year_of_birth, gender[M,F,O], email, password) |
+| `POST` | `/clients` | Crear cliente (datos personales + credenciales + `plan_id` + `subscription_amount` + `months?` + `payments[]`) |
 | `GET` | `/clients/{id}` | Detalle del cliente |
 | `PUT` | `/clients/{id}` | Actualizar cliente |
 | `DELETE` | `/clients/{id}` | Eliminar cliente |

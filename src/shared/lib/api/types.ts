@@ -254,6 +254,17 @@ export interface ApiClientDetail extends ApiClient {
   lawyer_id?: number | null;
 }
 
+export interface CreateClientPaymentRequest {
+  amount: number;
+  date: string;
+  reference?: string | null;
+  payment_method_id?: number | null;
+  account_id?: number | null;
+  dollar?: number | null;
+  dollar_date?: string | null;
+  description?: string | null;
+}
+
 export interface CreateClientRequest {
   name: string;
   second_name?: string | null;
@@ -268,6 +279,10 @@ export interface CreateClientRequest {
   email: string;
   password: string;
   password_confirmation: string;
+  plan_id: number;
+  subscription_amount: number;
+  months?: number | null;
+  payments: CreateClientPaymentRequest[] | null;
 }
 
 export interface UpdateClientRequest {
