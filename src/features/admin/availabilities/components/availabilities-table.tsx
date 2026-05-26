@@ -56,25 +56,25 @@ export function getAvailabilityColumns({
     {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <TableRowActions
-          actions={[
-            {
-              label: "Editar",
-              icon: Pencil,
-              onClick: () => onEdit?.(row.original),
-              disabled: !onEdit,
-            },
-            {
-              label: "Eliminar",
-              icon: Trash2,
-              onClick: () => onDelete?.(row.original),
-              destructive: true,
-              disabled: !onDelete,
-            },
-          ]}
-        />
-      ),
+      cell: ({ row }) => {
+        const actions = [];
+        if (onEdit) {
+          actions.push({
+            label: "Editar",
+            icon: Pencil,
+            onClick: () => onEdit(row.original),
+          });
+        }
+        if (onDelete) {
+          actions.push({
+            label: "Eliminar",
+            icon: Trash2,
+            onClick: () => onDelete(row.original),
+            destructive: true,
+          });
+        }
+        return <TableRowActions actions={actions} />;
+      },
     },
   ];
 }

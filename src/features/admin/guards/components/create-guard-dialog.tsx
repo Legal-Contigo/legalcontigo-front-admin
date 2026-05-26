@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import {
   Dialog,
   DialogContent,
@@ -58,6 +58,7 @@ interface CreateGuardDialogProps {
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: { lawyer_id: number; since: string; until: string }) => void;
   isLoading?: boolean;
+  guard?: ApiGuard | null;
 }
 
 function combineDateAndTime(date: Date, time: string): string {
@@ -83,6 +84,7 @@ export function CreateGuardDialog({
   onOpenChange,
   onSubmit,
   isLoading = false,
+  guard = null,
 }: CreateGuardDialogProps) {
   const [lawyerSearch, setLawyerSearch] = React.useState("");
   const [comboboxOpen, setComboboxOpen] = React.useState(false);
@@ -116,11 +118,42 @@ export function CreateGuardDialog({
 
   React.useEffect(() => {
     if (!open) {
-      form.reset();
+      form.reset({
+        lawyer_id: undefined,
+        availability_id: "",
+        sinceDate: undefined,
+        sinceTime: "",
+        untilDate: undefined,
+        untilTime: "",
+      });
       setLawyerSearch("");
       setComboboxOpen(false);
+    } else if (guard && open) {
+      const sinceD = parseISO(guard.since);
+      const untilD = parseISO(guard.until);
+      const sTime = guard.since.slice(11, 16);
+      const uTime = guard.until.slice(11, 16);
+      
+      form.reset({
+        lawyer_id: guard.lawyer_id,
+        sinceDate: sinceD,
+        sinceTime: sTime,
+        untilDate: untilD,
+        untilTime: uTime,
+        availability_id: "",
+      });
+
+      // Intentar pre-seleccionar la disponibilidad correspondiente
+      if (availabilities.length > 0) {
+        const found = availabilities.find(
+          (a) => a.since.slice(0, 5) === sTime && a.until.slice(0, 5) === uTime
+        );
+        if (found) {
+          form.setValue("availability_id", String(found.id));
+        }
+      }
     }
-  }, [open, form]);
+  }, [open, guard, form, availabilities]);
 
   function handleFormSubmit(values: GuardFormValues) {
     onSubmit({
@@ -139,9 +172,11 @@ export function CreateGuardDialog({
               <Shield className="h-5 w-5 text-petroleo" />
             </div>
             <div>
-              <DialogTitle className="text-lg">Nueva Guardia</DialogTitle>
+              <DialogTitle className="text-lg">
+                {guard ? "Editar Guardia" : "Nueva Guardia"}
+              </DialogTitle>
               <DialogDescription className="text-xs">
-                Asigne un turno de guardia a un abogado
+                {guard ? "Actualice la guardia asignada al abogado" : "Asigne un turno de guardia a un abogado"}
               </DialogDescription>
             </div>
           </div>
@@ -344,7 +379,7 @@ export function CreateGuardDialog({
             className="bg-petroleo hover:bg-petroleo/90"
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Crear Guardia
+            {guard ? "Guardar Cambios" : "Crear Guardia"}
           </Button>
         </div>
       </DialogContent>

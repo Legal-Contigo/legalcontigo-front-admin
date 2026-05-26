@@ -43,11 +43,6 @@ export default function AvailabilitiesPage() {
   const columns = React.useMemo(
     () =>
       getAvailabilityColumns({
-        onEdit: (avail) => {
-          toast.info(
-            `Edición de disponibilidad "${avail.name}": el backend no soporta actualización. Elimine y cree una nueva.`,
-          );
-        },
         onDelete: (avail) => setDeleteTarget(avail),
       }),
     [],

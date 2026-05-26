@@ -43,17 +43,31 @@ export function GuardEventBlock({
   const gap = totalColumns > 2 ? 1 : 2;
   const isCompact = totalColumns > 2;
 
+  const timeLabel = `${format(since, "HH:mm")} a ${format(until, "HH:mm")}`;
+  const dayLabel = format(since, "EEEE d 'de' MMMM", { locale: es });
+  const statusText = status === "active" ? "en curso" : status === "past" ? "finalizada" : "programada";
+  const ariaLabel = `Guardia de ${guard.lawyer_name ?? `Abogado #${guard.lawyer_id}`}, el ${dayLabel} de ${timeLabel}. Estado: ${statusText}.`;
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.currentTarget.click();
+    }
+  };
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div
           className={cn(
-            "absolute rounded-lg cursor-pointer transition-all duration-300 overflow-hidden group",
+            "absolute rounded-lg cursor-pointer transition-all duration-300 overflow-hidden group backdrop-blur-[6px]",
             "hover:shadow-md hover:-translate-y-[0.5px] hover:z-10 border border-black/5 dark:border-white/5",
-            status === "past" && "opacity-40 grayscale-[10%]",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:z-20",
+            status === "past" && "opacity-45 grayscale-[5%]",
             status === "active" && "shadow-md ring-1 ring-black/10 dark:ring-white/10",
             color.bgClass,
             color.borderClass,
+            color.ringFocusClass,
           )}
           style={{
             top: pos.top + 1,
@@ -61,6 +75,10 @@ export function GuardEventBlock({
             left: `calc(${leftPct}% + ${gap}px)`,
             width: `calc(${widthPct}% - ${gap * 2}px)`,
           }}
+          tabIndex={0}
+          role="button"
+          aria-label={ariaLabel}
+          onKeyDown={handleKeyDown}
         >
           {/* Active pulse ring */}
           {status === "active" && !isCompact && (
@@ -78,19 +96,19 @@ export function GuardEventBlock({
           <div className={cn("h-full flex flex-col min-w-0 justify-between", isCompact ? "px-1 py-1" : "px-2.5 py-2")}>
             <div className="flex flex-col min-w-0">
               <span
-                className={cn("font-semibold truncate leading-tight block", isCompact ? "text-[10px]" : "text-[11.5px]", color.textClass)}
+                className={cn("font-bold truncate leading-tight block tracking-wide", isCompact ? "text-[10px]" : "text-[11.5px]", color.textClass)}
               >
                 {guard.lawyer_name ?? `Abogado #${guard.lawyer_id}`}
               </span>
               {pos.height > 38 && (
-                <span className={cn("text-muted-foreground/90 mt-0.5 flex items-center gap-0.5 truncate", isCompact ? "text-[9px]" : "text-[10px]")}>
+                <span className={cn("text-muted-foreground/90 mt-0.5 flex items-center gap-0.5 truncate font-medium", isCompact ? "text-[9px]" : "text-[10px]")}>
                   <Clock className="h-2.5 w-2.5 shrink-0 opacity-60 text-current" />
                   <span className="opacity-95 tabular-nums">{format(since, "HH:mm")} – {format(until, "HH:mm")}</span>
                 </span>
               )}
             </div>
             {status === "active" && pos.height > 55 && !isCompact && (
-              <span className="mt-auto text-[9.5px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+              <span className="mt-auto text-[9.5px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
