@@ -144,17 +144,17 @@ export function getRoleLabel(role: UserRole | null | undefined): string {
   return ROLE_LABELS[role] ?? ROLE_LABELS.sin_rol;
 }
 
+export function isUnsupportedRole(role: UserRole | null | undefined): boolean {
+  return isLawyerRole(role) || isClientRole(role);
+}
+
 export function getDefaultRouteForRole(role: UserRole | null | undefined): string {
   if (isAdminRole(role)) {
     return "/admin/dashboard";
   }
 
-  if (isLawyerRole(role)) {
-    return "/lawyer/cases";
-  }
-
-  if (isClientRole(role)) {
-    return "/client";
+  if (isUnsupportedRole(role)) {
+    return "/unsupported-role";
   }
 
   return "/role-pending";

@@ -6,6 +6,7 @@ import {
     canAccessLawyerPortal,
     canManageAdminUsers,
     getDefaultRouteForRole,
+    isUnsupportedRole,
 } from "@/shared/lib/roles";
 
 export default auth((req) => {
@@ -47,6 +48,14 @@ export default auth((req) => {
     }
 
     if (isLoggedIn) {
+        if (isUnsupportedRole(userRole) && nextUrl.pathname !== "/unsupported-role") {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
+        if (nextUrl.pathname === "/unsupported-role" && !isUnsupportedRole(userRole)) {
+            return NextResponse.redirect(new URL(defaultRoute, nextUrl));
+        }
+
         if (nextUrl.pathname === "/role-pending" && userRole !== "sin_rol") {
             return NextResponse.redirect(new URL(defaultRoute, nextUrl));
         }
