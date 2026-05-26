@@ -82,7 +82,7 @@ export function CalendarGrid({
                   const height = (Math.min(eH + (eM || 0) / 60, END_HOUR) - START_HOUR) * HOUR_HEIGHT - top;
                   if (height <= 0) return null;
                   return (
-                    <div key={`av-${avail.id}`} className="absolute left-0 right-0 pointer-events-none" style={{ top, height, background: "repeating-linear-gradient(135deg, transparent, transparent 4px, rgba(208,186,147,0.06) 4px, rgba(208,186,147,0.06) 8px)", borderLeft: "2px solid rgba(208,186,147,0.25)" }} />
+                    <div key={`av-${avail.id}`} className="absolute left-0 right-0 pointer-events-none" style={{ top, height, background: "repeating-linear-gradient(135deg, transparent, transparent 6px, rgba(208,186,147,0.03) 6px, rgba(208,186,147,0.03) 12px)", borderLeft: "2px solid rgba(208,186,147,0.12)" }} />
                   );
                 })}
 

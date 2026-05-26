@@ -27,16 +27,64 @@ export const HOURS = Array.from(
   (_, i) => START_HOUR + i,
 );
 
-// Richer colour palette with CSS custom property values for inline styles
+// Richer colour palette with Tailwind classes for light/dark modes and raw hex for legacy inline styles
 export const LAWYER_PALETTE = [
-  { bg: "#3b82f620", bgHover: "#3b82f630", border: "#3b82f6", text: "#1d4ed8", label: "Azul" },
-  { bg: "#10b98120", bgHover: "#10b98130", border: "#10b981", text: "#047857", label: "Esmeralda" },
-  { bg: "#8b5cf620", bgHover: "#8b5cf630", border: "#8b5cf6", text: "#6d28d9", label: "Violeta" },
-  { bg: "#f59e0b20", bgHover: "#f59e0b30", border: "#f59e0b", text: "#b45309", label: "Ámbar" },
-  { bg: "#ef444420", bgHover: "#ef444430", border: "#ef4444", text: "#dc2626", label: "Rojo" },
-  { bg: "#06b6d420", bgHover: "#06b6d430", border: "#06b6d4", text: "#0891b2", label: "Cian" },
-  { bg: "#d946ef20", bgHover: "#d946ef30", border: "#d946ef", text: "#a21caf", label: "Fucsia" },
-  { bg: "#84cc1620", bgHover: "#84cc1630", border: "#84cc16", text: "#4d7c0f", label: "Lima" },
+  { 
+    bgClass: "bg-blue-500/10 hover:bg-blue-500/20 dark:bg-blue-500/20 dark:hover:bg-blue-500/30", 
+    borderClass: "border-l-[3px] border-blue-500 dark:border-blue-400", 
+    textClass: "text-blue-700 dark:text-blue-300", 
+    borderHex: "#3b82f6", 
+    label: "Azul" 
+  },
+  { 
+    bgClass: "bg-emerald-500/10 hover:bg-emerald-500/20 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30", 
+    borderClass: "border-l-[3px] border-emerald-500 dark:border-emerald-400", 
+    textClass: "text-emerald-700 dark:text-emerald-300", 
+    borderHex: "#10b981", 
+    label: "Esmeralda" 
+  },
+  { 
+    bgClass: "bg-violet-500/10 hover:bg-violet-500/20 dark:bg-violet-500/20 dark:hover:bg-violet-500/30", 
+    borderClass: "border-l-[3px] border-violet-500 dark:border-violet-400", 
+    textClass: "text-violet-700 dark:text-violet-300", 
+    borderHex: "#8b5cf6", 
+    label: "Violeta" 
+  },
+  { 
+    bgClass: "bg-amber-500/10 hover:bg-amber-500/20 dark:bg-amber-500/20 dark:hover:bg-amber-500/30", 
+    borderClass: "border-l-[3px] border-amber-500 dark:border-amber-400", 
+    textClass: "text-amber-700 dark:text-amber-300", 
+    borderHex: "#f59e0b", 
+    label: "Ámbar" 
+  },
+  { 
+    bgClass: "bg-red-500/10 hover:bg-red-500/20 dark:bg-red-500/20 dark:hover:bg-red-500/30", 
+    borderClass: "border-l-[3px] border-red-500 dark:border-red-400", 
+    textClass: "text-red-700 dark:text-red-300", 
+    borderHex: "#ef4444", 
+    label: "Rojo" 
+  },
+  { 
+    bgClass: "bg-cyan-500/10 hover:bg-cyan-500/20 dark:bg-cyan-500/20 dark:hover:bg-cyan-500/30", 
+    borderClass: "border-l-[3px] border-cyan-500 dark:border-cyan-400", 
+    textClass: "text-cyan-700 dark:text-cyan-300", 
+    borderHex: "#06b6d4", 
+    label: "Cian" 
+  },
+  { 
+    bgClass: "bg-fuchsia-500/10 hover:bg-fuchsia-500/20 dark:bg-fuchsia-500/20 dark:hover:bg-fuchsia-500/30", 
+    borderClass: "border-l-[3px] border-fuchsia-500 dark:border-fuchsia-400", 
+    textClass: "text-fuchsia-700 dark:text-fuchsia-300", 
+    borderHex: "#d946ef", 
+    label: "Fucsia" 
+  },
+  { 
+    bgClass: "bg-lime-500/10 hover:bg-lime-500/20 dark:bg-lime-500/20 dark:hover:bg-lime-500/30", 
+    borderClass: "border-l-[3px] border-lime-500 dark:border-lime-400", 
+    textClass: "text-lime-700 dark:text-lime-300", 
+    borderHex: "#84cc16", 
+    label: "Lima" 
+  },
 ] as const;
 
 export type LawyerColor = (typeof LAWYER_PALETTE)[number];

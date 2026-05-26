@@ -32,7 +32,7 @@ export function LawyerLegend({ colorMap, guards }: LawyerLegendProps) {
           >
             <span
               className="w-2.5 h-2.5 rounded-sm shrink-0"
-              style={{ backgroundColor: color.border }}
+              style={{ backgroundColor: color.borderHex }}
             />
             <span className="text-xs text-foreground truncate flex-1">{name}</span>
             <span className="text-[10px] tabular-nums text-muted-foreground font-medium">

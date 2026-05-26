@@ -31,14 +31,21 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { DatePicker } from "@/shared/components/ui/date-picker";
 import { TimePicker } from "@/shared/components/ui/time-picker";
-import { Loader2, Shield } from "lucide-react";
+import { Loader2, Shield, Check, ChevronsUpDown, Clock } from "lucide-react";
 import { useLawyers } from "@/shared/hooks/use-lawyers";
+import { useAvailabilities } from "@/shared/hooks/use-availabilities";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { cn } from "@/shared/lib/utils";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Popover, PopoverTrigger } from "@/shared/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/shared/components/ui/command";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
 const guardFormSchema = z.object({
   lawyer_id: z.number({ message: "Seleccione un abogado" }),
-  sinceDate: z.date({ message: "Fecha de inicio requerida" }),
+  availability_id: z.string({ message: "Seleccione un turno de disponibilidad" }).min(1, "Seleccione un turno de disponibilidad"),
+  sinceDate: z.date({ message: "Fecha de la guardia requerida" }),
   sinceTime: z.string().min(1, "Hora de inicio requerida"),
   untilDate: z.date({ message: "Fecha de fin requerida" }),
   untilTime: z.string().min(1, "Hora de fin requerida"),
@@ -60,19 +67,41 @@ function combineDateAndTime(date: Date, time: string): string {
   return format(combined, "yyyy-MM-dd HH:mm:ss");
 }
 
+function calculateUntilDate(sinceDate: Date, sinceTime: string, untilTime: string): Date {
+  const [sH, sM] = sinceTime.split(":").map(Number);
+  const [uH, uM] = untilTime.split(":").map(Number);
+  const until = new Date(sinceDate);
+  if (uH < sH || (uH === sH && uM <= sM)) {
+    // Si la hora de fin es menor o igual que la de inicio, cruza la medianoche (ej. de 22:00 a 06:00 del día siguiente)
+    until.setDate(until.getDate() + 1);
+  }
+  return until;
+}
+
 export function CreateGuardDialog({
   open,
   onOpenChange,
   onSubmit,
   isLoading = false,
 }: CreateGuardDialogProps) {
-  const { data: lawyersData } = useLawyers({ per_page: 100 });
+  const [lawyerSearch, setLawyerSearch] = React.useState("");
+  const [comboboxOpen, setComboboxOpen] = React.useState(false);
+  const debouncedLawyerSearch = useDebouncedValue(lawyerSearch, 300);
+
+  const { data: lawyersData, isLoading: isLoadingLawyers } = useLawyers({
+    per_page: 50,
+    search: debouncedLawyerSearch.trim() || undefined,
+  });
   const lawyers = lawyersData?.data ?? [];
+
+  const { data: availData } = useAvailabilities({ per_page: 100 });
+  const availabilities = availData?.data ?? [];
 
   const form = useForm<GuardFormValues>({
     resolver: zodResolver(guardFormSchema),
     defaultValues: {
       lawyer_id: undefined,
+      availability_id: "",
       sinceDate: undefined,
       sinceTime: "",
       untilDate: undefined,
@@ -80,8 +109,17 @@ export function CreateGuardDialog({
     },
   });
 
+  const sinceDate = form.watch("sinceDate");
+  const sinceTime = form.watch("sinceTime");
+  const untilDate = form.watch("untilDate");
+  const untilTime = form.watch("untilTime");
+
   React.useEffect(() => {
-    if (!open) form.reset();
+    if (!open) {
+      form.reset();
+      setLawyerSearch("");
+      setComboboxOpen(false);
+    }
   }, [open, form]);
 
   function handleFormSubmit(values: GuardFormValues) {
@@ -122,21 +160,111 @@ export function CreateGuardDialog({
               control={form.control}
               name="lawyer_id"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>Abogado *</FormLabel>
+                  <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={comboboxOpen}
+                          className={cn(
+                            "w-full justify-between font-normal text-left h-10 px-3",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value
+                            ? lawyers.find((l) => l.id === field.value)
+                              ? (() => {
+                                  const l = lawyers.find((l) => l.id === field.value);
+                                  return `${l?.name} ${l?.last_name}`;
+                                })()
+                              : "Abogado seleccionado"
+                            : "Seleccionar abogado"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverPrimitive.Content className="bg-popover text-popover-foreground z-50 rounded-xl border border-border/50 shadow-2xl outline-none w-[var(--radix-popover-trigger-width)] p-0 overflow-hidden" align="start">
+                      <Command shouldFilter={false}>
+                        <CommandInput
+                          placeholder="Buscar abogado..."
+                          value={lawyerSearch}
+                          onValueChange={setLawyerSearch}
+                        />
+                        <CommandList>
+                          {isLoadingLawyers ? (
+                            <div className="py-6 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Buscando abogados...
+                            </div>
+                          ) : lawyers.length === 0 ? (
+                            <CommandEmpty className="py-6 text-center text-xs text-muted-foreground">
+                              No se encontraron abogados.
+                            </CommandEmpty>
+                          ) : (
+                            <CommandGroup>
+                              {lawyers.map((l) => (
+                                <CommandItem
+                                  key={l.id}
+                                  value={String(l.id)}
+                                  onSelect={() => {
+                                    field.onChange(l.id);
+                                    setComboboxOpen(false);
+                                  }}
+                                  className="flex items-center justify-between text-xs py-2 px-3 cursor-pointer hover:bg-muted/60 transition-colors"
+                                >
+                                  <span>{l.name} {l.last_name}</span>
+                                  {field.value === l.id && (
+                                    <Check className="h-3.5 w-3.5 text-petroleo shrink-0" />
+                                  )}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          )}
+                        </CommandList>
+                      </Command>
+                    </PopoverPrimitive.Content>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="availability_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Turno de Disponibilidad *</FormLabel>
                   <Select
-                    onValueChange={(v) => field.onChange(Number(v))}
-                    value={field.value?.toString() ?? ""}
+                    onValueChange={(v) => {
+                      field.onChange(v);
+                      const selected = availabilities.find((a) => String(a.id) === v);
+                      if (selected) {
+                        const sTime = selected.since.slice(0, 5);
+                        const uTime = selected.until.slice(0, 5);
+                        form.setValue("sinceTime", sTime);
+                        form.setValue("untilTime", uTime);
+                        
+                        const sDate = form.getValues("sinceDate");
+                        if (sDate) {
+                          form.setValue("untilDate", calculateUntilDate(sDate, sTime, uTime));
+                        }
+                      }
+                    }}
+                    value={field.value ?? ""}
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleccione un abogado" />
+                        <SelectValue placeholder="Seleccione un turno de horario" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {lawyers.map((l) => (
-                        <SelectItem key={l.id} value={String(l.id)}>
-                          {l.name} {l.last_name}
+                      {availabilities.map((a) => (
+                        <SelectItem key={a.id} value={String(a.id)}>
+                          {a.name} ({a.since.slice(0, 5)} – {a.until.slice(0, 5)})
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -146,77 +274,58 @@ export function CreateGuardDialog({
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="sinceDate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Fecha Inicio *</FormLabel>
-                    <FormControl>
-                      <DatePicker
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Seleccionar fecha"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="sinceTime"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hora Inicio *</FormLabel>
-                    <FormControl>
-                      <TimePicker
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="sinceDate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Fecha de la Guardia *</FormLabel>
+                  <FormControl>
+                    <DatePicker
+                      value={field.value}
+                      onChange={(date) => {
+                        field.onChange(date);
+                        if (date) {
+                          const sTime = form.getValues("sinceTime");
+                          const uTime = form.getValues("untilTime");
+                          if (sTime && uTime) {
+                            form.setValue("untilDate", calculateUntilDate(date, sTime, uTime));
+                          } else {
+                            form.setValue("untilDate", date);
+                          }
+                        }
+                      }}
+                      placeholder="Seleccionar fecha"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="untilDate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Fecha Fin *</FormLabel>
-                    <FormControl>
-                      <DatePicker
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeholder="Seleccionar fecha"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="untilTime"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Hora Fin *</FormLabel>
-                    <FormControl>
-                      <TimePicker
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* Display premium read-only schedule summary to avoid user errors */}
+            {sinceDate && sinceTime && untilTime && (
+              <div className="rounded-lg border border-gold/30 bg-gold/5 dark:bg-gold/5 p-4 space-y-3 mt-4 transition-all duration-300 animate-in fade-in zoom-in-95">
+                <div className="flex items-center gap-2 text-xs font-semibold text-petroleo dark:text-gold">
+                  <Clock className="h-4 w-4 text-petroleo dark:text-gold" />
+                  <span>Resumen del Horario Asignado</span>
+                </div>
+                <div className="grid grid-cols-2 gap-4 text-xs">
+                  <div className="space-y-1">
+                    <span className="text-muted-foreground/80 block text-[10px] uppercase tracking-wider font-semibold">Inicio</span>
+                    <span className="font-semibold text-foreground block">
+                      {format(sinceDate, "dd/MM/yyyy")} a las <span className="tabular-nums font-bold">{sinceTime} hs</span>
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-muted-foreground/80 block text-[10px] uppercase tracking-wider font-semibold">Fin</span>
+                    <span className="font-semibold text-foreground block">
+                      {untilDate ? format(untilDate, "dd/MM/yyyy") : format(sinceDate, "dd/MM/yyyy")} a las <span className="tabular-nums font-bold">{untilTime} hs</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             </form>
           </Form>

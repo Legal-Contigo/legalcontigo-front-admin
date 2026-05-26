@@ -127,7 +127,6 @@ export default function GuardsPage() {
         title="¿Eliminar guardia?"
         onConfirm={handleDelete}
         isPending={deleteMutation.isPending}
-        warning="Esta funcionalidad usa datos mock — el backend aún no implementa DELETE /guards/:id"
       >
         Se eliminará la guardia #{deleteTarget?.id} del abogado{" "}
         <strong>{deleteTarget?.lawyer_name ?? `#${deleteTarget?.lawyer_id}`}</strong>.
