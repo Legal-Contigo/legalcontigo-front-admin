@@ -9,19 +9,23 @@ import { formatBsCurrency, formatExchangeRate } from "@/shared/lib/currency";
 
 function renderInvoiceStatus(invoice: ApiInvoice) {
   if (invoice.cancelled || invoice.status === "Cancelada") {
-    return <Badge variant="destructive">Cancelada</Badge>;
+    return (
+      <Badge variant="outline" className="border-destructive/20 bg-destructive/10 text-destructive dark:border-destructive/30 dark:bg-destructive/5 dark:text-red-400 font-semibold px-2.5 py-0.5 rounded-full shadow-sm shadow-destructive/5">
+        Cancelada
+      </Badge>
+    );
   }
 
   if (invoice.status === "Pagada") {
     return (
-      <Badge className="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+      <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/5 dark:text-emerald-400 font-semibold px-2.5 py-0.5 rounded-full shadow-sm shadow-emerald-500/5">
         Pagada
       </Badge>
     );
   }
 
   return (
-    <Badge variant="outline" className="border-amber-300 text-amber-700">
+    <Badge variant="outline" className="border-amber-500/20 bg-amber-500/10 text-amber-600 dark:border-amber-500/30 dark:bg-amber-500/5 dark:text-amber-400 font-semibold px-2.5 py-0.5 rounded-full shadow-sm shadow-amber-500/5">
       Pendiente
     </Badge>
   );
