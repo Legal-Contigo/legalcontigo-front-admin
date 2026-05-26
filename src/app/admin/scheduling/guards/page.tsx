@@ -13,6 +13,7 @@ import { DeleteConfirmDialog } from "@/features/admin/shared/components/delete-c
 import {
   useGuards,
   useCreateGuard,
+  useUpdateGuard,
   useDeleteGuard,
 } from "@/shared/hooks/use-guards";
 import type { CreateGuardRequest, ApiGuard } from "@/shared/lib/api/types";
@@ -21,6 +22,7 @@ export default function GuardsPage() {
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [createGuardOpen, setCreateGuardOpen] = React.useState(false);
+  const [editTarget, setEditTarget] = React.useState<ApiGuard | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiGuard | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -31,6 +33,7 @@ export default function GuardsPage() {
   });
 
   const createMutation = useCreateGuard();
+  const updateMutation = useUpdateGuard();
   const deleteMutation = useDeleteGuard();
 
   const guards = data?.data ?? [];
@@ -43,9 +46,7 @@ export default function GuardsPage() {
   const columns = React.useMemo(
     () =>
       getGuardColumns({
-        onEdit: (guard) => {
-          toast.info(`Edición de guardia #${guard.id}: próximamente disponible`);
-        },
+        onEdit: (guard) => setEditTarget(guard),
         onDelete: (guard) => setDeleteTarget(guard),
       }),
     [],
@@ -59,6 +60,22 @@ export default function GuardsPage() {
       },
       onError: (error) => {
         toast.error(error instanceof Error ? error.message : "Error al crear la guardia");
+      },
+    });
+  }
+
+  function handleEdit(values: CreateGuardRequest) {
+    if (!editTarget) return;
+    updateMutation.mutate({
+      id: editTarget.id,
+      data: values,
+    }, {
+      onSuccess: () => {
+        toast.success("Guardia actualizada exitosamente");
+        setEditTarget(null);
+      },
+      onError: (error) => {
+        toast.error(error instanceof Error ? error.message : "Error al actualizar la guardia");
       },
     });
   }
@@ -119,6 +136,14 @@ export default function GuardsPage() {
         onOpenChange={setCreateGuardOpen}
         onSubmit={handleCreate}
         isLoading={createMutation.isPending}
+      />
+
+      <CreateGuardDialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+        onSubmit={handleEdit}
+        isLoading={updateMutation.isPending}
+        guard={editTarget}
       />
 
       <DeleteConfirmDialog

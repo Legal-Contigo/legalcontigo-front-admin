@@ -153,7 +153,7 @@ export function CreateGuardDialog({
         }
       }
     }
-  }, [open, guard, form, availabilities]);
+  }, [open, guard?.id, form, availabilities.length]);
 
   function handleFormSubmit(values: GuardFormValues) {
     onSubmit({
