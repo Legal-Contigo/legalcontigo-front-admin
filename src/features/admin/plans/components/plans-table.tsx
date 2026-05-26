@@ -36,7 +36,7 @@ export function getPlanColumns({
       cell: ({ row }) => {
         const price = row.original.price;
         return (
-          <Badge className="bg-green-500/10 text-green-700 border-green-200">
+          <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/5 dark:text-emerald-400 font-semibold px-2.5 py-0.5 rounded-full shadow-sm shadow-emerald-500/5">
             ${price}
           </Badge>
         );

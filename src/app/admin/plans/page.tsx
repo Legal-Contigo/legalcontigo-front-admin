@@ -118,7 +118,7 @@ export default function AdminPlansPage() {
             <CardTitle className="text-sm font-medium">Rango de Precios</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
               {plans.length > 0
                 ? `$${Math.min(...plans.map((p) => parseFloat(p.price) || 0))} — $${Math.max(...plans.map((p) => parseFloat(p.price) || 0))}`
                 : "—"}
