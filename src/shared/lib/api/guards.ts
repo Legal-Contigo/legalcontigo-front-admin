@@ -10,7 +10,17 @@ import type {
 export async function getGuards(
   params?: GuardsParams,
 ): Promise<PaginatedResponse<ApiGuard>> {
-  return apiClient.get<PaginatedResponse<ApiGuard>>("/guards", params as Record<string, unknown>);
+  const response = await apiClient.get<PaginatedResponse<any>>("/guards", params as Record<string, unknown>);
+  
+  if (response && response.data) {
+    response.data = response.data.map((g: any) => ({
+      ...g,
+      lawyer_id: g.lawyer?.id,
+      lawyer_name: g.lawyer?.name,
+    }));
+  }
+  
+  return response as PaginatedResponse<ApiGuard>;
 }
 
 export async function createGuard(
