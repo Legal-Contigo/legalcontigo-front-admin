@@ -28,8 +28,8 @@ LegalContigo es un panel administrativo web para un bufete legal digital. Constr
 
 ```bash
 pnpm install                   # Instalar dependencias
-pnpm dev                       # Servidor desarrollo
-pnpm dev:turbopack             # Servidor con Turbopack
+pnpm dev                       # Servidor desarrollo (con Turbopack)
+pnpm dev:webpack               # Servidor desarrollo con Webpack (escape hatch)
 pnpm build                     # Build producción
 pnpm lint                      # Linting ESLint
 pnpm test:run                  # Ejecutar tests de Vitest

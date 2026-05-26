@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "prebuild": "node scripts/clean-next-generated.cjs",
-    "dev": "next dev --webpack",
-    "dev:turbopack": "next dev",
+    "dev": "next dev --turbo",
+    "dev:webpack": "next dev --webpack",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
