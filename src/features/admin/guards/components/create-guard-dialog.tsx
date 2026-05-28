@@ -35,6 +35,7 @@ import { Loader2, Shield, Check, ChevronsUpDown, Clock } from "lucide-react";
 import { useLawyers } from "@/shared/hooks/use-lawyers";
 import { useAvailabilities } from "@/shared/hooks/use-availabilities";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import type { ApiGuard } from "@/shared/lib/api/types";
 import { cn } from "@/shared/lib/utils";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Popover, PopoverTrigger } from "@/shared/components/ui/popover";
