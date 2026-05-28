@@ -13,8 +13,8 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString("es-VE", { year: "numeric", month: "short", day: "numeric" });
 }
 
-function renderProfileStatusBadge(status: ApiInvoice["status"]) {
-  if (status === "Cancelada" || status === "Anulada") {
+function renderProfileStatusBadge(invoice: ApiInvoice) {
+  if (invoice.cancelled || invoice.status === "Cancelada") {
     return (
       <Badge variant="outline" className="border-destructive/20 bg-destructive/10 text-destructive dark:border-destructive/30 dark:bg-destructive/5 dark:text-red-400 font-semibold px-2.5 py-0.5 rounded-full text-[10px]">
         Cancelada
@@ -22,7 +22,7 @@ function renderProfileStatusBadge(status: ApiInvoice["status"]) {
     );
   }
 
-  if (status === "Pagada") {
+  if (invoice.status === "Pagada") {
     return (
       <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:border-emerald-500/30 dark:bg-emerald-500/5 dark:text-emerald-400 font-semibold px-2.5 py-0.5 rounded-full text-[10px]">
         Pagada
@@ -57,7 +57,7 @@ export function ClientProfileInvoicesTab({ invoices, invoiceUnavailable }: Clien
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold text-foreground">{invoice.number ?? `Factura #${invoice.id}`}</p>
-                {renderProfileStatusBadge(invoice.status)}
+                {renderProfileStatusBadge(invoice)}
               </div>
               <p className="text-xs text-muted-foreground">
                 {invoice.nro_control ? `Control ${invoice.nro_control}` : "Sin nro. de control"}
