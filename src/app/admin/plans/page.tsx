@@ -7,9 +7,17 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
-import { getPlanColumns } from "@/features/admin/plans/components/plans-table";
-import { CreatePlanDialog } from "@/features/admin/plans/components/create-plan-dialog";
-import { usePlans, useCreatePlan, useDeletePlan } from "@/shared/hooks/use-plans";
+import {
+  getPlanColumns,
+  CreatePlanDialog,
+  EditPlanDialog,
+} from "@/features/admin/plans/components";
+import {
+  usePlans,
+  useCreatePlan,
+  useUpdatePlan,
+  useDeletePlan,
+} from "@/shared/hooks/use-plans";
 import type { CreatePlanRequest, ApiPlan } from "@/shared/lib/api/types";
 import {
   Card,
@@ -30,6 +38,7 @@ export default function AdminPlansPage() {
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [editTarget, setEditTarget] = React.useState<ApiPlan | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiPlan | null>(null);
   const debouncedSearch = useDebouncedValue(search, 300);
 
@@ -39,19 +48,17 @@ export default function AdminPlansPage() {
     search: debouncedSearch.trim() || undefined,
   });
   const createMutation = useCreatePlan();
+  const updateMutation = useUpdatePlan();
   const deleteMutation = useDeletePlan();
 
   const plans = data?.data ?? [];
   const pageCount = data?.last_page ?? 1;
   const total = data?.total ?? 0;
 
-  React.useEffect(() => {
-    setPage(1);
-  }, [search]);
-
   const columns = React.useMemo(
     () =>
       getPlanColumns({
+        onEdit: (plan) => setEditTarget(plan),
         onDelete: (plan) => setDeleteTarget(plan),
       }),
     [],
@@ -71,6 +78,26 @@ export default function AdminPlansPage() {
         );
       },
     });
+  }
+
+  function handleUpdate(values: { name: string; price: number; duration: number; minutes_limit: number }) {
+    if (!editTarget) return;
+    updateMutation.mutate(
+      { id: editTarget.id, data: values },
+      {
+        onSuccess: () => {
+          toast.success("Plan actualizado exitosamente");
+          setEditTarget(null);
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "Error al actualizar el plan",
+          );
+        },
+      },
+    );
   }
 
   function handleDelete() {
@@ -134,7 +161,10 @@ export default function AdminPlansPage() {
         isLoading={isLoading}
         searchPlaceholder="Buscar plan..."
         searchValue={search}
-        onSearchChange={setSearch}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
         pageCount={pageCount}
         currentPage={page}
         paginationLinks={data?.links}
@@ -156,6 +186,15 @@ export default function AdminPlansPage() {
         onOpenChange={setCreateOpen}
         onSubmit={handleCreate}
         isLoading={createMutation.isPending}
+      />
+
+      {/* Diálogo: Editar */}
+      <EditPlanDialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+        plan={editTarget}
+        onSubmit={handleUpdate}
+        isLoading={updateMutation.isPending}
       />
 
       {/* Diálogo: Confirmar eliminación */}

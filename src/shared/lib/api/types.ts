@@ -418,6 +418,7 @@ export interface ApiPlan {
   name: string;
   price: string;
   duration: string;
+  minutes_limit?: number;
 }
 
 // ─── Subscriptions ────────────────────────────────────────────────────────────
@@ -502,6 +503,14 @@ export interface CreatePlanRequest {
   name: string;
   price: number;
   duration: number;
+  minutes_limit?: number;
+}
+
+export interface UpdatePlanRequest {
+  name?: string;
+  price?: number;
+  duration?: number;
+  minutes_limit?: number;
 }
 
 // ─── Subjects (mutations) ─────────────────────────────────────────────────────

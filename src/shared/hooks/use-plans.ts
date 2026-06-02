@@ -5,11 +5,13 @@ import { queryKeys } from "@/shared/lib/query-keys";
 import {
   getPlans,
   createPlan,
+  updatePlan,
   deletePlan,
 } from "@/shared/lib/api/plans";
 import type {
   PaginationParams,
   CreatePlanRequest,
+  UpdatePlanRequest,
 } from "@/shared/lib/api/types";
 
 // ─── Queries ──────────────────────────────────────────────────────────────────
@@ -29,6 +31,18 @@ export function useCreatePlan() {
 
   return useMutation({
     mutationFn: (data: CreatePlanRequest) => createPlan(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.plans.all });
+    },
+  });
+}
+
+export function useUpdatePlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: UpdatePlanRequest }) =>
+      updatePlan(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.plans.all });
     },

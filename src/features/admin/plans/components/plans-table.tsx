@@ -2,15 +2,17 @@
 
 import { type ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/shared/components/ui/badge";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { TableRowActions } from "@/shared/components/table-row-actions";
 import type { ApiPlan } from "@/shared/lib/api/types";
 
 interface PlanColumnsOptions {
+  onEdit?: (plan: ApiPlan) => void;
   onDelete?: (plan: ApiPlan) => void;
 }
 
 export function getPlanColumns({
+  onEdit,
   onDelete,
 }: PlanColumnsOptions = {}): ColumnDef<ApiPlan>[] {
   return [
@@ -51,21 +53,35 @@ export function getPlanColumns({
       },
     },
     {
+      accessorKey: "minutes_limit",
+      header: "Límite de Minutos",
+      cell: ({ row }) => {
+        const minutes = row.original.minutes_limit ?? 60;
+        return <span className="font-medium">{minutes} min</span>;
+      },
+    },
+    {
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <TableRowActions
-          actions={[
-            {
-              label: "Eliminar",
-              icon: Trash2,
-              onClick: () => onDelete?.(row.original),
-              destructive: true,
-              disabled: !onDelete,
-            },
-          ]}
-        />
-      ),
+      cell: ({ row }) => {
+        const actions = [];
+        if (onEdit) {
+          actions.push({
+            label: "Editar",
+            icon: Pencil,
+            onClick: () => onEdit(row.original),
+          });
+        }
+        if (onDelete) {
+          actions.push({
+            label: "Eliminar",
+            icon: Trash2,
+            onClick: () => onDelete(row.original),
+            destructive: true,
+          });
+        }
+        return <TableRowActions actions={actions} />;
+      },
     },
   ];
 }

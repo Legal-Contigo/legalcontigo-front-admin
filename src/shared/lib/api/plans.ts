@@ -4,6 +4,7 @@ import type {
   MutationResponse,
   ApiPlan,
   CreatePlanRequest,
+  UpdatePlanRequest,
   PaginationParams,
 } from "./types";
 
@@ -21,6 +22,13 @@ export async function createPlan(
   data: CreatePlanRequest,
 ): Promise<MutationResponse> {
   return apiClient.post<MutationResponse>("/plans", data);
+}
+
+export async function updatePlan(
+  id: string,
+  data: UpdatePlanRequest,
+): Promise<MutationResponse> {
+  return apiClient.patch<MutationResponse>(`/plans/${id}`, data);
 }
 
 export async function deletePlan(id: string): Promise<MutationResponse> {

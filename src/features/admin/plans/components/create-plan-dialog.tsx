@@ -30,6 +30,7 @@ const planFormSchema = z.object({
   name: z.string().min(2, "Nombre requerido"),
   price: z.string().min(1, "Precio requerido"),
   duration: z.string().min(1, "Duración requerida"),
+  minutes_limit: z.string().min(1, "Límite de minutos requerido"),
 });
 
 type PlanFormValues = z.infer<typeof planFormSchema>;
@@ -37,7 +38,7 @@ type PlanFormValues = z.infer<typeof planFormSchema>;
 interface CreatePlanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { name: string; price: number; duration: number }) => void;
+  onSubmit: (data: { name: string; price: number; duration: number; minutes_limit: number }) => void;
   isLoading?: boolean;
 }
 
@@ -53,11 +54,17 @@ export function CreatePlanDialog({
       name: "",
       price: "",
       duration: "",
+      minutes_limit: "60",
     },
   });
 
   React.useEffect(() => {
-    if (!open) form.reset();
+    if (!open) form.reset({
+      name: "",
+      price: "",
+      duration: "",
+      minutes_limit: "60",
+    });
   }, [open, form]);
 
   return (
@@ -76,6 +83,7 @@ export function CreatePlanDialog({
                 name: values.name,
                 price: parseFloat(values.price),
                 duration: parseInt(values.duration, 10),
+                minutes_limit: parseInt(values.minutes_limit, 10),
               })
             )}
             className="space-y-4"
@@ -130,6 +138,24 @@ export function CreatePlanDialog({
                 )}
               />
             </div>
+
+            <FormField
+              control={form.control}
+              name="minutes_limit"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Límite de Minutos de Llamada *</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="60"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <DialogFooter>
               <Button
