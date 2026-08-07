@@ -30,6 +30,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { Loader2, UserCog, Mail, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
 import type { ApiAdminUser, UpdateUserRequest } from "@/shared/lib/api/types";
 import {
   NameFieldsGroup,
@@ -116,8 +117,8 @@ export function EditUserDialog({
         ? (user.gender as "M" | "F" | "O")
         : "M";
 
-      const codeVal = (user as unknown as { code?: string }).code || "0414";
-      const phoneVal = (user as unknown as { phone?: string }).phone || "";
+      const codeVal = user.code || "0414";
+      const phoneVal = user.phone || "";
 
       form.reset({
         name: user.name || "",
@@ -139,20 +140,76 @@ export function EditUserDialog({
   }, [open, user, form]);
 
   function handleFormSubmit(values: EditUserFormValues) {
-    const payload: UpdateUserRequest = {
-      name: values.name,
-      second_name: values.second_name || null,
-      last_name: values.last_name,
-      second_last_name: values.second_last_name || null,
-      type: values.type,
-      identification: values.identification,
-      code: values.code,
-      phone: values.phone,
-      year_of_birth: values.year_of_birth,
-      gender: values.gender,
-      email: values.email,
-      is_active: values.is_active,
-    };
+    if (!user) return;
+
+    const payload: UpdateUserRequest = {};
+
+    if (values.name && values.name !== user.name) {
+      payload.name = values.name;
+    }
+
+    const currentSecondName = user.second_name || "";
+    const newSecondName = values.second_name || "";
+    if (newSecondName !== currentSecondName) {
+      payload.second_name = newSecondName || null;
+    }
+
+    if (values.last_name && values.last_name !== user.last_name) {
+      payload.last_name = values.last_name;
+    }
+
+    const currentSecondLastName = user.second_last_name || "";
+    const newSecondLastName = values.second_last_name || "";
+    if (newSecondLastName !== currentSecondLastName) {
+      payload.second_last_name = newSecondLastName || null;
+    }
+
+    if (values.type && values.type !== user.type) {
+      payload.type = values.type;
+    }
+
+    if (values.identification && values.identification !== user.identification) {
+      payload.identification = values.identification;
+    }
+
+    const currentCode = user.code || "";
+    if (values.code && values.code !== currentCode) {
+      payload.code = values.code;
+    }
+
+    const currentPhone = user.phone || "";
+    if (values.phone && values.phone !== currentPhone) {
+      payload.phone = values.phone;
+    }
+
+    const currentBirth = user.year_of_birth ? user.year_of_birth.slice(0, 10) : "";
+    if (values.year_of_birth && values.year_of_birth !== currentBirth) {
+      payload.year_of_birth = values.year_of_birth;
+    }
+
+    if (values.gender && values.gender !== user.gender) {
+      payload.gender = values.gender;
+    }
+
+    if (values.email && values.email !== user.email) {
+      payload.email = values.email;
+    }
+
+    const currentIsActive =
+      user.is_active === true ||
+      user.is_active === "1" ||
+      String(user.is_active) === "1";
+
+    if (values.is_active !== undefined && values.is_active !== currentIsActive) {
+      payload.is_active = values.is_active;
+    }
+
+    if (Object.keys(payload).length === 0) {
+      toast.info("No se detectaron cambios");
+      onOpenChange(false);
+      return;
+    }
+
     onSubmit(payload);
   }
 
