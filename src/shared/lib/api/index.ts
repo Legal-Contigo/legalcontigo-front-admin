@@ -132,5 +132,15 @@ export {
 // Services
 export { getServices, getService } from "./services";
 
+// Activities
+export {
+  getActivities,
+  getActivity,
+  createActivity,
+  updateActivity,
+  deleteActivity,
+} from "./activities";
+
 // Types
 export type * from "./types";
+

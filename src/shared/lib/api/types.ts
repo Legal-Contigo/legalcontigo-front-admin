@@ -1010,3 +1010,25 @@ export interface EstimatesParams extends PaginationParams {
   lawyer_id?: number;
   status?: EstimateStatus;
 }
+
+// ─── Actividades ─────────────────────────────────────────────────────────────
+export interface ApiActivity {
+  id: number | string;
+  actividad: string;
+  created_by?: string | { id: number; name: string } | null;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface CreateActivityRequestApi {
+  actividad: string;
+}
+
+export interface UpdateActivityRequestApi {
+  actividad?: string;
+}
+
+export interface ActivitiesListParams {
+  search?: string;
+}
+

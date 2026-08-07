@@ -19,6 +19,7 @@ import type {
   EstimatesParams,
   ServicesParams,
   SubCasesListParams,
+  ActivitiesListParams,
 } from "@/shared/lib/api/types";
 
 export const queryKeys = {
@@ -267,4 +268,14 @@ export const queryKeys = {
     detail: (id: string | number) =>
       [...queryKeys.services.all, "detail", id] as const,
   },
+  // ─── Activities ───────────────────────────────────────────
+  activities: {
+    all: ["activities"] as const,
+    lists: () => [...queryKeys.activities.all, "list"] as const,
+    list: (params?: ActivitiesListParams) =>
+      [...queryKeys.activities.lists(), params ?? {}] as const,
+    detail: (id: string | number) =>
+      [...queryKeys.activities.all, "detail", id] as const,
+  },
 } as const;
+
