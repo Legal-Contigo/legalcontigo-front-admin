@@ -1,4 +1,5 @@
 import {
+  Activity,
   BookOpen,
   Briefcase,
   CalendarDays,
@@ -56,6 +57,12 @@ function getAdminNavItems(
       url: "/admin/dashboard",
       icon: Home,
       isActive: pathname === "/admin/dashboard",
+    },
+    {
+      title: "Actividades",
+      url: "/admin/activity",
+      icon: Activity,
+      isActive: pathname.startsWith("/admin/activity"),
     },
     {
       title: "Casos",
