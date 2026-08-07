@@ -8,12 +8,13 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
-import { getUserColumns } from "@/features/admin/users/components/users-table";
+import { getUserColumns, EditUserDialog } from "@/features/admin/users/components";
 import {
   useUsers,
+  useUpdateUser,
   useDeleteUser,
 } from "@/shared/hooks/use-users";
-import type { ApiAdminUser } from "@/shared/lib/api/types";
+import type { ApiAdminUser, UpdateUserRequest } from "@/shared/lib/api/types";
 import {
   Card,
   CardContent,
@@ -33,6 +34,7 @@ export default function AdminUsersPage() {
   const router = useRouter();
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
+  const [editTarget, setEditTarget] = React.useState<ApiAdminUser | null>(null);
   const [deleteTarget, setDeleteTarget] = React.useState<ApiAdminUser | null>(
     null,
   );
@@ -43,28 +45,44 @@ export default function AdminUsersPage() {
     per_page: 15,
     search: debouncedSearch.trim() || undefined,
   });
+  const updateMutation = useUpdateUser();
   const deleteMutation = useDeleteUser();
 
   const users = React.useMemo(() => data?.data ?? [], [data?.data]);
   const pageCount = data?.last_page ?? 1;
   const total = data?.total ?? 0;
 
-  React.useEffect(() => {
+  function handleSearchChange(val: string) {
+    setSearch(val);
     setPage(1);
-  }, [search]);
+  }
 
   const columns = React.useMemo(
     () =>
       getUserColumns({
-        onEdit: (user) => {
-          toast.info(
-            `Edición de usuario: funcionalidad próximamente disponible para ${user.name}`,
-          );
-        },
+        onEdit: (user) => setEditTarget(user),
         onDelete: (user) => setDeleteTarget(user),
       }),
     [],
   );
+
+  function handleEditSubmit(payload: UpdateUserRequest) {
+    if (!editTarget) return;
+    updateMutation.mutate(
+      { id: editTarget.id, data: payload },
+      {
+        onSuccess: () => {
+          toast.success("Usuario actualizado exitosamente");
+          setEditTarget(null);
+        },
+        onError: (error) => {
+          toast.error(
+            error instanceof Error ? error.message : "Error al actualizar el usuario",
+          );
+        },
+      },
+    );
+  }
 
   function handleDelete() {
     if (!deleteTarget) return;
@@ -145,7 +163,7 @@ export default function AdminUsersPage() {
         isLoading={isLoading}
         searchPlaceholder="Buscar usuario..."
         searchValue={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         pageCount={pageCount}
         currentPage={page}
         paginationLinks={data?.links}
@@ -159,6 +177,14 @@ export default function AdminUsersPage() {
             Nuevo Usuario
           </Button>
         }
+      />
+
+      <EditUserDialog
+        open={!!editTarget}
+        onOpenChange={(open) => !open && setEditTarget(null)}
+        user={editTarget}
+        onSubmit={handleEditSubmit}
+        isLoading={updateMutation.isPending}
       />
 
       <Dialog

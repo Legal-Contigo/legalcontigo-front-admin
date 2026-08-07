@@ -491,11 +491,14 @@ export interface UpdateUserRequest {
   second_name?: string | null;
   last_name: string;
   second_last_name?: string | null;
+  type?: "V" | "E" | "J" | "G" | "P";
+  identification?: string;
   year_of_birth: string;
   code: string;
   phone: string;
   gender: "M" | "F" | "O";
   email: string;
+  is_active?: boolean;
 }
 
 // ─── Plans ────────────────────────────────────────────────────────────────────
