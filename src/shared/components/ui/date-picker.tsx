@@ -21,6 +21,11 @@ interface DatePickerProps {
   disabled?: boolean;
   className?: string;
   displayFormat?: string;
+  fromYear?: number;
+  toYear?: number;
+  startMonth?: Date;
+  endMonth?: Date;
+  captionLayout?: React.ComponentProps<typeof Calendar>["captionLayout"];
 }
 
 export function DatePicker({
@@ -30,6 +35,11 @@ export function DatePicker({
   disabled = false,
   className,
   displayFormat = "PPP",
+  fromYear,
+  toYear,
+  startMonth,
+  endMonth,
+  captionLayout = "dropdown",
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
 
@@ -60,6 +70,11 @@ export function DatePicker({
             setOpen(false);
           }}
           locale={es}
+          captionLayout={captionLayout}
+          fromYear={fromYear}
+          toYear={toYear}
+          startMonth={startMonth}
+          endMonth={endMonth}
         />
       </PopoverContent>
     </Popover>

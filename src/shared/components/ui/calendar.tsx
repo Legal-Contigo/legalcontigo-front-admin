@@ -19,15 +19,29 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
-  captionLayout = "label",
+  captionLayout = "dropdown",
   buttonVariant = "ghost",
   formatters,
   components,
+  fromYear,
+  toYear,
+  startMonth,
+  endMonth,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
+  fromYear?: number
+  toYear?: number
 }) {
   const defaultClassNames = getDefaultClassNames()
+
+  const defaultStartMonth =
+    startMonth ?? (fromYear ? new Date(fromYear, 0) : new Date(1920, 0))
+  const defaultEndMonth =
+    endMonth ??
+    (toYear
+      ? new Date(toYear, 11)
+      : new Date(new Date().getFullYear() + 20, 11))
 
   return (
     <DayPicker
@@ -39,9 +53,11 @@ function Calendar({
         className
       )}
       captionLayout={captionLayout}
+      startMonth={defaultStartMonth}
+      endMonth={defaultEndMonth}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString("default", { month: "short" }),
+          date.toLocaleString("es", { month: "short" }),
         ...formatters,
       }}
       classNames={{
