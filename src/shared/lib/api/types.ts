@@ -1020,6 +1020,7 @@ export interface EstimatesParams extends PaginationParams {
 export interface ApiActivity {
   id: number | string;
   actividad: string;
+  type?: string | null;
   created_by?: string | { id: number; name: string } | null;
   created_at: string;
   updated_at?: string;
@@ -1027,13 +1028,17 @@ export interface ApiActivity {
 
 export interface CreateActivityRequestApi {
   actividad: string;
+  type?: string;
 }
 
 export interface UpdateActivityRequestApi {
   actividad?: string;
+  type?: string;
 }
 
 export interface ActivitiesListParams {
   search?: string;
+  type?: string;
+  created_by?: number;
+  created_at?: string;
 }
-

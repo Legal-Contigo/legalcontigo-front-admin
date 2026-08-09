@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { Badge } from "@/shared/components/ui/badge";
 import { ActivityCategory } from "../types";
-import { Send, PhoneCall, Users, FileText, Search, Sparkles } from "lucide-react";
+import { Send, PhoneCall, Users, FileText, Search, Sparkles, Package } from "lucide-react";
 
 interface ActivityInputProps {
     onSubmit: (description: string, category: ActivityCategory) => void;
@@ -13,16 +13,16 @@ interface ActivityInputProps {
 }
 
 const CATEGORIES: { label: string; value: ActivityCategory; icon: typeof PhoneCall }[] = [
-    { label: "Documento", value: "documento", icon: FileText },
+    { label: "General", value: "general", icon: Sparkles },
     { label: "Llamada", value: "llamada", icon: PhoneCall },
     { label: "Reunión", value: "reunion", icon: Users },
-    { label: "Investigación", value: "investigacion", icon: Search },
-    { label: "General", value: "general", icon: Sparkles },
+    { label: "Documentos", value: "documentos", icon: FileText },
+    { label: "Entregas", value: "entregas", icon: Package },
 ];
 
 export function ActivityInput({ onSubmit, isSubmitting = false }: ActivityInputProps) {
     const [description, setDescription] = useState("");
-    const [category, setCategory] = useState<ActivityCategory>("documento");
+    const [category, setCategory] = useState<ActivityCategory>("general");
 
     const handleSubmit = () => {
         const trimmed = description.trim();

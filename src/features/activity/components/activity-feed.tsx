@@ -16,14 +16,20 @@ import { toast } from "sonner";
 
 export function ActivityFeed() {
     const { data: session } = useSession();
+    const currentUserId = session?.user?.id ? Number(session.user.id) : undefined;
     const currentUserName = session?.user?.name || "Tú";
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<ActivityCategory | "all">("all");
     const [feedScope, setFeedScope] = useState<"all" | "mine">("all");
 
-    // Backend React Query Integration (Funcional directo contra /api/v1/activities)
-    const { data: serverActivities, isLoading, isError } = useActivities({ search: searchQuery });
+    // Backend React Query Integration (Filtros en servidor: search, type, created_by)
+    const { data: serverActivities, isLoading, isError } = useActivities({
+        search: searchQuery || undefined,
+        type: selectedCategory !== "all" ? selectedCategory : undefined,
+        created_by: feedScope === "mine" ? currentUserId : undefined,
+    });
+
     const createMutation = useCreateActivity();
     const updateMutation = useUpdateActivity();
     const deleteMutation = useDeleteActivity();
@@ -40,10 +46,12 @@ export function ActivityFeed() {
                     ? item.created_by
                     : "Abogado";
 
+            const rawCategory = (item.type || "general") as ActivityCategory;
+
             return {
                 id: String(item.id),
                 description: item.actividad,
-                category: "general" as ActivityCategory,
+                category: rawCategory,
                 createdAt: item.created_at || new Date().toISOString(),
                 author: {
                     name: authorName,
@@ -54,20 +62,27 @@ export function ActivityFeed() {
     }, [serverActivities]);
 
     // CRUD Handlers vinculados 100% al Backend
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const handleCreateActivity = async (description: string, _category: ActivityCategory) => {
+    const handleCreateActivity = async (description: string, category: ActivityCategory) => {
         try {
-            await createMutation.mutateAsync({ actividad: description });
+            await createMutation.mutateAsync({
+                actividad: description,
+                type: category,
+            });
             toast.success("Actividad registrada en el backend");
         } catch {
             toast.error("No se pudo guardar la actividad en el servidor");
         }
     };
 
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const handleUpdateActivity = async (id: string, newDescription: string, _newCategory: ActivityCategory) => {
+    const handleUpdateActivity = async (id: string, newDescription: string, newCategory: ActivityCategory) => {
         try {
-            await updateMutation.mutateAsync({ id, data: { actividad: newDescription } });
+            await updateMutation.mutateAsync({
+                id,
+                data: {
+                    actividad: newDescription,
+                    type: newCategory,
+                },
+            });
             toast.success("Actividad actualizada");
         } catch {
             toast.error("Error al actualizar la actividad");
@@ -83,16 +98,15 @@ export function ActivityFeed() {
         }
     };
 
-    // Filtrado local solo para lo que el backend aún no filtra (categoría visual y scope "Mis Actividades")
+    // Fallback de filtrado local para scope cuando created_by id no esté en sesión
     const filteredActivities = useMemo(() => {
-        return activitiesToDisplay.filter((act) => {
-            const matchesCategory = selectedCategory === "all" || act.category === selectedCategory;
-            const matchesScope =
-                feedScope === "all" ||
-                act.author.name.toLowerCase().includes(currentUserName.toLowerCase());
-            return matchesCategory && matchesScope;
-        });
-    }, [activitiesToDisplay, selectedCategory, feedScope, currentUserName]);
+        if (feedScope === "mine" && !currentUserId) {
+            return activitiesToDisplay.filter((act) =>
+                act.author.name.toLowerCase().includes(currentUserName.toLowerCase())
+            );
+        }
+        return activitiesToDisplay;
+    }, [activitiesToDisplay, feedScope, currentUserId, currentUserName]);
 
     return (
         <div className="flex flex-col gap-6 max-w-4xl mx-auto w-full">
@@ -105,7 +119,7 @@ export function ActivityFeed() {
                 <ActivityInput onSubmit={handleCreateActivity} isSubmitting={createMutation.isPending} />
             </div>
 
-            {/* Header con Búsqueda Backend y Filtros Visuales */}
+            {/* Header con Búsqueda Backend y Filtros de Tipo */}
             <Card className="border-border/60 shadow-sm">
                 <CardHeader className="py-3 px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
@@ -116,7 +130,7 @@ export function ActivityFeed() {
                         </Badge>
                     </div>
 
-                    {/* Selector de Vista: General vs Mis Actividades */}
+                    {/* Selector de Vista: General vs Mis Actividades (Backend `created_by`) */}
                     <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
                         <Tabs value={feedScope} onValueChange={(val) => setFeedScope(val as "all" | "mine")}>
                             <TabsList className="h-8 p-0.5 bg-muted">
@@ -146,7 +160,7 @@ export function ActivityFeed() {
 
                 <CardContent className="py-2 px-4 border-t border-border/40 flex items-center gap-2 overflow-x-auto">
                     <Filter className="size-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-xs text-muted-foreground shrink-0">Categoría (Filtro UI):</span>
+                    <span className="text-xs text-muted-foreground shrink-0">Tipo (Backend `type`):</span>
                     <div className="flex items-center gap-1.5">
                         <Badge
                             variant={selectedCategory === "all" ? "default" : "outline"}
@@ -156,11 +170,11 @@ export function ActivityFeed() {
                             Todos
                         </Badge>
                         <Badge
-                            variant={selectedCategory === "documento" ? "default" : "outline"}
-                            onClick={() => setSelectedCategory("documento")}
+                            variant={selectedCategory === "general" ? "default" : "outline"}
+                            onClick={() => setSelectedCategory("general")}
                             className="cursor-pointer text-xs"
                         >
-                            Documentos
+                            General
                         </Badge>
                         <Badge
                             variant={selectedCategory === "llamada" ? "default" : "outline"}
@@ -177,11 +191,18 @@ export function ActivityFeed() {
                             Reuniones
                         </Badge>
                         <Badge
-                            variant={selectedCategory === "investigacion" ? "default" : "outline"}
-                            onClick={() => setSelectedCategory("investigacion")}
+                            variant={selectedCategory === "documentos" ? "default" : "outline"}
+                            onClick={() => setSelectedCategory("documentos")}
                             className="cursor-pointer text-xs"
                         >
-                            Investigaciones
+                            Documentos
+                        </Badge>
+                        <Badge
+                            variant={selectedCategory === "entregas" ? "default" : "outline"}
+                            onClick={() => setSelectedCategory("entregas")}
+                            className="cursor-pointer text-xs"
+                        >
+                            Entregas
                         </Badge>
                     </div>
                 </CardContent>

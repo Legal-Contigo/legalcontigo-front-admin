@@ -2,6 +2,8 @@ export type ActivityCategory =
     | "llamada"
     | "reunion"
     | "documento"
+    | "documentos"
+    | "entregas"
     | "investigacion"
     | "general";
 

@@ -18,6 +18,7 @@ import {
     FileText,
     Search,
     Sparkles,
+    Package,
     MoreVertical,
     Pencil,
     Trash2,
@@ -40,6 +41,18 @@ const CATEGORY_CONFIG: Record<
         icon: FileText,
         badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800",
         nodeClass: "bg-blue-500 text-white ring-4 ring-blue-500/15",
+    },
+    documentos: {
+        label: "Documentos",
+        icon: FileText,
+        badgeClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-800",
+        nodeClass: "bg-blue-500 text-white ring-4 ring-blue-500/15",
+    },
+    entregas: {
+        label: "Entregas",
+        icon: Package,
+        badgeClass: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800",
+        nodeClass: "bg-indigo-500 text-white ring-4 ring-indigo-500/15",
     },
     llamada: {
         label: "Llamada",
