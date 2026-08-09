@@ -149,7 +149,7 @@ export function ActivityFeed() {
                         <div className="relative w-44 sm:w-56">
                             <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
                             <Input
-                                placeholder="Buscar en el backend..."
+                                placeholder="Buscar actividades..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="h-8 pl-8 text-xs bg-background"
