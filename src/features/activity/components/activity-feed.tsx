@@ -10,13 +10,7 @@ import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { DatePicker } from "@/shared/components/ui/date-picker";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/shared/components/ui/select";
+import { UserCombobox } from "./user-combobox";
 import { Button } from "@/shared/components/ui/button";
 import { useActivities, useCreateActivity, useUpdateActivity, useDeleteActivity } from "@/shared/hooks/use-activities";
 import { useUsers } from "@/shared/hooks/use-users";
@@ -191,25 +185,13 @@ export function ActivityFeed() {
 
                     {/* Fila secundaria de Filtros: Selector de Usuario (created_by) y Selector de Fecha (created_at) */}
                     <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/40">
-                        {/* Selector de Usuario (solo activo en vista General) */}
+                        {/* Combobox de Autor con Búsqueda Integrada (created_by) */}
                         {feedScope === "all" && (
-                            <div className="w-48">
-                                <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                                    <SelectTrigger size="sm" className="h-8 text-xs bg-background">
-                                        <SelectValue placeholder="Filtrar por autor..." />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="all" className="text-xs">
-                                            Todos los autores
-                                        </SelectItem>
-                                        {usersList.map((usr) => (
-                                            <SelectItem key={usr.id} value={String(usr.id)} className="text-xs">
-                                                {usr.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                            <UserCombobox
+                                users={usersList}
+                                selectedUserId={selectedUserId}
+                                onSelectUser={setSelectedUserId}
+                            />
                         )}
 
                         {/* Selector de Fecha (created_at) */}
