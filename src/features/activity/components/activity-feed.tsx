@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { format } from "date-fns";
 import { ActivityItem as ActivityItemType, ActivityCategory } from "../types";
 import { ActivityInput } from "./activity-input";
 import { ActivityItem } from "./activity-item";
@@ -8,10 +9,20 @@ import { Input } from "@/shared/components/ui/input";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
+import { DatePicker } from "@/shared/components/ui/date-picker";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/shared/components/ui/select";
+import { Button } from "@/shared/components/ui/button";
 import { useActivities, useCreateActivity, useUpdateActivity, useDeleteActivity } from "@/shared/hooks/use-activities";
+import { useUsers } from "@/shared/hooks/use-users";
 import { useSession } from "next-auth/react";
 import type { ApiActivity } from "@/shared/lib/api/types";
-import { Search, Filter, History, CheckCircle2, Sparkles, User, Globe, Loader2 } from "lucide-react";
+import { Search, Filter, History, CheckCircle2, Sparkles, User, Globe, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 export function ActivityFeed() {
@@ -22,12 +33,31 @@ export function ActivityFeed() {
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<ActivityCategory | "all">("all");
     const [feedScope, setFeedScope] = useState<"all" | "mine">("all");
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    const [selectedUserId, setSelectedUserId] = useState<string>("all");
 
-    // Backend React Query Integration (Filtros en servidor: search, type, created_by)
+    // Fetch list of users for created_by selector
+    const { data: usersData } = useUsers();
+    const usersList = usersData?.data ?? [];
+
+    // Formatear fecha para el backend (YYYY-MM-DD)
+    const formattedCreatedAt = useMemo(() => {
+        return selectedDate ? format(selectedDate, "yyyy-MM-dd") : undefined;
+    }, [selectedDate]);
+
+    // Determinar el ID de autor a filtrar
+    const activeCreatedBy = useMemo(() => {
+        if (feedScope === "mine") return currentUserId;
+        if (selectedUserId !== "all") return Number(selectedUserId);
+        return undefined;
+    }, [feedScope, currentUserId, selectedUserId]);
+
+    // Backend React Query Integration (Filtros en servidor: search, type, created_by, created_at)
     const { data: serverActivities, isLoading, isError } = useActivities({
         search: searchQuery || undefined,
         type: selectedCategory !== "all" ? selectedCategory : undefined,
-        created_by: feedScope === "mine" ? currentUserId : undefined,
+        created_by: activeCreatedBy,
+        created_at: formattedCreatedAt,
     });
 
     const createMutation = useCreateActivity();
@@ -119,48 +149,98 @@ export function ActivityFeed() {
                 <ActivityInput onSubmit={handleCreateActivity} isSubmitting={createMutation.isPending} />
             </div>
 
-            {/* Header con Búsqueda Backend y Filtros de Tipo */}
+            {/* Header con Buscador, Filtro por Usuario (created_by) y Selector de Fecha (created_at) */}
             <Card className="border-border/60 shadow-sm">
-                <CardHeader className="py-3 px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                        <History className="size-4 text-muted-foreground" />
-                        <CardTitle className="text-sm font-semibold">Feed de Actividades</CardTitle>
-                        <Badge variant="secondary" className="text-xs font-mono">
-                            {filteredActivities.length}
-                        </Badge>
+                <CardHeader className="py-3 px-4 flex flex-col gap-3">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                            <History className="size-4 text-muted-foreground" />
+                            <CardTitle className="text-sm font-semibold">Feed de Actividades</CardTitle>
+                            <Badge variant="secondary" className="text-xs font-mono">
+                                {filteredActivities.length}
+                            </Badge>
+                        </div>
+
+                        {/* Selector de Vista: General vs Mis Actividades (Backend `created_by`) */}
+                        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                            <Tabs value={feedScope} onValueChange={(val) => setFeedScope(val as "all" | "mine")}>
+                                <TabsList className="h-8 p-0.5 bg-muted">
+                                    <TabsTrigger value="all" className="text-xs h-7 px-2.5">
+                                        <Globe className="mr-1 size-3" />
+                                        General
+                                    </TabsTrigger>
+                                    <TabsTrigger value="mine" className="text-xs h-7 px-2.5">
+                                        <User className="mr-1 size-3" />
+                                        Mis Actividades
+                                    </TabsTrigger>
+                                </TabsList>
+                            </Tabs>
+
+                            {/* Buscador de Texto (actividad) */}
+                            <div className="relative w-44 sm:w-56">
+                                <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
+                                <Input
+                                    placeholder="Buscar actividad..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="h-8 pl-8 text-xs bg-background"
+                                />
+                            </div>
+                        </div>
                     </div>
 
-                    {/* Selector de Vista: General vs Mis Actividades (Backend `created_by`) */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                        <Tabs value={feedScope} onValueChange={(val) => setFeedScope(val as "all" | "mine")}>
-                            <TabsList className="h-8 p-0.5 bg-muted">
-                                <TabsTrigger value="all" className="text-xs h-7 px-2.5">
-                                    <Globe className="mr-1 size-3" />
-                                    General
-                                </TabsTrigger>
-                                <TabsTrigger value="mine" className="text-xs h-7 px-2.5">
-                                    <User className="mr-1 size-3" />
-                                    Mis Actividades
-                                </TabsTrigger>
-                            </TabsList>
-                        </Tabs>
+                    {/* Fila secundaria de Filtros: Selector de Usuario (created_by) y Selector de Fecha (created_at) */}
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/40">
+                        {/* Selector de Usuario (solo activo en vista General) */}
+                        {feedScope === "all" && (
+                            <div className="w-48">
+                                <Select value={selectedUserId} onValueChange={setSelectedUserId}>
+                                    <SelectTrigger size="sm" className="h-8 text-xs bg-background">
+                                        <SelectValue placeholder="Filtrar por autor..." />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all" className="text-xs">
+                                            Todos los autores
+                                        </SelectItem>
+                                        {usersList.map((usr) => (
+                                            <SelectItem key={usr.id} value={String(usr.id)} className="text-xs">
+                                                {usr.name}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        )}
 
-                        {/* Buscador directo en Backend API (?search=...) */}
-                        <div className="relative w-44 sm:w-56">
-                            <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
-                            <Input
-                                placeholder="Buscar actividades..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="h-8 pl-8 text-xs bg-background"
-                            />
+                        {/* Selector de Fecha (created_at) */}
+                        <div className="flex items-center gap-1">
+                            <div className="w-44">
+                                <DatePicker
+                                    value={selectedDate}
+                                    onChange={setSelectedDate}
+                                    placeholder="Filtrar por fecha..."
+                                    className="h-8 text-xs bg-background"
+                                />
+                            </div>
+                            {selectedDate && (
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => setSelectedDate(undefined)}
+                                    className="size-8 text-muted-foreground hover:text-foreground"
+                                    title="Limpiar fecha"
+                                >
+                                    <X className="size-3.5" />
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </CardHeader>
 
+                {/* Filtro por Categorías (type) */}
                 <CardContent className="py-2 px-4 border-t border-border/40 flex items-center gap-2 overflow-x-auto">
                     <Filter className="size-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-xs text-muted-foreground shrink-0">Tipo (Backend `type`):</span>
+                    <span className="text-xs text-muted-foreground shrink-0">Tipo:</span>
                     <div className="flex items-center gap-1.5">
                         <Badge
                             variant={selectedCategory === "all" ? "default" : "outline"}
@@ -231,7 +311,7 @@ export function ActivityFeed() {
                         <p className="text-xs text-muted-foreground mt-1">
                             {isError
                                 ? "Ocurrió un error al conectar con el backend."
-                                : "Usá la caja de arriba para registrar una nueva actividad."}
+                                : "Usá los filtros o la caja de arriba para registrar una nueva actividad."}
                         </p>
                     </div>
                 )}
