@@ -2,14 +2,13 @@
 
 import * as React from "react";
 import { Landmark, Plus } from "lucide-react";
-import { toast } from "sonner";
 
+import Link from "next/link";
 import { Button } from "@/shared/components/ui/button";
 import {
   TreasuryStatsSummary,
   TreasuryAccountCards,
   TreasuryMovementsTable,
-  CreateMovementDialog,
 } from "@/features/admin/finance/treasury/components";
 import {
   INITIAL_TREASURY_ACCOUNTS,
@@ -21,44 +20,8 @@ import type {
 } from "@/features/admin/finance/treasury/types";
 
 export default function AdminTreasuryPage() {
-  const [accounts, setAccounts] = React.useState<TreasuryAccount[]>(INITIAL_TREASURY_ACCOUNTS);
-  const [movements, setMovements] = React.useState<TreasuryMovement[]>(INITIAL_TREASURY_MOVEMENTS);
-  const [createOpen, setCreateOpen] = React.useState(false);
-
-  function handleCreateMovement(newMov: Omit<TreasuryMovement, "id">) {
-    const created: TreasuryMovement = {
-      ...newMov,
-      id: `mov_${Date.now()}`,
-    };
-
-    // Actualizar lista de movimientos (al inicio)
-    setMovements((prev) => [created, ...prev]);
-
-    // Actualizar saldos de cuentas dinámicamente
-    setAccounts((prevAccounts) =>
-      prevAccounts.map((acc) => {
-        let updatedBalance = acc.balance;
-
-        // Si la cuenta es origen, debitar
-        if (acc.id === created.sourceAccountId) {
-          updatedBalance -= created.operationAmount;
-        }
-
-        // Si la cuenta es destino, acreditar
-        if (acc.id === created.destinationAccountId) {
-          const addAmount = created.creditedAmount ?? created.operationAmount;
-          updatedBalance += addAmount;
-        }
-
-        return {
-          ...acc,
-          balance: Math.max(0, Number(updatedBalance.toFixed(2))),
-        };
-      })
-    );
-
-    toast.success("Movimiento registrado exitosamente");
-  }
+  const [accounts] = React.useState<TreasuryAccount[]>(INITIAL_TREASURY_ACCOUNTS);
+  const [movements] = React.useState<TreasuryMovement[]>(INITIAL_TREASURY_MOVEMENTS);
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -79,11 +42,13 @@ export default function AdminTreasuryPage() {
         </div>
 
         <Button
-          onClick={() => setCreateOpen(true)}
+          asChild
           className="bg-petroleo hover:bg-petroleo/90 text-white font-medium text-xs sm:text-sm h-10 px-4 shadow-xs"
         >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Nuevo Movimiento
+          <Link href="/admin/finance/treasury/new">
+            <Plus className="mr-1.5 h-4 w-4" />
+            Nuevo Movimiento
+          </Link>
         </Button>
       </div>
 
@@ -95,14 +60,6 @@ export default function AdminTreasuryPage() {
 
       {/* Tabla/Lista de Movimientos Recientes */}
       <TreasuryMovementsTable movements={movements} />
-
-      {/* Modal de Alta Rápida de Movimiento */}
-      <CreateMovementDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        accounts={accounts}
-        onSubmit={handleCreateMovement}
-      />
     </div>
   );
 }
