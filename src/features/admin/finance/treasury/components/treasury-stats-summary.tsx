@@ -1,0 +1,102 @@
+"use client";
+
+import * as React from "react";
+import { Info, DollarSign, Coins, Banknote } from "lucide-react";
+import { Card, CardContent } from "@/shared/components/ui/card";
+import type { TreasuryAccount, TreasuryCurrency } from "../types";
+
+interface TreasuryStatsSummaryProps {
+  accounts: TreasuryAccount[];
+}
+
+export function TreasuryStatsSummary({ accounts }: TreasuryStatsSummaryProps) {
+  const totals = React.useMemo(() => {
+    const summary: Record<TreasuryCurrency, { total: number; count: number }> = {
+      USD: { total: 0, count: 0 },
+      USDT: { total: 0, count: 0 },
+      VES: { total: 0, count: 0 },
+    };
+
+    accounts.forEach((acc) => {
+      if (acc.currency in summary) {
+        summary[acc.currency].total += acc.balance;
+        summary[acc.currency].count += 1;
+      }
+    });
+
+    return summary;
+  }, [accounts]);
+
+  const currencyConfigs: Array<{
+    currency: TreasuryCurrency;
+    label: string;
+    icon: React.ElementType;
+    bgClass: string;
+    textClass: string;
+  }> = [
+    {
+      currency: "USDT",
+      label: "Cripto / Stablecoins",
+      icon: Coins,
+      bgClass: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400",
+      textClass: "text-emerald-600 dark:text-emerald-400",
+    },
+    {
+      currency: "USD",
+      label: "Dólares Estadounidenses",
+      icon: DollarSign,
+      bgClass: "bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400",
+      textClass: "text-blue-600 dark:text-blue-400",
+    },
+    {
+      currency: "VES",
+      label: "Bolívares Digitales",
+      icon: Banknote,
+      bgClass: "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400",
+      textClass: "text-amber-600 dark:text-amber-400",
+    },
+  ];
+
+  return (
+    <div className="space-y-3">
+      {/* Banner de regla multimoneda */}
+      <div className="flex items-center gap-2 rounded-lg border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground sm:text-sm">
+        <Info className="h-4 w-4 shrink-0 text-petroleo" />
+        <span>
+          <strong>Regla de Tesorería:</strong> No se combinan monedas diferentes en un total ficticio. Los saldos se gestionan por cada divisa de forma independiente.
+        </span>
+      </div>
+
+      {/* Tarjetas por divisa */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+        {currencyConfigs.map(({ currency, label, icon: Icon, bgClass }) => {
+          const data = totals[currency];
+          return (
+            <Card key={currency} className="border-border/60 shadow-xs">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Total {currency} ({label})
+                  </p>
+                  <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                    {data.total.toLocaleString("es-VE", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}{" "}
+                    <span className="text-xs font-semibold text-muted-foreground">{currency}</span>
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {data.count} {data.count === 1 ? "cuenta asociada" : "cuentas asociadas"}
+                  </p>
+                </div>
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${bgClass}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -150,6 +150,11 @@ function getAdminNavItems(
       isActive: pathname.startsWith("/admin/finance"),
       items: [
         {
+          title: "Tesorería",
+          url: "/admin/finance/treasury",
+          isActive: pathname === "/admin/finance/treasury",
+        },
+        {
           title: "Facturas",
           url: "/admin/finance/invoices",
           isActive: pathname === "/admin/finance/invoices",
