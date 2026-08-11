@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   RefreshCw,
   Calculator,
-  Calendar,
+  Calendar as CalendarIcon,
 } from "lucide-react";
 
 import {
@@ -20,6 +20,14 @@ import {
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 
 import type { TreasuryAccount, TreasuryMovement, TreasuryMovementType } from "../types";
 
@@ -46,7 +54,7 @@ export function CreateMovementDialog({
   const [tax, setTax] = React.useState<string>("");
   const [concept, setConcept] = React.useState<string>("");
   const [reference, setReference] = React.useState<string>("");
-  const [effectiveDate, setEffectiveDate] = React.useState<string>("");
+  const [effectiveDate, setEffectiveDate] = React.useState<Date | undefined>(() => new Date());
 
   // Valores por defecto derivados
   const defaultSourceId = React.useMemo(() => {
@@ -82,7 +90,7 @@ export function CreateMovementDialog({
 
     const newMov: Omit<TreasuryMovement, "id"> = {
       type,
-      effectiveDate: effectiveDate || new Date().toLocaleString("es-VE"),
+      effectiveDate: effectiveDate ? effectiveDate.toLocaleString("es-VE") : new Date().toLocaleString("es-VE"),
       sourceAccountId: type !== "abono" ? activeSourceId : undefined,
       sourceAccountName: type !== "abono" ? sourceAccount?.name : undefined,
       destinationAccountId: type !== "gasto" ? activeDestId : undefined,
@@ -123,7 +131,7 @@ export function CreateMovementDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          {/* Selector de Tipo de Movimiento (4 Botones rápidos) */}
+          {/* Selector de Tipo de Movimiento */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground">
               1. Tipo de movimiento
@@ -154,59 +162,54 @@ export function CreateMovementDialog({
             </div>
           </div>
 
-          {/* Fecha y hora */}
+          {/* Fecha y hora con DatePicker de shadcn */}
           <div className="space-y-1">
-            <Label htmlFor="effectiveDate" className="text-xs text-muted-foreground flex items-center gap-1">
-              <Calendar className="h-3 w-3" /> Fecha y hora efectiva
+            <Label className="text-xs text-muted-foreground flex items-center gap-1">
+              <CalendarIcon className="h-3 w-3 text-petroleo" /> Fecha efectiva
             </Label>
-            <Input
-              id="effectiveDate"
+            <DatePicker
               value={effectiveDate}
-              onChange={(e) => setEffectiveDate(e.target.value)}
-              className="text-xs h-9"
-              placeholder="Ej: 28/07/2026 06:02 p. m."
+              onChange={setEffectiveDate}
+              placeholder="Seleccionar fecha"
+              className="h-9 text-xs"
             />
           </div>
 
-          {/* Selección de Cuentas */}
+          {/* Selección de Cuentas con Select de shadcn */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {type !== "abono" && (
               <div className="space-y-1">
-                <Label htmlFor="sourceAccount" className="text-xs font-medium">
-                  Cuenta origen
-                </Label>
-                <select
-                  id="sourceAccount"
-                  value={activeSourceId}
-                  onChange={(e) => setSourceAccountId(e.target.value)}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:ring-1 focus:ring-petroleo"
-                >
-                  {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id}>
-                      {acc.name} ({acc.currency})
-                    </option>
-                  ))}
-                </select>
+                <Label className="text-xs font-medium">Cuenta origen</Label>
+                <Select value={activeSourceId} onValueChange={setSourceAccountId}>
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue placeholder="Seleccionar origen" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        {acc.name} ({acc.currency})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
 
             {type !== "gasto" && (
               <div className="space-y-1">
-                <Label htmlFor="destAccount" className="text-xs font-medium">
-                  Cuenta destino
-                </Label>
-                <select
-                  id="destAccount"
-                  value={activeDestId}
-                  onChange={(e) => setDestinationAccountId(e.target.value)}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs focus:ring-1 focus:ring-petroleo"
-                >
-                  {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id}>
-                      {acc.name} ({acc.currency})
-                    </option>
-                  ))}
-                </select>
+                <Label className="text-xs font-medium">Cuenta destino</Label>
+                <Select value={activeDestId} onValueChange={setDestinationAccountId}>
+                  <SelectTrigger className="h-9 text-xs">
+                    <SelectValue placeholder="Seleccionar destino" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        {acc.name} ({acc.currency})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             )}
           </div>

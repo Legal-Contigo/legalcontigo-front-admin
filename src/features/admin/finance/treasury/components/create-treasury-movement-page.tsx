@@ -10,7 +10,7 @@ import {
   ArrowUpRight,
   RefreshCw,
   Calculator,
-  Calendar,
+  Calendar as CalendarIcon,
   CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +19,14 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/components/ui/select";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 
 import { INITIAL_TREASURY_ACCOUNTS } from "../lib/mock-data";
 import type { TreasuryAccount, TreasuryMovementType } from "../types";
@@ -37,15 +45,7 @@ export function CreateTreasuryMovementPage() {
   const [tax, setTax] = React.useState<string>("");
   const [concept, setConcept] = React.useState<string>("");
   const [reference, setReference] = React.useState<string>("");
-  const [effectiveDate, setEffectiveDate] = React.useState<string>(() => {
-    return new Date().toLocaleDateString("es-VE", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  });
+  const [effectiveDate, setEffectiveDate] = React.useState<Date | undefined>(() => new Date());
 
   const sourceAccount = accounts.find((a) => a.id === sourceAccountId) || accounts[0];
   const destinationAccount = accounts.find((a) => a.id === destinationAccountId) || accounts[1];
@@ -104,10 +104,10 @@ export function CreateTreasuryMovementPage() {
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      { id: "abono", label: "Abono", icon: ArrowDownLeft, desc: "Ingreso de fondos" },
-                      { id: "conversion", label: "Conversión", icon: RefreshCw, desc: "Cambio de moneda" },
-                      { id: "transferencia", label: "Transferencia", icon: ArrowRightLeft, desc: "Entre cuentas" },
-                      { id: "gasto", label: "Gasto", icon: ArrowUpRight, desc: "Egreso operativo" },
+                      { id: "abono", label: "Abono", icon: ArrowDownLeft },
+                      { id: "conversion", label: "Conversión", icon: RefreshCw },
+                      { id: "transferencia", label: "Transferencia", icon: ArrowRightLeft },
+                      { id: "gasto", label: "Gasto", icon: ArrowUpRight },
                     ] as const
                   ).map(({ id, label, icon: Icon }) => (
                     <button
@@ -128,15 +128,14 @@ export function CreateTreasuryMovementPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="effectiveDate" className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" /> Fecha y hora efectiva
+                <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <CalendarIcon className="h-3.5 w-3.5 text-petroleo" /> Fecha y hora efectiva
                 </Label>
-                <Input
-                  id="effectiveDate"
+                <DatePicker
                   value={effectiveDate}
-                  onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="text-xs sm:text-sm h-10"
-                  placeholder="28/07/2026 06:02 p. m."
+                  onChange={setEffectiveDate}
+                  placeholder="Seleccionar fecha efectiva"
+                  className="h-10 text-xs sm:text-sm bg-background border-input"
                 />
               </div>
             </div>
@@ -151,45 +150,41 @@ export function CreateTreasuryMovementPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-4 sm:p-6 pt-2 space-y-5">
-            {/* Selección de Cuentas */}
+            {/* Selección de Cuentas con Combobox / Select de shadcn */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {type !== "abono" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="sourceAccount" className="text-xs font-medium">
-                    Cuenta origen
-                  </Label>
-                  <select
-                    id="sourceAccount"
-                    value={sourceAccountId}
-                    onChange={(e) => setSourceAccountId(e.target.value)}
-                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-xs sm:text-sm focus:ring-1 focus:ring-petroleo"
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({acc.currency}) — Saldo: {acc.balance.toLocaleString("es-VE")}
-                      </option>
-                    ))}
-                  </select>
+                  <Label className="text-xs font-medium">Cuenta origen</Label>
+                  <Select value={sourceAccountId} onValueChange={setSourceAccountId}>
+                    <SelectTrigger className="h-10 text-xs sm:text-sm">
+                      <SelectValue placeholder="Seleccionar cuenta origen" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id}>
+                          {acc.name} ({acc.currency}) — Saldo: {acc.balance.toLocaleString("es-VE")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
 
               {type !== "gasto" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="destAccount" className="text-xs font-medium">
-                    Cuenta destino
-                  </Label>
-                  <select
-                    id="destAccount"
-                    value={destinationAccountId}
-                    onChange={(e) => setDestinationAccountId(e.target.value)}
-                    className="w-full h-10 rounded-md border border-input bg-background px-3 text-xs sm:text-sm focus:ring-1 focus:ring-petroleo"
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {acc.name} ({acc.currency})
-                      </option>
-                    ))}
-                  </select>
+                  <Label className="text-xs font-medium">Cuenta destino</Label>
+                  <Select value={destinationAccountId} onValueChange={setDestinationAccountId}>
+                    <SelectTrigger className="h-10 text-xs sm:text-sm">
+                      <SelectValue placeholder="Seleccionar cuenta destino" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((acc) => (
+                        <SelectItem key={acc.id} value={acc.id}>
+                          {acc.name} ({acc.currency}) — Saldo: {acc.balance.toLocaleString("es-VE")}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
             </div>
