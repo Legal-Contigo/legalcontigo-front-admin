@@ -623,6 +623,8 @@ export interface ApiAccount {
   bank_id: number | null;
   bank: string | null;
   description: string | null;
+  currency?: string | null;
+  balance?: number | string | null;
 }
 
 export interface ApiAccountDetail {
@@ -633,6 +635,8 @@ export interface ApiAccountDetail {
   bank_id: number | null;
   bank_name: string | null;
   description: string | null;
+  currency?: string | null;
+  balance?: number | string | null;
 }
 
 export interface CreateAccountRequest {
@@ -1041,4 +1045,80 @@ export interface ActivitiesListParams {
   type?: string;
   created_by?: number;
   created_at?: string;
+}
+
+// ─── Movements (Tesorería) ───────────────────────────────────────────────────
+export type ApiMovementType =
+  | "adjustment"
+  | "transfer"
+  | "conversion"
+  | "fee"
+  | "platform_reception"
+  | "income_payment";
+
+export interface ApiMovementDetailLine {
+  id: number;
+  movement_id: number;
+  account_id: number;
+  account?: ApiAccount | null;
+  type: "IN" | "OUT";
+  amount: number | string;
+  exchange_rate?: number | string | null;
+  fee_amount?: number | string | null;
+  tax_amount?: number | string | null;
+}
+
+export interface ApiMovement {
+  id: number;
+  type: ApiMovementType;
+  effective_at: string;
+  fee_amount?: number | string | null;
+  tax_amount?: number | string | null;
+  fee_type?: string | null;
+  description?: string | null;
+  reference?: string | null;
+  notes?: string | null;
+  movable_type?: string | null;
+  movable_id?: number | null;
+  created_at?: string;
+  updated_at?: string;
+  details?: ApiMovementDetailLine[];
+}
+
+export interface ApiMovementDetail extends ApiMovement {
+  details: ApiMovementDetailLine[];
+}
+
+export interface CreateMovementPayloadApi {
+  type: ApiMovementType;
+  effective_at: string;
+  description?: string | null;
+  reference?: string | null;
+  notes?: string | null;
+  fee_amount?: number;
+  tax_amount?: number;
+  fee_type?: string | null;
+
+  // Ajustes y Gastos (fee)
+  account_id?: number;
+  direction?: "IN" | "OUT";
+  amount?: number;
+
+  // Transferencias y Conversiones
+  origin_account_id?: number;
+  destination_account_id?: number;
+  operation_amount?: number;
+  credited_amount?: number;
+  exchange_rate?: number;
+
+  // Recepción de Plataforma (Abono)
+  origin_platform?: string;
+  received_amount?: number;
+  expected_amount?: number;
+}
+
+export interface MovementsParams extends PaginationParams {
+  search?: string;
+  type?: ApiMovementType;
+  effective_at?: string;
 }

@@ -141,6 +141,16 @@ export {
   deleteActivity,
 } from "./activities";
 
+// Movements (Tesorería)
+export {
+  getMovements,
+  getMovement,
+  createMovement,
+  updateMovement,
+  deleteMovement,
+} from "./movements";
+
 // Types
 export type * from "./types";
+
 

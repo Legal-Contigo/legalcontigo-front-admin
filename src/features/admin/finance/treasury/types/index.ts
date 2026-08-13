@@ -1,13 +1,13 @@
-export type TreasuryCurrency = "USD" | "USDT" | "VES";
+export type TreasuryCurrency = "USD" | "USDT" | "VES" | "EUR" | string;
 
-export type TreasuryAccountType = "WALLET" | "BANK" | "EXCHANGE" | "CAJA";
+export type TreasuryAccountType = "WALLET" | "BANK" | "EXCHANGE" | "CAJA" | string;
 
 export type TreasuryMovementType = "abono" | "conversion" | "transferencia" | "gasto";
 
 export interface TreasuryAccount {
-  id: string;
+  id: string | number;
   name: string;
-  typeLabel: string; // Ej: "WALLET · INTERNACIONAL"
+  typeLabel: string;
   currency: TreasuryCurrency;
   balance: number;
   status: "active" | "inactive";
@@ -15,36 +15,40 @@ export interface TreasuryAccount {
 }
 
 export interface TreasuryMovement {
-  id: string;
-  type: TreasuryMovementType;
-  effectiveDate: string; // ISO / String legible ej: "28/07/2026 06:02 p. m."
-  sourceAccountId?: string;
-  sourceAccountName?: string;
-  destinationAccountId?: string;
-  destinationAccountName?: string;
+  id: string | number;
+  type: TreasuryMovementType | string;
+  backendType?: string;
+  effectiveDate: string;
+  sourceAccountId?: string | number | null;
+  sourceAccountName?: string | null;
+  destinationAccountId?: string | number | null;
+  destinationAccountName?: string | null;
   operationAmount: number;
   operationCurrency: TreasuryCurrency;
-  creditedAmount?: number; // Para conversiones / transferencias
-  creditedCurrency?: TreasuryCurrency;
-  implicitRate?: number; // Calculado autom. (creditedAmount / operationAmount)
-  referenceRate?: number;
-  fee?: number;
-  tax?: number;
-  feeChargingMethod?: "sin_cargos" | "adicionales" | "descontados";
-  concept?: string;
-  reference?: string;
+  creditedAmount?: number | null;
+  creditedCurrency?: TreasuryCurrency | null;
+  implicitRate?: number | null;
+  referenceRate?: number | null;
+  fee?: number | null;
+  tax?: number | null;
+  feeChargingMethod?: "sin_cargos" | "adicionales" | "descontados" | string | null;
+  originPlatform?: string | null;
+  concept?: string | null;
+  reference?: string | null;
 }
 
 export interface CreateMovementPayload {
   type: TreasuryMovementType;
   effectiveDate: string;
-  sourceAccountId?: string;
-  destinationAccountId?: string;
+  sourceAccountId?: string | number;
+  destinationAccountId?: string | number;
   operationAmount: number;
   creditedAmount?: number;
+  exchangeRate?: number;
   referenceRate?: number;
   fee?: number;
   tax?: number;
+  originPlatform?: string;
   concept?: string;
   reference?: string;
 }
@@ -55,3 +59,4 @@ export interface CurrencyTotalSummary {
   totalBalance: number;
   accountsCount: number;
 }
+

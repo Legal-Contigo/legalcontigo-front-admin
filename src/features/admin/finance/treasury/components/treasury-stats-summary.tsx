@@ -11,17 +11,19 @@ interface TreasuryStatsSummaryProps {
 
 export function TreasuryStatsSummary({ accounts }: TreasuryStatsSummaryProps) {
   const totals = React.useMemo(() => {
-    const summary: Record<TreasuryCurrency, { total: number; count: number }> = {
-      USD: { total: 0, count: 0 },
+    const summary: Record<string, { total: number; count: number }> = {
       USDT: { total: 0, count: 0 },
+      USD: { total: 0, count: 0 },
       VES: { total: 0, count: 0 },
     };
 
     accounts.forEach((acc) => {
-      if (acc.currency in summary) {
-        summary[acc.currency].total += acc.balance;
-        summary[acc.currency].count += 1;
+      const curr = (acc.currency || "VES").toUpperCase();
+      if (!summary[curr]) {
+        summary[curr] = { total: 0, count: 0 };
       }
+      summary[curr].total += Number(acc.balance || 0);
+      summary[curr].count += 1;
     });
 
     return summary;

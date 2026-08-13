@@ -27,7 +27,20 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
 
   const filteredMovements = React.useMemo(() => {
     return movements.filter((m) => {
-      const matchesType = filterType === "all" || m.type === filterType;
+      let matchesType = filterType === "all";
+      if (!matchesType) {
+        const t = (m.type || m.backendType || "").toLowerCase();
+        if (filterType === "abono") {
+          matchesType = t === "abono" || t === "platform_reception" || t === "income_payment";
+        } else if (filterType === "gasto") {
+          matchesType = t === "gasto" || t === "fee";
+        } else if (filterType === "transferencia") {
+          matchesType = t === "transferencia" || t === "transfer";
+        } else if (filterType === "conversion") {
+          matchesType = t === "conversion";
+        }
+      }
+
       const term = search.toLowerCase().trim();
       if (!term) return matchesType;
 
@@ -41,9 +54,11 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
     });
   }, [movements, filterType, search]);
 
-  function renderTypeBadge(type: TreasuryMovementType) {
+  function renderTypeBadge(type: string) {
     switch (type) {
       case "abono":
+      case "platform_reception":
+      case "income_payment":
         return (
           <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 gap-1 text-xs">
             <ArrowDownLeft className="h-3 w-3" /> Abono
@@ -56,15 +71,23 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
           </Badge>
         );
       case "transferencia":
+      case "transfer":
         return (
           <Badge className="bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 border-blue-500/20 gap-1 text-xs">
             <ArrowRightLeft className="h-3 w-3" /> Transferencia
           </Badge>
         );
       case "gasto":
+      case "fee":
         return (
           <Badge className="bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border-rose-500/20 gap-1 text-xs">
             <ArrowUpRight className="h-3 w-3" /> Gasto
+          </Badge>
+        );
+      default:
+        return (
+          <Badge variant="outline" className="gap-1 text-xs">
+            {type}
           </Badge>
         );
     }

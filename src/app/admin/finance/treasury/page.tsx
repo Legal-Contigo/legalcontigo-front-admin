@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Landmark, Plus } from "lucide-react";
-
+import { Landmark, Plus, Loader2, RefreshCw } from "lucide-react";
 import Link from "next/link";
+
 import { Button } from "@/shared/components/ui/button";
 import {
   TreasuryStatsSummary,
@@ -19,9 +19,115 @@ import type {
   TreasuryMovement,
 } from "@/features/admin/finance/treasury/types";
 
+import { getAccounts, getMovements } from "@/shared/lib/api";
+import type { ApiAccount, ApiMovement } from "@/shared/lib/api";
+
 export default function AdminTreasuryPage() {
-  const [accounts] = React.useState<TreasuryAccount[]>(INITIAL_TREASURY_ACCOUNTS);
-  const [movements] = React.useState<TreasuryMovement[]>(INITIAL_TREASURY_MOVEMENTS);
+  const [accounts, setAccounts] = React.useState<TreasuryAccount[]>([]);
+  const [movements, setMovements] = React.useState<TreasuryMovement[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [refreshKey, setRefreshKey] = React.useState(0);
+
+  React.useEffect(() => {
+    let isCancelled = false;
+
+    async function loadTreasuryData() {
+      try {
+        const [accRes, movRes] = await Promise.all([
+          getAccounts().catch(() => null),
+          getMovements().catch(() => null),
+        ]);
+
+        if (isCancelled) return;
+
+        // Mapear cuentas
+        if (accRes && accRes.data && accRes.data.length > 0) {
+          const mappedAccounts: TreasuryAccount[] = accRes.data.map((acc: ApiAccount) => ({
+            id: String(acc.id),
+            name: acc.name,
+            typeLabel: acc.type === "banco" ? `BANCO ${acc.bank ? `· ${acc.bank}` : ""}` : "CAJA / WALLET",
+            currency: acc.currency || "VES",
+            balance: Number(acc.balance || 0),
+            status: "active",
+            reconciledStatus: "reconciled",
+          }));
+          setAccounts(mappedAccounts);
+        } else {
+          setAccounts(INITIAL_TREASURY_ACCOUNTS);
+        }
+
+        // Mapear movimientos
+        if (movRes && movRes.data && movRes.data.length > 0) {
+          const mappedMovements: TreasuryMovement[] = movRes.data.map((mov: ApiMovement) => {
+            let uiType: "abono" | "conversion" | "transferencia" | "gasto" = "abono";
+            if (mov.type === "fee") uiType = "gasto";
+            else if (mov.type === "transfer") uiType = "transferencia";
+            else if (mov.type === "conversion") uiType = "conversion";
+            else if (mov.type === "platform_reception" || mov.type === "adjustment") uiType = "abono";
+
+            const details = mov.details || [];
+            const outLine = details.find((d) => d.type === "OUT");
+            const inLine = details.find((d) => d.type === "IN");
+            const firstLine = details[0];
+
+            const opAmount = Number(
+              outLine?.amount || inLine?.amount || firstLine?.amount || mov.fee_amount || 0
+            );
+            const creditedAmount = inLine ? Number(inLine.amount) : undefined;
+
+            return {
+              id: mov.id,
+              type: uiType,
+              backendType: mov.type,
+              effectiveDate: mov.effective_at
+                ? new Date(mov.effective_at).toLocaleString("es-VE", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })
+                : "Sin fecha",
+              sourceAccountId: outLine?.account_id,
+              sourceAccountName: outLine?.account?.name,
+              destinationAccountId: inLine?.account_id,
+              destinationAccountName: inLine?.account?.name,
+              operationAmount: opAmount,
+              operationCurrency: outLine?.account?.currency || inLine?.account?.currency || "VES",
+              creditedAmount: creditedAmount,
+              creditedCurrency: inLine?.account?.currency,
+              implicitRate: outLine?.exchange_rate ? Number(outLine.exchange_rate) : undefined,
+              fee: mov.fee_amount ? Number(mov.fee_amount) : undefined,
+              tax: mov.tax_amount ? Number(mov.tax_amount) : undefined,
+              concept: mov.description || undefined,
+              reference: mov.reference || undefined,
+            };
+          });
+          setMovements(mappedMovements);
+        } else {
+          setMovements(INITIAL_TREASURY_MOVEMENTS);
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          console.error("Error cargando tesorería:", err);
+          setAccounts(INITIAL_TREASURY_ACCOUNTS);
+          setMovements(INITIAL_TREASURY_MOVEMENTS);
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadTreasuryData();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [refreshKey]);
+
+  function handleManualRefresh() {
+    setLoading(true);
+    setRefreshKey((k) => k + 1);
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -41,25 +147,46 @@ export default function AdminTreasuryPage() {
           </div>
         </div>
 
-        <Button
-          asChild
-          className="bg-petroleo hover:bg-petroleo/90 text-white font-medium text-xs sm:text-sm h-10 px-4 shadow-xs"
-        >
-          <Link href="/admin/finance/treasury/new">
-            <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo Movimiento
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleManualRefresh}
+            disabled={loading}
+            className="h-10 text-xs px-3 rounded-lg"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          </Button>
+
+          <Button
+            asChild
+            className="bg-petroleo hover:bg-petroleo/90 text-white font-medium text-xs sm:text-sm h-10 px-4 shadow-xs"
+          >
+            <Link href="/admin/finance/treasury/new">
+              <Plus className="mr-1.5 h-4 w-4" />
+              Nuevo Movimiento
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      {/* Resumen por Moneda */}
-      <TreasuryStatsSummary accounts={accounts} />
+      {loading ? (
+        <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
+          <Loader2 className="h-8 w-8 animate-spin text-petroleo" />
+          <p className="text-xs font-medium">Sincronizando cuentas y movimientos con el backend...</p>
+        </div>
+      ) : (
+        <>
+          {/* Resumen por Moneda */}
+          <TreasuryStatsSummary accounts={accounts} />
 
-      {/* Grid de Saldos por Cuenta */}
-      <TreasuryAccountCards accounts={accounts} />
+          {/* Grid de Saldos por Cuenta */}
+          <TreasuryAccountCards accounts={accounts} />
 
-      {/* Tabla/Lista de Movimientos Recientes */}
-      <TreasuryMovementsTable movements={movements} />
+          {/* Tabla/Lista de Movimientos Recientes */}
+          <TreasuryMovementsTable movements={movements} />
+        </>
+      )}
     </div>
   );
 }
