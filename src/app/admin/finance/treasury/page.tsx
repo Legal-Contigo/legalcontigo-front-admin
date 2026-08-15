@@ -147,20 +147,20 @@ export default function AdminTreasuryPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <Button
             variant="outline"
             size="sm"
             onClick={handleManualRefresh}
             disabled={loading}
-            className="h-10 text-xs px-3 rounded-lg"
+            className="h-10 text-xs px-3 rounded-lg shrink-0"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
 
           <Button
             asChild
-            className="bg-petroleo hover:bg-petroleo/90 text-white font-medium text-xs sm:text-sm h-10 px-4 shadow-xs"
+            className="flex-1 sm:flex-initial bg-petroleo hover:bg-petroleo/90 text-white font-medium text-xs sm:text-sm h-10 px-4 shadow-xs justify-center"
           >
             <Link href="/admin/finance/treasury/new">
               <Plus className="mr-1.5 h-4 w-4" />

@@ -156,9 +156,9 @@ export function ActivityFeed() {
                         </div>
 
                         {/* Selector de Vista: General vs Mis Actividades (Backend `created_by`) */}
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-                            <Tabs value={feedScope} onValueChange={(val) => setFeedScope(val as "all" | "mine")}>
-                                <TabsList className="h-8 p-0.5 bg-muted">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                            <Tabs value={feedScope} onValueChange={(val) => setFeedScope(val as "all" | "mine")} className="w-full sm:w-auto">
+                                <TabsList className="h-8 p-0.5 bg-muted w-full sm:w-auto grid grid-cols-2 sm:flex">
                                     <TabsTrigger value="all" className="text-xs h-7 px-2.5">
                                         <Globe className="mr-1 size-3" />
                                         General
@@ -171,20 +171,20 @@ export function ActivityFeed() {
                             </Tabs>
 
                             {/* Buscador de Texto (actividad) */}
-                            <div className="relative w-44 sm:w-56">
+                            <div className="relative w-full sm:w-56">
                                 <Search className="absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
                                 <Input
                                     placeholder="Buscar actividad..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="h-8 pl-8 text-xs bg-background"
+                                    className="h-8 pl-8 text-xs bg-background w-full"
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Fila secundaria de Filtros: Selector de Usuario (created_by) y Selector de Fecha (created_at) */}
-                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border/40">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-border/40">
                         {/* Combobox de Autor con Búsqueda Integrada (created_by) */}
                         {feedScope === "all" && (
                             <UserCombobox
@@ -195,13 +195,13 @@ export function ActivityFeed() {
                         )}
 
                         {/* Selector de Fecha (created_at) */}
-                        <div className="flex items-center gap-1">
-                            <div className="w-44">
+                        <div className="flex items-center gap-1 w-full sm:w-auto">
+                            <div className="w-full sm:w-44">
                                 <DatePicker
                                     value={selectedDate}
                                     onChange={setSelectedDate}
                                     placeholder="Filtrar por fecha..."
-                                    className="h-8 text-xs bg-background"
+                                    className="h-8 text-xs bg-background w-full"
                                 />
                             </div>
                             {selectedDate && (
@@ -209,7 +209,7 @@ export function ActivityFeed() {
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => setSelectedDate(undefined)}
-                                    className="size-8 text-muted-foreground hover:text-foreground"
+                                    className="size-8 text-muted-foreground hover:text-foreground shrink-0"
                                     title="Limpiar fecha"
                                 >
                                     <X className="size-3.5" />

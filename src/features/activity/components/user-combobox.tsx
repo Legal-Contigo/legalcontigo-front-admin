@@ -48,7 +48,7 @@ export function UserCombobox({
                     role="combobox"
                     aria-expanded={open}
                     disabled={disabled}
-                    className="h-8 w-52 justify-between bg-background text-xs font-normal"
+                    className="h-8 w-full sm:w-52 justify-between bg-background text-xs font-normal"
                 >
                     <div className="flex items-center gap-1.5 truncate">
                         <UserIcon className="size-3.5 shrink-0 text-muted-foreground" />

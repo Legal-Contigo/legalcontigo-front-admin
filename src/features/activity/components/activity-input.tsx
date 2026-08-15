@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { Badge } from "@/shared/components/ui/badge";
 import { ActivityCategory } from "../types";
-import { Send, PhoneCall, Users, FileText, Search, Sparkles, Package } from "lucide-react";
+import { Send, PhoneCall, Users, FileText, Sparkles, Package } from "lucide-react";
 
 interface ActivityInputProps {
     onSubmit: (description: string, category: ActivityCategory) => void;
@@ -50,9 +50,9 @@ export function ActivityInput({ onSubmit, isSubmitting = false }: ActivityInputP
                     className="resize-none border-none bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 placeholder:text-muted-foreground/70"
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/40 pt-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border/40 pt-3">
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="mr-1 text-xs font-medium text-muted-foreground">Categoría:</span>
+                        <span className="w-full sm:w-auto mr-1 text-xs font-medium text-muted-foreground">Categoría:</span>
                         {CATEGORIES.map((cat) => {
                             const Icon = cat.icon;
                             const isSelected = category === cat.value;
@@ -61,7 +61,7 @@ export function ActivityInput({ onSubmit, isSubmitting = false }: ActivityInputP
                                     key={cat.value}
                                     variant={isSelected ? "default" : "outline"}
                                     onClick={() => setCategory(cat.value)}
-                                    className={`cursor-pointer transition-colors ${
+                                    className={`cursor-pointer transition-colors text-xs py-1 px-2.5 ${
                                         isSelected
                                             ? "bg-petroleo hover:bg-petroleo/90 text-white"
                                             : "bg-background hover:bg-muted text-muted-foreground"
@@ -74,7 +74,7 @@ export function ActivityInput({ onSubmit, isSubmitting = false }: ActivityInputP
                         })}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
                         <span className="hidden text-[11px] text-muted-foreground sm:inline">
                             <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border">
                                 Ctrl + Enter
@@ -84,7 +84,7 @@ export function ActivityInput({ onSubmit, isSubmitting = false }: ActivityInputP
                             size="sm"
                             onClick={handleSubmit}
                             disabled={!description.trim() || isSubmitting}
-                            className="bg-petroleo text-white hover:bg-petroleo/90 shadow-sm"
+                            className="w-full sm:w-auto bg-petroleo text-white hover:bg-petroleo/90 shadow-sm"
                         >
                             <Send className="mr-1.5 size-3.5" />
                             Registrar

@@ -124,33 +124,35 @@ export function ActivityItem({ activity, onUpdate, onDelete }: ActivityItemProps
         .join("");
 
     return (
-        <div className="group relative flex gap-4 pb-6 last:pb-0">
+        <div className="group relative flex gap-2.5 sm:gap-4 pb-6 last:pb-0">
             {/* Timeline Vertical Line */}
-            <div className="absolute left-4 top-8 -bottom-2 w-0.5 bg-border/60 group-last:hidden" />
+            <div className="absolute left-3.5 sm:left-4 top-8 -bottom-2 w-0.5 bg-border/60 group-last:hidden" />
 
             {/* Timeline Icon Node */}
-            <div className={`relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full ${config.nodeClass}`}>
-                <CategoryIcon className="size-4" />
+            <div className={`relative z-10 flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-full ${config.nodeClass}`}>
+                <CategoryIcon className="size-3.5 sm:size-4" />
             </div>
 
             {/* Main Content Card */}
-            <div className="flex-1 rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-all hover:border-border">
+            <div className="flex-1 min-w-0 rounded-xl border border-border/60 bg-card p-3 sm:p-4 shadow-sm transition-all hover:border-border">
                 <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                        <Avatar className="size-7 border border-border/40">
+                    <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                        <Avatar className="size-7 border border-border/40 shrink-0">
                             <AvatarImage src={activity.author.avatarUrl} alt={activity.author.name} />
                             <AvatarFallback className="bg-petroleo/10 text-[11px] font-semibold text-petroleo">
                                 {initials}
                             </AvatarFallback>
                         </Avatar>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-foreground">{activity.author.name}</span>
-                                <Badge variant="outline" className={`text-[10px] px-1.5 py-0 font-medium ${config.badgeClass}`}>
+                        <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-semibold text-foreground truncate max-w-[120px] sm:max-w-none">
+                                    {activity.author.name}
+                                </span>
+                                <Badge variant="outline" className={`text-[10px] px-1.5 py-0 font-medium shrink-0 ${config.badgeClass}`}>
                                     {config.label}
                                 </Badge>
                             </div>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground truncate">
                                 {activity.author.role} • {formatRelativeTime(activity.createdAt)}
                             </p>
                         </div>
@@ -159,7 +161,7 @@ export function ActivityItem({ activity, onUpdate, onDelete }: ActivityItemProps
                     {!isEditing && (
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground">
+                                <Button variant="ghost" size="icon" className="size-7 text-muted-foreground hover:text-foreground shrink-0">
                                     <MoreVertical className="size-4" />
                                     <span className="sr-only">Opciones de actividad</span>
                                 </Button>
