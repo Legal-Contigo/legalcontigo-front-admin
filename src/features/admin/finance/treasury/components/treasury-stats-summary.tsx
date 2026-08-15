@@ -75,19 +75,19 @@ export function TreasuryStatsSummary({ accounts }: TreasuryStatsSummaryProps) {
           const data = totals[currency];
           return (
             <Card key={currency} className="border-border/60 shadow-xs">
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
+              <CardContent className="p-3.5 sm:p-4 flex items-center justify-between gap-2 min-w-0">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <p className="text-xs font-medium text-muted-foreground truncate">
                     Total {currency} ({label})
                   </p>
-                  <p className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  <p className="text-lg sm:text-2xl font-bold tracking-tight text-foreground truncate">
                     {data.total.toLocaleString("es-VE", {
                       minimumFractionDigits: 2,
                       maximumFractionDigits: 2,
                     })}{" "}
-                    <span className="text-xs font-semibold text-muted-foreground">{currency}</span>
+                    <span className="text-xs font-semibold text-muted-foreground ml-0.5">{currency}</span>
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[11px] text-muted-foreground truncate">
                     {data.count} {data.count === 1 ? "cuenta asociada" : "cuentas asociadas"}
                   </p>
                 </div>

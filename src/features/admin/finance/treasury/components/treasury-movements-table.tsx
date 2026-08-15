@@ -106,22 +106,22 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 sm:w-64">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar movimiento..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-8 text-xs sm:text-sm h-9"
+                className="pl-8 text-xs sm:text-sm h-9 w-full"
               />
             </div>
           </div>
         </div>
 
         {/* Chips de filtro por tipo */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2">
-          <span className="text-xs text-muted-foreground flex items-center gap-1 mr-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 overflow-x-auto no-scrollbar">
+          <span className="text-xs text-muted-foreground flex items-center gap-1 mr-1 shrink-0">
             <Filter className="h-3.5 w-3.5" /> Filtrar:
           </span>
           {(
@@ -138,7 +138,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
               variant={filterType === item.key ? "default" : "outline"}
               size="sm"
               onClick={() => setFilterType(item.key)}
-              className={`h-7 text-xs px-2.5 rounded-full ${
+              className={`h-7 text-xs px-2.5 rounded-full shrink-0 ${
                 filterType === item.key ? "bg-petroleo hover:bg-petroleo/90" : ""
               }`}
             >
@@ -167,7 +167,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                       {mov.effectiveDate}
                     </span>
                     {mov.reference && (
-                      <span className="text-[11px] font-mono bg-muted/60 text-muted-foreground px-1.5 py-0.5 rounded">
+                      <span className="text-[11px] font-mono bg-muted/60 text-muted-foreground px-1.5 py-0.5 rounded shrink-0">
                         Ref: {mov.reference}
                       </span>
                     )}
@@ -177,7 +177,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                     {mov.concept || "Movimiento de tesorería"}
                   </p>
 
-                  <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5">
+                  <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-1.5 break-words">
                     {mov.sourceAccountName && (
                       <span>Origen: <strong className="text-foreground">{mov.sourceAccountName}</strong></span>
                     )}
@@ -191,13 +191,15 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                 {/* Monto y Tasa */}
                 <div className="text-left sm:text-right shrink-0 space-y-0.5 border-t sm:border-t-0 pt-2 sm:pt-0 border-border/40">
                   {mov.type === "conversion" ? (
-                    <div>
-                      <p className="text-sm sm:text-base font-bold text-foreground">
-                        -{mov.operationAmount} {mov.operationCurrency} ➔ +{mov.creditedAmount} {mov.creditedCurrency}
-                      </p>
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center sm:justify-end gap-x-1.5 text-xs sm:text-base font-bold text-foreground">
+                        <span className="text-rose-600 dark:text-rose-400">-{mov.operationAmount.toLocaleString("es-VE")} {mov.operationCurrency}</span>
+                        <span className="text-muted-foreground font-normal">➔</span>
+                        <span className="text-emerald-600 dark:text-emerald-400">+{mov.creditedAmount?.toLocaleString("es-VE")} {mov.creditedCurrency}</span>
+                      </div>
                       {mov.implicitRate && (
-                        <p className="text-[11px] font-medium text-purple-600 dark:text-purple-400">
-                          Tasa implícita: 1 {mov.operationCurrency} = {mov.implicitRate.toLocaleString("es-VE")} {mov.creditedCurrency}
+                        <p className="text-[11px] font-medium text-purple-600 dark:text-purple-400 break-words">
+                          Tasa: 1 {mov.operationCurrency} = {mov.implicitRate.toLocaleString("es-VE")} {mov.creditedCurrency}
                         </p>
                       )}
                     </div>

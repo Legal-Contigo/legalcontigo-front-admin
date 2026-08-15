@@ -269,14 +269,14 @@ export function CreateTreasuryMovementPage() {
                       type="button"
                       key={id}
                       onClick={() => setType(id)}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-center gap-1 py-2 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                         type === id
                           ? "bg-petroleo text-white shadow-sm scale-[1.02]"
                           : "text-muted-foreground hover:text-foreground hover:bg-background/80"
                       }`}
                     >
-                      <Icon className="h-3.5 w-3.5" />
-                      <span>{label}</span>
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{label}</span>
                     </button>
                   ))}
                 </div>
@@ -415,12 +415,12 @@ export function CreateTreasuryMovementPage() {
                 {/* Card de Tasa Implícita en Conversión */}
                 {type === "conversion" && (
                   <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                       <span className="text-xs font-semibold text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
-                        <Calculator className="h-4 w-4 text-purple-600" /> Tasa implícita de cambio:
+                        <Calculator className="h-4 w-4 shrink-0 text-purple-600" /> Tasa implícita de cambio:
                       </span>
                       {implicitRate !== null && (
-                        <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-md self-start sm:self-auto break-all">
                           1 {sourceCurrency} = {implicitRate.toLocaleString("es-VE", { maximumFractionDigits: 4 })} {destinationCurrency}
                         </span>
                       )}

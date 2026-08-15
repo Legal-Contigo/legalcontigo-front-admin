@@ -34,28 +34,28 @@ export function TreasuryAccountCards({ accounts }: TreasuryAccountCardsProps) {
           >
             <CardContent className="p-4 sm:p-5 flex flex-col justify-between h-full space-y-4">
               {/* Header de tarjeta: Etiqueta de tipo y Estado */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase truncate">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase truncate flex-1 min-w-0">
                   {account.typeLabel}
                 </span>
                 <Badge
                   variant="secondary"
-                  className="bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border-none text-[10px] px-2 py-0.5 font-medium"
+                  className="bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400 border-none text-[10px] px-2 py-0.5 font-medium shrink-0"
                 >
                   Activa
                 </Badge>
               </div>
 
               {/* Nombre de Cuenta */}
-              <div>
-                <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight group-hover:text-petroleo transition-colors">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight group-hover:text-petroleo transition-colors truncate">
                   {account.name}
                 </h3>
               </div>
 
               {/* Balance y Conciliación */}
-              <div className="pt-2 border-t border-border/40 flex flex-col space-y-2">
-                <p className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              <div className="pt-2 border-t border-border/40 flex flex-col space-y-2 min-w-0">
+                <p className="text-xl sm:text-3xl font-extrabold text-foreground tracking-tight truncate">
                   {account.balance.toLocaleString("es-VE", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
