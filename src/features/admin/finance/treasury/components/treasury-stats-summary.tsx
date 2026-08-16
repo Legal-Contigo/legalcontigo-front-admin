@@ -4,30 +4,43 @@ import * as React from "react";
 import { Info, DollarSign, Coins, Banknote } from "lucide-react";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import type { TreasuryAccount, TreasuryCurrency } from "../types";
+import type { ApiTreasuryTotals } from "@/shared/lib/api";
 
 interface TreasuryStatsSummaryProps {
   accounts: TreasuryAccount[];
+  apiTotals?: ApiTreasuryTotals;
 }
 
-export function TreasuryStatsSummary({ accounts }: TreasuryStatsSummaryProps) {
+export function TreasuryStatsSummary({ accounts, apiTotals }: TreasuryStatsSummaryProps) {
   const totals = React.useMemo(() => {
     const summary: Record<string, { total: number; count: number }> = {
-      USDT: { total: 0, count: 0 },
-      USD: { total: 0, count: 0 },
-      VES: { total: 0, count: 0 },
+      USDT: {
+        total: apiTotals?.usdt?.total_balance ?? 0,
+        count: apiTotals?.usdt?.accounts_count ?? 0,
+      },
+      USD: {
+        total: apiTotals?.usd?.total_balance ?? 0,
+        count: apiTotals?.usd?.accounts_count ?? 0,
+      },
+      VES: {
+        total: apiTotals?.ves?.total_balance ?? 0,
+        count: apiTotals?.ves?.accounts_count ?? 0,
+      },
     };
 
-    accounts.forEach((acc) => {
-      const curr = (acc.currency || "VES").toUpperCase();
-      if (!summary[curr]) {
-        summary[curr] = { total: 0, count: 0 };
-      }
-      summary[curr].total += Number(acc.balance || 0);
-      summary[curr].count += 1;
-    });
+    if (!apiTotals) {
+      accounts.forEach((acc) => {
+        const curr = (acc.currency || "VES").toUpperCase();
+        if (!summary[curr]) {
+          summary[curr] = { total: 0, count: 0 };
+        }
+        summary[curr].total += Number(acc.balance || 0);
+        summary[curr].count += 1;
+      });
+    }
 
     return summary;
-  }, [accounts]);
+  }, [accounts, apiTotals]);
 
   const currencyConfigs: Array<{
     currency: TreasuryCurrency;

@@ -7,6 +7,7 @@ import type {
   AccountsParams,
   CreateAccountRequest,
   UpdateAccountRequest,
+  ApiTreasuryStatsResponse,
 } from "./types";
 
 export async function getAccounts(
@@ -16,6 +17,10 @@ export async function getAccounts(
     "/accounts",
     params as Record<string, unknown>,
   );
+}
+
+export async function getTreasuryStats(): Promise<ApiTreasuryStatsResponse> {
+  return apiClient.get<ApiTreasuryStatsResponse>("/treasury/stats");
 }
 
 export async function getAccount(

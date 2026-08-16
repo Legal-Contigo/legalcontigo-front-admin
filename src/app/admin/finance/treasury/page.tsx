@@ -19,12 +19,19 @@ import type {
   TreasuryMovement,
 } from "@/features/admin/finance/treasury/types";
 
-import { getAccounts, getMovements } from "@/shared/lib/api";
-import type { ApiAccount, ApiMovement } from "@/shared/lib/api";
+import { getAccounts, getTreasuryStats, getMovements } from "@/shared/lib/api";
+import type {
+  ApiAccount,
+  ApiMovement,
+  ApiTreasuryTotals,
+  ApiAccountStatsDetail,
+} from "@/shared/lib/api";
 
 export default function AdminTreasuryPage() {
   const [accounts, setAccounts] = React.useState<TreasuryAccount[]>([]);
   const [movements, setMovements] = React.useState<TreasuryMovement[]>([]);
+  const [apiTotals, setApiTotals] = React.useState<ApiTreasuryTotals | undefined>(undefined);
+  const [registeredCount, setRegisteredCount] = React.useState<number | undefined>(undefined);
   const [loading, setLoading] = React.useState(true);
   const [refreshKey, setRefreshKey] = React.useState(0);
 
@@ -33,30 +40,52 @@ export default function AdminTreasuryPage() {
 
     async function loadTreasuryData() {
       try {
-        const [accRes, movRes] = await Promise.all([
+        const [statsRes, accRes, movRes] = await Promise.all([
+          getTreasuryStats().catch(() => null),
           getAccounts().catch(() => null),
           getMovements().catch(() => null),
         ]);
 
         if (isCancelled) return;
 
-        // Mapear cuentas
-        if (accRes && accRes.data && accRes.data.length > 0) {
+        // 1. Mapear estadísticas del nuevo endpoint /api/v1/treasury/stats si está disponible
+        if (statsRes && statsRes.data) {
+          setApiTotals(statsRes.data.totals);
+          setRegisteredCount(statsRes.data.accounts_registered_count);
+
+          if (statsRes.data.accounts && statsRes.data.accounts.length > 0) {
+            const mappedAccounts: TreasuryAccount[] = statsRes.data.accounts.map((acc: ApiAccountStatsDetail) => ({
+              id: String(acc.id),
+              name: acc.name,
+              type: acc.type,
+              bankName: acc.bank_name,
+              typeLabel: acc.type === "banco" ? `BANCO ${acc.bank_name ? `· ${acc.bank_name}` : ""}` : acc.type.toUpperCase(),
+              currency: acc.currency || "VES",
+              balance: Number(acc.balance || 0),
+              status: acc.status || "Activa",
+              isReconciled: acc.is_reconciled,
+              reconciledStatus: acc.is_reconciled ? "reconciled" : "unreconciled",
+            }));
+            setAccounts(mappedAccounts);
+          }
+        } else if (accRes && accRes.data && accRes.data.length > 0) {
+          // Fallback a /api/v1/accounts
           const mappedAccounts: TreasuryAccount[] = accRes.data.map((acc: ApiAccount) => ({
             id: String(acc.id),
             name: acc.name,
             typeLabel: acc.type === "banco" ? `BANCO ${acc.bank ? `· ${acc.bank}` : ""}` : "CAJA / WALLET",
             currency: acc.currency || "VES",
             balance: Number(acc.balance || 0),
-            status: "active",
+            status: "Activa",
             reconciledStatus: "reconciled",
+            isReconciled: true,
           }));
           setAccounts(mappedAccounts);
         } else {
           setAccounts(INITIAL_TREASURY_ACCOUNTS);
         }
 
-        // Mapear movimientos
+        // 2. Mapear movimientos
         if (movRes && movRes.data && movRes.data.length > 0) {
           const mappedMovements: TreasuryMovement[] = movRes.data.map((mov: ApiMovement) => {
             let uiType: "abono" | "conversion" | "transferencia" | "gasto" = "abono";
@@ -183,11 +212,11 @@ export default function AdminTreasuryPage() {
         </div>
       ) : (
         <>
-          {/* Resumen por Moneda */}
-          <TreasuryStatsSummary accounts={accounts} />
+          {/* Resumen por Moneda (alimentado desde apiTotals o cuentas) */}
+          <TreasuryStatsSummary accounts={accounts} apiTotals={apiTotals} />
 
           {/* Grid de Saldos por Cuenta */}
-          <TreasuryAccountCards accounts={accounts} />
+          <TreasuryAccountCards accounts={accounts} accountsRegisteredCount={registeredCount} />
 
           {/* Tabla/Lista de Movimientos Recientes */}
           <TreasuryMovementsTable movements={movements} />

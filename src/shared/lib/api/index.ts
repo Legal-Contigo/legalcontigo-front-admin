@@ -85,7 +85,7 @@ export { getCodePhones } from "./code-phone";
 export { getBanks, getBank, createBank, updateBank, deleteBank } from "./banks";
 
 // Accounts
-export { getAccounts, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
+export { getAccounts, getTreasuryStats, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
 
 // Payments
 export {

@@ -8,10 +8,13 @@ export interface TreasuryAccount {
   id: string | number;
   name: string;
   typeLabel: string;
+  type?: string;
+  bankName?: string | null;
   currency: TreasuryCurrency;
   balance: number;
-  status: "active" | "inactive";
-  reconciledStatus: "reconciled" | "unreconciled";
+  status: "active" | "inactive" | "Activa" | string;
+  reconciledStatus?: "reconciled" | "unreconciled";
+  isReconciled?: boolean;
 }
 
 export interface TreasuryMovement {
