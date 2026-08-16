@@ -71,24 +71,26 @@ export default function AdminTreasuryPage() {
             const firstLine = details[0];
 
             const opAmount = Number(
-              outLine?.amount || inLine?.amount || firstLine?.amount || mov.fee_amount || 0
+              mov.amount ?? outLine?.amount ?? inLine?.amount ?? firstLine?.amount ?? mov.fee_amount ?? 0
             );
             const creditedAmount = inLine ? Number(inLine.amount) : undefined;
+            const primaryAccountName = mov.account_name || outLine?.account?.name || inLine?.account?.name || undefined;
 
             return {
               id: mov.id,
               type: uiType,
               backendType: mov.type,
               effectiveDate: mov.effective_at
-                ? new Date(mov.effective_at).toLocaleString("es-VE", {
+                ? new Date(mov.effective_at.replace(" ", "T")).toLocaleString("es-VE", {
                     dateStyle: "short",
                     timeStyle: "short",
                   })
                 : "Sin fecha",
               sourceAccountId: outLine?.account_id,
-              sourceAccountName: outLine?.account?.name,
+              sourceAccountName: outLine?.account?.name || primaryAccountName,
               destinationAccountId: inLine?.account_id,
-              destinationAccountName: inLine?.account?.name,
+              destinationAccountName: inLine?.account?.name || primaryAccountName,
+              accountName: primaryAccountName,
               operationAmount: opAmount,
               operationCurrency: outLine?.account?.currency || inLine?.account?.currency || "VES",
               creditedAmount: creditedAmount,
@@ -98,6 +100,10 @@ export default function AdminTreasuryPage() {
               tax: mov.tax_amount ? Number(mov.tax_amount) : undefined,
               concept: mov.description || undefined,
               reference: mov.reference || undefined,
+              movableType: mov.movable_type || undefined,
+              movableId: mov.movable_id || undefined,
+              movable: mov.movable || undefined,
+              createdAt: mov.created_at || undefined,
             };
           });
           setMovements(mappedMovements);

@@ -23,6 +23,7 @@ export interface TreasuryMovement {
   sourceAccountName?: string | null;
   destinationAccountId?: string | number | null;
   destinationAccountName?: string | null;
+  accountName?: string | null;
   operationAmount: number;
   operationCurrency: TreasuryCurrency;
   creditedAmount?: number | null;
@@ -35,6 +36,10 @@ export interface TreasuryMovement {
   originPlatform?: string | null;
   concept?: string | null;
   reference?: string | null;
+  movableType?: string | null;
+  movableId?: number | null;
+  movable?: Record<string, unknown> | null;
+  createdAt?: string | null;
 }
 
 export interface CreateMovementPayload {
