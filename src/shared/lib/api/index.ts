@@ -87,6 +87,9 @@ export { getBanks, getBank, createBank, updateBank, deleteBank } from "./banks";
 // Accounts
 export { getAccounts, getTreasuryStats, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
 
+// USDT Rate
+export { getUsdtToday } from "./usdts";
+
 // Payments
 export {
   getPayments,

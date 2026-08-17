@@ -30,7 +30,7 @@ import {
 } from "@/shared/components/ui/select";
 import { DatePicker } from "@/shared/components/ui/date-picker";
 
-import { getAccounts, createMovement } from "@/shared/lib/api";
+import { getAccounts, getUsdtToday, createMovement } from "@/shared/lib/api";
 import type { ApiAccount, CreateMovementPayloadApi } from "@/shared/lib/api";
 import type { TreasuryMovementType } from "../types";
 
@@ -38,6 +38,7 @@ export function CreateTreasuryMovementPage() {
   const router = useRouter();
 
   const [accounts, setAccounts] = React.useState<ApiAccount[]>([]);
+  const [usdtRate, setUsdtRate] = React.useState<number | null>(null);
   const [loadingAccounts, setLoadingAccounts] = React.useState(true);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
@@ -53,20 +54,30 @@ export function CreateTreasuryMovementPage() {
   const [reference, setReference] = React.useState<string>("");
   const [effectiveDate, setEffectiveDate] = React.useState<Date | undefined>(() => new Date());
 
-  // Cargar cuentas reales del backend
+  // Cargar cuentas reales y tasa USDT del backend
   React.useEffect(() => {
     async function loadAccounts() {
       try {
         setLoadingAccounts(true);
-        const res = await getAccounts();
-        const list = res.data || [];
-        setAccounts(list);
-        if (list.length > 0) {
-          setSourceAccountId(String(list[0].id));
-          if (list.length > 1) {
-            setDestinationAccountId(String(list[1].id));
-          } else {
-            setDestinationAccountId(String(list[0].id));
+        const [res, usdtRes] = await Promise.all([
+          getAccounts().catch(() => null),
+          getUsdtToday().catch(() => null),
+        ]);
+
+        if (usdtRes?.data?.value) {
+          setUsdtRate(Number(usdtRes.data.value));
+        }
+
+        if (res && res.data) {
+          const list = res.data || [];
+          setAccounts(list);
+          if (list.length > 0) {
+            setSourceAccountId(String(list[0].id));
+            if (list.length > 1) {
+              setDestinationAccountId(String(list[1].id));
+            } else {
+              setDestinationAccountId(String(list[0].id));
+            }
           }
         }
       } catch (err) {
@@ -250,6 +261,17 @@ export function CreateTreasuryMovementPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {usdtRate && (
+                <div className="flex items-center justify-between p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs">
+                  <span className="text-purple-700 dark:text-purple-300 font-medium flex items-center gap-1.5">
+                    <RefreshCw className="h-3.5 w-3.5" /> Tasa USDT Oficial de hoy (Cotizave):
+                  </span>
+                  <span className="font-extrabold text-purple-900 dark:text-purple-200 font-mono text-sm">
+                    1 USDT = {usdtRate.toLocaleString("es-VE", { minimumFractionDigits: 2 })} VES
+                  </span>
+                </div>
+              )}
+
               {/* Sección 1: Selector de Tipo y Fecha */}
               <div className="space-y-3">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">

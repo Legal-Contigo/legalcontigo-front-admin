@@ -402,6 +402,11 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                           <span className={`font-extrabold text-sm ${detail.type === "IN" ? "text-emerald-600" : "text-rose-600"}`}>
                             {detail.type === "IN" ? "+" : "-"}{Number(detail.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} {detail.account?.currency || "VES"}
                           </span>
+                          {detail.currency_amount && (
+                            <span className="text-[11px] text-blue-600 dark:text-blue-400 block font-medium">
+                              Monto Divisa: {Number(detail.currency_amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })}
+                            </span>
+                          )}
                           {detail.exchange_rate && (
                             <span className="text-[11px] text-purple-600 dark:text-purple-400 block font-medium">
                               Tasa: {Number(detail.exchange_rate).toLocaleString("es-VE")}

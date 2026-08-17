@@ -1063,6 +1063,7 @@ export interface ApiMovementDetailLine {
   account?: ApiAccount | null;
   type: "IN" | "OUT";
   amount: number | string;
+  currency_amount?: number | string | null;
   exchange_rate?: number | string | null;
   fee_amount?: number | string | null;
   tax_amount?: number | string | null;
@@ -1160,4 +1161,16 @@ export interface ApiTreasuryStatsData {
 export interface ApiTreasuryStatsResponse {
   data: ApiTreasuryStatsData;
   message: string;
+}
+
+// ─── USDT Rate (/api/v1/usdts/today) ──────────────────────────────────────────
+export interface ApiUsdtRate {
+  id: number;
+  value: number;
+  last_modified: string;
+}
+
+export interface ApiUsdtRateResponse {
+  data: ApiUsdtRate;
+  message?: string;
 }
