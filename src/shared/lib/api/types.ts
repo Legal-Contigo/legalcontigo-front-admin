@@ -623,6 +623,10 @@ export interface ApiAccount {
   bank_id: number | null;
   bank: string | null;
   description: string | null;
+  currency_id?: number | null;
+  currency_code?: string | null;
+  symbol?: string | null;
+  parent_id?: number | null;
   currency?: string | null;
   balance?: number | string | null;
 }
@@ -635,6 +639,10 @@ export interface ApiAccountDetail {
   bank_id: number | null;
   bank_name: string | null;
   description: string | null;
+  currency_id?: number | null;
+  currency_code?: string | null;
+  symbol?: string | null;
+  parent_id?: number | null;
   currency?: string | null;
   balance?: number | string | null;
 }
@@ -644,6 +652,7 @@ export interface CreateAccountRequest {
   type: AccountType;
   nro_account?: string | null;
   bank_id?: number | null;
+  currency_id?: number | null;
   description?: string | null;
 }
 
@@ -652,6 +661,7 @@ export interface UpdateAccountRequest {
   type?: AccountType;
   nro_account?: string | null;
   bank_id?: number | null;
+  currency_id?: number | null;
   description?: string | null;
 }
 

@@ -46,10 +46,6 @@ export default function AdminAccountsPage() {
   const pageCount = Array.isArray(data) ? 1 : data?.last_page ?? 1;
   const paginationLinks = Array.isArray(data) ? undefined : data?.links;
 
-  React.useEffect(() => {
-    setPage(1);
-  }, [search]);
-
   const columns = React.useMemo(
     () =>
       getAccountColumns({
@@ -61,6 +57,11 @@ export default function AdminAccountsPage() {
       }),
     [],
   );
+
+  function handleSearchChange(val: string) {
+    setSearch(val);
+    setPage(1);
+  }
 
   function handleSubmit(values: CreateAccountRequest) {
     const payload: CreateAccountRequest = {
@@ -135,7 +136,7 @@ export default function AdminAccountsPage() {
         isLoading={isLoading}
         searchPlaceholder="Buscar cuenta..."
         searchValue={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         pageCount={pageCount}
         currentPage={page}
         paginationLinks={paginationLinks}
@@ -170,6 +171,7 @@ export default function AdminAccountsPage() {
                 type: editTarget.type as "caja" | "banco",
                 nro_account: editTarget.nro_account ?? "",
                 bank_id: editTarget.bank_id ?? null,
+                currency_id: editTarget.currency_id ?? null,
                 description: editTarget.description ?? null,
               }
             : null

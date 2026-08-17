@@ -59,6 +59,25 @@ export function getAccountColumns({
       cell: ({ row }) => row.original.bank ?? "\u2014",
     },
     {
+      accessorKey: "currency",
+      header: "Moneda",
+      cell: ({ row }) => {
+        const rawCurr = row.original.currency;
+        const curr = typeof rawCurr === "string" && rawCurr.trim() !== ""
+          ? rawCurr
+          : row.original.currency_id === 3
+          ? "USDT"
+          : row.original.currency_id === 2
+          ? "USD"
+          : "VES";
+        return (
+          <Badge variant="outline" className="font-semibold text-petroleo bg-petroleo/5 border-petroleo/20">
+            {curr}
+          </Badge>
+        );
+      },
+    },
+    {
       accessorKey: "description",
       header: "Descripción",
       cell: ({ row }) => row.original.description ?? "\u2014",

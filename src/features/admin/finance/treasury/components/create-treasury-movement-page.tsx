@@ -90,12 +90,20 @@ export function CreateTreasuryMovementPage() {
     loadAccounts();
   }, []);
 
+  const getAccountCurrency = React.useCallback((acc?: ApiAccount | null): string => {
+    if (!acc) return "VES";
+    if (acc.currency_code) return acc.currency_code;
+    if (typeof acc.currency === "string" && acc.currency.trim()) return acc.currency;
+    if (acc.currency_id === 3) return "USDT";
+    if (acc.currency_id === 2) return "USD";
+    return "VES";
+  }, []);
+
   const sourceAccount = accounts.find((a) => String(a.id) === sourceAccountId);
   const destinationAccount = accounts.find((a) => String(a.id) === destinationAccountId);
 
-  // Obtener moneda legible (VES, USD, etc.)
-  const sourceCurrency = sourceAccount?.currency || "VES";
-  const destinationCurrency = destinationAccount?.currency || "VES";
+  const sourceCurrency = getAccountCurrency(sourceAccount);
+  const destinationCurrency = getAccountCurrency(destinationAccount);
 
   // Tasa implícita en tiempo real para conversiones
   const implicitRate = React.useMemo(() => {
@@ -386,16 +394,21 @@ export function CreateTreasuryMovementPage() {
                         ? `Monto del gasto (${sourceCurrency})`
                         : `Monto de operación (${sourceCurrency})`}
                     </Label>
-                    <Input
-                      id="operationAmount"
-                      type="number"
-                      step="any"
-                      required
-                      placeholder="0.00"
-                      value={operationAmount}
-                      onChange={(e) => setOperationAmount(e.target.value)}
-                      className="text-sm font-bold h-10 rounded-lg"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="operationAmount"
+                        type="number"
+                        step="any"
+                        required
+                        placeholder="0.00"
+                        value={operationAmount}
+                        onChange={(e) => setOperationAmount(e.target.value)}
+                        className="text-sm font-bold h-10 rounded-lg pr-16"
+                      />
+                      <span className="absolute right-2 top-2 text-[11px] font-extrabold text-petroleo bg-petroleo/10 px-2 py-0.5 rounded pointer-events-none">
+                        {type === "abono" ? destinationCurrency : sourceCurrency}
+                      </span>
+                    </div>
                   </div>
 
                   {(type === "conversion" || type === "transferencia") && (
@@ -403,15 +416,20 @@ export function CreateTreasuryMovementPage() {
                       <Label htmlFor="creditedAmount" className="text-xs font-medium">
                         Monto acreditado ({destinationCurrency})
                       </Label>
-                      <Input
-                        id="creditedAmount"
-                        type="number"
-                        step="any"
-                        placeholder={type === "transferencia" ? operationAmount || "0.00" : "0.00"}
-                        value={creditedAmount}
-                        onChange={(e) => setCreditedAmount(e.target.value)}
-                        className="text-sm font-bold h-10 rounded-lg"
-                      />
+                      <div className="relative">
+                        <Input
+                          id="creditedAmount"
+                          type="number"
+                          step="any"
+                          placeholder={type === "transferencia" ? operationAmount || "0.00" : "0.00"}
+                          value={creditedAmount}
+                          onChange={(e) => setCreditedAmount(e.target.value)}
+                          className="text-sm font-bold h-10 rounded-lg pr-16"
+                        />
+                        <span className="absolute right-2 top-2 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded pointer-events-none">
+                          {destinationCurrency}
+                        </span>
+                      </div>
                     </div>
                   )}
 
@@ -421,15 +439,20 @@ export function CreateTreasuryMovementPage() {
                       <Label htmlFor="gastoFee" className="text-xs font-medium">
                         Comisión bancaria / operadora ({sourceCurrency})
                       </Label>
-                      <Input
-                        id="gastoFee"
-                        type="number"
-                        step="any"
-                        placeholder="0.00"
-                        value={fee}
-                        onChange={(e) => setFee(e.target.value)}
-                        className="text-sm h-10 rounded-lg"
-                      />
+                      <div className="relative">
+                        <Input
+                          id="gastoFee"
+                          type="number"
+                          step="any"
+                          placeholder="0.00"
+                          value={fee}
+                          onChange={(e) => setFee(e.target.value)}
+                          className="text-sm font-bold h-10 rounded-lg pr-16"
+                        />
+                        <span className="absolute right-2 top-2 text-[11px] font-extrabold text-rose-700 dark:text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded pointer-events-none">
+                          {sourceCurrency}
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>

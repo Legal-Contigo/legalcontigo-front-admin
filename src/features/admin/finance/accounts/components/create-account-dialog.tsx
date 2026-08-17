@@ -39,6 +39,7 @@ const accountFormSchema = z.object({
   type: z.enum(["caja", "banco"], { message: "Seleccione un tipo" }),
   nro_account: z.string().optional(),
   bank_id: z.number().nullable().optional(),
+  currency_id: z.number().nullable().optional(),
   description: z.string().optional(),
 }).superRefine((value, ctx) => {
   if (value.type === "banco" && !value.nro_account?.trim()) {
@@ -63,6 +64,7 @@ interface CreateAccountDialogProps {
     type: "caja" | "banco";
     nro_account: string;
     bank_id?: number | null;
+    currency_id?: number | null;
     description?: string | null;
   } | null;
 }
@@ -80,7 +82,7 @@ export function CreateAccountDialog({
 
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: { name: "", type: "banco", nro_account: "", bank_id: undefined, description: "" },
+    defaultValues: { name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, description: "" },
   });
   const selectedType = useWatch({ control: form.control, name: "type" }) ?? "banco";
 
@@ -91,10 +93,11 @@ export function CreateAccountDialog({
         type: editData.type,
         nro_account: editData.nro_account,
         bank_id: editData.bank_id ?? undefined,
+        currency_id: editData.currency_id ?? 1,
         description: editData.description ?? "",
       });
     } else if (!open) {
-      form.reset({ name: "", type: "banco", nro_account: "", bank_id: undefined, description: "" });
+      form.reset({ name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, description: "" });
     }
   }, [open, editData, form]);
 
@@ -132,7 +135,7 @@ export function CreateAccountDialog({
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <FormField
                   control={form.control}
                   name="type"
@@ -148,6 +151,31 @@ export function CreateAccountDialog({
                         <SelectContent>
                           <SelectItem value="banco">Banco</SelectItem>
                           <SelectItem value="caja">Caja</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="currency_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Moneda *</FormLabel>
+                      <Select
+                        onValueChange={(val) => field.onChange(val ? Number(val) : 1)}
+                        value={field.value?.toString() ?? "1"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Moneda" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="1">Bs. (VES)</SelectItem>
+                          <SelectItem value="2">$ (USD)</SelectItem>
+                          <SelectItem value="3">USDT (Cripto)</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
