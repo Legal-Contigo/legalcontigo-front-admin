@@ -19,7 +19,7 @@ import type {
   TreasuryMovement,
 } from "@/features/admin/finance/treasury/types";
 
-import { getAccounts, getTreasuryStats, getMovements } from "@/shared/lib/api";
+import { getAccounts, getTreasuryStats, getMovements, getAccountCurrencyCode } from "@/shared/lib/api";
 import type {
   ApiAccount,
   ApiMovement,
@@ -60,7 +60,7 @@ export default function AdminTreasuryPage() {
               type: acc.type,
               bankName: acc.bank_name,
               typeLabel: acc.type === "banco" ? `BANCO ${acc.bank_name ? `· ${acc.bank_name}` : ""}` : acc.type.toUpperCase(),
-              currency: acc.currency || "VES",
+              currency: getAccountCurrencyCode(acc),
               balance: Number(acc.balance || 0),
               status: acc.status || "Activa",
               isReconciled: acc.is_reconciled,
@@ -74,7 +74,7 @@ export default function AdminTreasuryPage() {
             id: String(acc.id),
             name: acc.name,
             typeLabel: acc.type === "banco" ? `BANCO ${acc.bank ? `· ${acc.bank}` : ""}` : "CAJA / WALLET",
-            currency: acc.currency || "VES",
+            currency: getAccountCurrencyCode(acc),
             balance: Number(acc.balance || 0),
             status: "Activa",
             reconciledStatus: "reconciled",

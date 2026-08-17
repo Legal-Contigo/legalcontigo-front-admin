@@ -36,6 +36,7 @@ import { DatePicker } from "@/shared/components/ui/date-picker";
 import { Loader2 } from "lucide-react";
 import { useAccountsList } from "@/shared/hooks/use-accounts";
 import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
+import { getAccountCurrencyCode } from "@/shared/lib/api";
 
 const paymentFormSchema = z.object({
   amount: z.number().positive("Monto debe ser positivo"),
@@ -177,7 +178,7 @@ export function CreatePaymentDialog({
                       <SelectContent>
                         {accounts.map((a) => (
                           <SelectItem key={a.id} value={String(a.id)}>
-                            {a.name}
+                            {a.name} ({getAccountCurrencyCode(a)})
                           </SelectItem>
                         ))}
                       </SelectContent>

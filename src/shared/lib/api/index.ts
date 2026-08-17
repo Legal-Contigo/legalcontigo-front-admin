@@ -85,7 +85,15 @@ export { getCodePhones } from "./code-phone";
 export { getBanks, getBank, createBank, updateBank, deleteBank } from "./banks";
 
 // Accounts
-export { getAccounts, getTreasuryStats, getAccount, createAccount, updateAccount, deleteAccount } from "./accounts";
+export {
+  getAccounts,
+  getTreasuryStats,
+  getAccount,
+  createAccount,
+  updateAccount,
+  deleteAccount,
+  getAccountCurrencyCode,
+} from "./accounts";
 
 // USDT Rate
 export { getUsdtToday } from "./usdts";

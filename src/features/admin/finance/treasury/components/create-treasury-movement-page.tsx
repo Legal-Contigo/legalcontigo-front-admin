@@ -31,7 +31,7 @@ import {
 import { DatePicker } from "@/shared/components/ui/date-picker";
 
 import { getAccounts, getUsdtToday, createMovement } from "@/shared/lib/api";
-import type { ApiAccount, CreateMovementPayloadApi } from "@/shared/lib/api";
+import { getAccountCurrencyCode, type ApiAccount, type CreateMovementPayloadApi } from "@/shared/lib/api";
 import type { TreasuryMovementType } from "../types";
 
 export function CreateTreasuryMovementPage() {
@@ -91,12 +91,7 @@ export function CreateTreasuryMovementPage() {
   }, []);
 
   const getAccountCurrency = React.useCallback((acc?: ApiAccount | null): string => {
-    if (!acc) return "VES";
-    if (acc.currency_code) return acc.currency_code;
-    if (typeof acc.currency === "string" && acc.currency.trim()) return acc.currency;
-    if (acc.currency_id === 3) return "USDT";
-    if (acc.currency_id === 2) return "USD";
-    return "VES";
+    return getAccountCurrencyCode(acc);
   }, []);
 
   const sourceAccount = accounts.find((a) => String(a.id) === sourceAccountId);
@@ -361,7 +356,7 @@ export function CreateTreasuryMovementPage() {
                         <SelectContent>
                           {accounts.map((acc) => (
                             <SelectItem key={acc.id} value={String(acc.id)}>
-                              {acc.name} ({acc.currency || "VES"}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                              {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -379,7 +374,7 @@ export function CreateTreasuryMovementPage() {
                         <SelectContent>
                           {accounts.map((acc) => (
                             <SelectItem key={acc.id} value={String(acc.id)}>
-                              {acc.name} ({acc.currency || "VES"}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                              {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
                             </SelectItem>
                           ))}
                         </SelectContent>

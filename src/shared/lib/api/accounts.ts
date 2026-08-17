@@ -45,3 +45,5 @@ export async function updateAccount(
 export async function deleteAccount(id: string | number): Promise<MutationResponse> {
   return apiClient.delete<MutationResponse>(`/accounts/${id}`);
 }
+
+export { getAccountCurrencyCode } from "./types/accounts.types";

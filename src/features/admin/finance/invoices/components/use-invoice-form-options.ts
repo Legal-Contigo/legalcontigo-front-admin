@@ -14,6 +14,8 @@ import {
   getFallbackPaymentMethods,
 } from "./invoice-create-schema";
 
+import { getAccountCurrencyCode } from "@/shared/lib/api";
+
 export function useInvoiceFormOptions() {
   const [clientSearch, setClientSearch] = React.useState("");
   const [paymentSearch, setPaymentSearch] = React.useState("");
@@ -74,6 +76,7 @@ export function useInvoiceFormOptions() {
       id: account.id,
       name: account.name,
       nro_account: account.nro_account,
+      currency: getAccountCurrencyCode(account),
     }));
   }, [accountsData]);
 

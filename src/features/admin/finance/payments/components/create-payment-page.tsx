@@ -35,7 +35,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { useAccountsList } from "@/shared/hooks/use-accounts";
 import { useCreatePayment } from "@/shared/hooks/use-payment-records";
 import { usePaymentMethodsList } from "@/shared/hooks/use-payment-methods";
-import type { CreatePaymentRequest } from "@/shared/lib/api/types";
+import { getAccountCurrencyCode, type CreatePaymentRequest } from "@/shared/lib/api";
 
 const paymentFormSchema = z.object({
   amount: z.number().positive("Monto debe ser positivo"),
@@ -174,7 +174,7 @@ export function CreatePaymentPage() {
                         <SelectContent>
                           {accounts.map((account) => (
                             <SelectItem key={account.id} value={String(account.id)}>
-                              {account.name}
+                              {account.name} ({getAccountCurrencyCode(account)})
                             </SelectItem>
                           ))}
                         </SelectContent>

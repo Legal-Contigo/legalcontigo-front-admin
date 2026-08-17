@@ -65,3 +65,24 @@ export interface AccountsParams extends PaginationParams {
   type?: AccountType;
   bank_id?: number;
 }
+
+export function getAccountCurrencyCode(
+  account?: Partial<ApiAccount> | Partial<ApiAccountDetail> | null,
+): string {
+  if (!account) return "VES";
+  if (account.currency_code && typeof account.currency_code === "string" && account.currency_code.trim()) {
+    return account.currency_code.trim().toUpperCase();
+  }
+  if (account.symbol && typeof account.symbol === "string" && account.symbol.trim()) {
+    const sym = account.symbol.trim();
+    if (sym === "$") return "USD";
+    if (sym === "Bs." || sym === "Bs") return "VES";
+    return sym.toUpperCase();
+  }
+  if (typeof account.currency === "string" && account.currency.trim()) {
+    return account.currency.trim().toUpperCase();
+  }
+  if (account.currency_id === 3) return "USDT";
+  if (account.currency_id === 2) return "USD";
+  return "VES";
+}
