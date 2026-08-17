@@ -64,10 +64,11 @@ export default function AdminAccountsPage() {
   }
 
   function handleSubmit(values: CreateAccountRequest) {
+    const bankRequired = ["BANCARIA", "Pago Movil", "Punto De Venta (PDV)", "Biopago"].includes(values.type ?? "");
     const payload: CreateAccountRequest = {
       ...values,
       nro_account: values.nro_account?.trim() ? values.nro_account.trim() : null,
-      bank_id: values.type === "caja" ? null : values.bank_id ?? null,
+      bank_id: bankRequired ? values.bank_id ?? null : null,
     };
 
     if (editTarget) {
@@ -105,14 +106,14 @@ export default function AdminAccountsPage() {
     if (!deleteTarget) return;
     deleteMutation.mutate(deleteTarget.id, {
       onSuccess: () => {
-        toast.success("Cuenta eliminada exitosamente");
+        toast.success("Operación realizada con éxito");
         setDeleteTarget(null);
       },
       onError: (error) => {
         toast.error(
           error instanceof Error
             ? error.message
-            : "No se pudo eliminar la cuenta. Verifica que no tenga movimientos o pagos asociados.",
+            : "No se pudo procesar la eliminación de la cuenta.",
         );
       },
     });
@@ -172,7 +173,7 @@ export default function AdminAccountsPage() {
             ? {
                 id: editTarget.id,
                 name: editTarget.name,
-                type: editTarget.type as "caja" | "banco",
+                type: editTarget.type as string,
                 nro_account: editTarget.nro_account ?? "",
                 bank_id: editTarget.bank_id ?? null,
                 currency_id: editTarget.currency_id ?? null,
@@ -186,10 +187,9 @@ export default function AdminAccountsPage() {
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>¿Eliminar cuenta?</DialogTitle>
+            <DialogTitle>¿Eliminar o Desactivar Cuenta?</DialogTitle>
             <DialogDescription>
-              Esta acción es irreversible. Se eliminará la cuenta{" "}
-              <strong>{deleteTarget?.name}</strong> del sistema.
+              Se procesará la cuenta <strong>{deleteTarget?.name}</strong>. Si posee movimientos financieros o historial contable asociado, el sistema realizará un <strong>borrado lógico (desactivación)</strong> para preservar los balances contables.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -197,7 +197,7 @@ export default function AdminAccountsPage() {
               Cancelar
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
-              Eliminar
+              {deleteMutation.isPending ? "Procesando..." : "Confirmar"}
             </Button>
           </DialogFooter>
         </DialogContent>

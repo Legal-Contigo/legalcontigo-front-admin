@@ -12,8 +12,14 @@ interface AccountColumnsOptions {
 }
 
 const TYPE_LABELS: Record<string, string> = {
-  banco: "Banco",
-  caja: "Caja",
+  BANCARIA: "Bancaria",
+  "CAJA / WALLET": "Caja / Wallet",
+  EFECTIVO: "Efectivo",
+  "Pago Movil": "Pago Móvil",
+  "Punto De Venta (PDV)": "Punto de Venta",
+  Biopago: "Biopago",
+  banco: "Bancaria",
+  caja: "Caja / Wallet",
 };
 
 export function getAccountColumns({

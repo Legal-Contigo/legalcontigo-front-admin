@@ -34,25 +34,13 @@ import { Separator } from "@/shared/components/ui/separator";
 import { Loader2 } from "lucide-react";
 import { useBanksList } from "@/shared/hooks/use-banks";
 
-const accountFormSchema = z.object({
-  name: z.string().min(2, "Nombre requerido"),
-  type: z.enum(["caja", "banco"], { message: "Seleccione un tipo" }),
-  nro_account: z.string().optional(),
-  bank_id: z.number().nullable().optional(),
-  currency_id: z.number().nullable().optional(),
-  status: z.enum(["Activa", "Inactiva"]).optional(),
-  description: z.string().optional(),
-}).superRefine((value, ctx) => {
-  if (value.type === "banco" && !value.nro_account?.trim()) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["nro_account"],
-      message: "Número de cuenta requerido para cuentas bancarias",
-    });
-  }
-});
-
-type AccountFormValues = z.infer<typeof accountFormSchema>;
+import {
+  ACCOUNT_TYPE_OPTIONS,
+  isBankRequired,
+  normalizeAccountType,
+  accountFormSchema,
+  type AccountFormValues,
+} from "../lib/account-form-schema";
 
 interface CreateAccountDialogProps {
   open: boolean;
@@ -62,7 +50,7 @@ interface CreateAccountDialogProps {
   editData?: {
     id: number;
     name: string;
-    type: "caja" | "banco";
+    type: string;
     nro_account: string;
     bank_id?: number | null;
     currency_id?: number | null;
@@ -84,15 +72,24 @@ export function CreateAccountDialog({
 
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: { name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, status: "Activa", description: "" },
+    defaultValues: {
+      name: "",
+      type: "BANCARIA",
+      nro_account: "",
+      bank_id: undefined,
+      currency_id: 1,
+      status: "Activa",
+      description: "",
+    },
   });
-  const selectedType = useWatch({ control: form.control, name: "type" }) ?? "banco";
+  const selectedType = useWatch({ control: form.control, name: "type" }) ?? "BANCARIA";
+  const bankRequired = isBankRequired(selectedType);
 
   React.useEffect(() => {
     if (open && editData) {
       form.reset({
         name: editData.name,
-        type: editData.type,
+        type: normalizeAccountType(editData.type),
         nro_account: editData.nro_account,
         bank_id: editData.bank_id ?? undefined,
         currency_id: editData.currency_id ?? 1,
@@ -100,15 +97,23 @@ export function CreateAccountDialog({
         description: editData.description ?? "",
       });
     } else if (!open) {
-      form.reset({ name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, status: "Activa", description: "" });
+      form.reset({
+        name: "",
+        type: "BANCARIA",
+        nro_account: "",
+        bank_id: undefined,
+        currency_id: 1,
+        status: "Activa",
+        description: "",
+      });
     }
   }, [open, editData, form]);
 
   React.useEffect(() => {
-    if (selectedType === "caja") {
+    if (!bankRequired) {
       form.setValue("bank_id", null);
     }
-  }, [form, selectedType]);
+  }, [form, bankRequired]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -118,7 +123,7 @@ export function CreateAccountDialog({
           <DialogDescription>
             {isEdit
               ? "Modifique los datos de la cuenta."
-              : "Registre una nueva cuenta bancaria o caja."}
+              : "Registre una nueva cuenta bancaria, caja o método de tesorería."}
           </DialogDescription>
         </DialogHeader>
         <Separator />
@@ -132,7 +137,7 @@ export function CreateAccountDialog({
                   <FormItem>
                     <FormLabel>Nombre *</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ej: Cuenta Principal" {...field} />
+                      <Input placeholder="Ej: Cuenta Principal Banesco" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -148,12 +153,15 @@ export function CreateAccountDialog({
                       <Select onValueChange={field.onChange} value={field.value ?? ""}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar..." />
+                            <SelectValue placeholder="Seleccionar tipo..." />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="banco">Banco</SelectItem>
-                          <SelectItem value="caja">Caja</SelectItem>
+                          {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+                            <SelectItem key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -190,15 +198,15 @@ export function CreateAccountDialog({
                   name="bank_id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Banco</FormLabel>
+                      <FormLabel>Banco {bankRequired ? "*" : "(N/A)"}</FormLabel>
                       <Select
                         onValueChange={(value) => field.onChange(value ? Number(value) : null)}
-                        value={field.value?.toString() ?? ""}
-                        disabled={selectedType === "caja"}
+                        value={field.value ? String(field.value) : ""}
+                        disabled={!bankRequired}
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Opcional..." />
+                            <SelectValue placeholder={bankRequired ? "Seleccionar banco..." : "No aplica"} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -244,14 +252,14 @@ export function CreateAccountDialog({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Número de Cuenta {selectedType === "banco" ? "*" : "(opcional)"}
+                      Número de Cuenta {selectedType === "BANCARIA" ? "*" : "(opcional)"}
                     </FormLabel>
                     <FormControl>
                       <Input
                         placeholder={
-                          selectedType === "caja"
-                            ? "Opcional para cajas"
-                            : "Ej: 0134-0001-00-0012345678"
+                          selectedType === "BANCARIA"
+                            ? "Ej: 0134-0001-00-0012345678"
+                            : "Opcional..."
                         }
                         {...field}
                         value={field.value ?? ""}
