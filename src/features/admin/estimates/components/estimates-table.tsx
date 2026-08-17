@@ -83,11 +83,13 @@ export function getEstimateColumns({
       accessorKey: "created_at",
       header: "Fecha",
       cell: ({ row }) =>
-        new Date(row.original.created_at).toLocaleDateString("es-VE", {
-          year: "numeric",
-          month: "short",
-          day: "numeric",
-        }),
+        row.original.created_at
+          ? new Date(row.original.created_at).toLocaleDateString("es-VE", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+          : "—",
     },
     {
       id: "actions",

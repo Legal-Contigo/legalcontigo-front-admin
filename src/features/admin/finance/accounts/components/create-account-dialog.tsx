@@ -40,6 +40,7 @@ const accountFormSchema = z.object({
   nro_account: z.string().optional(),
   bank_id: z.number().nullable().optional(),
   currency_id: z.number().nullable().optional(),
+  status: z.enum(["Activa", "Inactiva"]).optional(),
   description: z.string().optional(),
 }).superRefine((value, ctx) => {
   if (value.type === "banco" && !value.nro_account?.trim()) {
@@ -65,6 +66,7 @@ interface CreateAccountDialogProps {
     nro_account: string;
     bank_id?: number | null;
     currency_id?: number | null;
+    status?: string | null;
     description?: string | null;
   } | null;
 }
@@ -82,7 +84,7 @@ export function CreateAccountDialog({
 
   const form = useForm<AccountFormValues>({
     resolver: zodResolver(accountFormSchema),
-    defaultValues: { name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, description: "" },
+    defaultValues: { name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, status: "Activa", description: "" },
   });
   const selectedType = useWatch({ control: form.control, name: "type" }) ?? "banco";
 
@@ -94,10 +96,11 @@ export function CreateAccountDialog({
         nro_account: editData.nro_account,
         bank_id: editData.bank_id ?? undefined,
         currency_id: editData.currency_id ?? 1,
+        status: (editData.status as "Activa" | "Inactiva") ?? "Activa",
         description: editData.description ?? "",
       });
     } else if (!open) {
-      form.reset({ name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, description: "" });
+      form.reset({ name: "", type: "banco", nro_account: "", bank_id: undefined, currency_id: 1, status: "Activa", description: "" });
     }
   }, [open, editData, form]);
 
@@ -135,7 +138,7 @@ export function CreateAccountDialog({
                   </FormItem>
                 )}
               />
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <FormField
                   control={form.control}
                   name="type"
@@ -204,6 +207,30 @@ export function CreateAccountDialog({
                               {bank.name}
                             </SelectItem>
                           ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Estado</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value ?? "Activa"}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Estado" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="Activa">Activa</SelectItem>
+                          <SelectItem value="Inactiva">Inactiva</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />

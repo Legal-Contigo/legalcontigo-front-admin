@@ -108,8 +108,12 @@ export default function AdminAccountsPage() {
         toast.success("Cuenta eliminada exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar la cuenta");
+      onError: (error) => {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "No se pudo eliminar la cuenta. Verifica que no tenga movimientos o pagos asociados.",
+        );
       },
     });
   }
@@ -172,6 +176,7 @@ export default function AdminAccountsPage() {
                 nro_account: editTarget.nro_account ?? "",
                 bank_id: editTarget.bank_id ?? null,
                 currency_id: editTarget.currency_id ?? null,
+                status: editTarget.status ?? "Activa",
                 description: editTarget.description ?? null,
               }
             : null

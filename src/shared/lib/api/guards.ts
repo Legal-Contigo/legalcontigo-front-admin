@@ -7,20 +7,36 @@ import type {
   GuardsParams,
 } from "./types";
 
+interface RawApiGuardItem {
+  id: number;
+  lawyer_id?: number;
+  since: string;
+  until: string;
+  lawyer?: { id: number; name?: string } | null;
+  [key: string]: unknown;
+}
+
 export async function getGuards(
   params?: GuardsParams,
 ): Promise<PaginatedResponse<ApiGuard>> {
-  const response = await apiClient.get<PaginatedResponse<any>>("/guards", params as Record<string, unknown>);
-  
+  const response = await apiClient.get<PaginatedResponse<RawApiGuardItem>>(
+    "/guards",
+    params as Record<string, unknown>,
+  );
+
   if (response && response.data) {
-    response.data = response.data.map((g: any) => ({
+    const mapped = response.data.map((g) => ({
       ...g,
-      lawyer_id: g.lawyer?.id,
+      lawyer_id: g.lawyer?.id ?? g.lawyer_id ?? 0,
       lawyer_name: g.lawyer?.name,
     }));
+    return {
+      ...response,
+      data: mapped,
+    };
   }
-  
-  return response as PaginatedResponse<ApiGuard>;
+
+  return response as unknown as PaginatedResponse<ApiGuard>;
 }
 
 export async function createGuard(

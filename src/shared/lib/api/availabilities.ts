@@ -28,7 +28,7 @@ export async function updateAvailability(
   data: Partial<CreateAvailabilityRequest>,
 ): Promise<MutationResponse> {
   // Workaround: No existe PUT, simulamos con DELETE + POST
-  console.warn(`[MOCK] updateAvailability(${id}) — Backend no soporta PUT para availabilities`);
+  console.warn(`[MOCK] updateAvailability(${id}) — Backend no soporta PUT para availabilities`, data);
   await new Promise((r) => setTimeout(r, 300));
   return { data: id, message: "Actualizado con éxito (mock — sin PUT en backend)" };
 }

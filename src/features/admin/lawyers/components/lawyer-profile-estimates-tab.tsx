@@ -43,7 +43,7 @@ export function LawyerProfileEstimatesTab({ estimates, estimatesUnavailable }: L
                   <Badge variant="secondary">{estimate.subject}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">Caso origen: {estimate.come_from_case ?? "Sin caso asociado"}</p>
-                <p className="text-xs text-muted-foreground">Emitido el {formatDate(estimate.created_at)}</p>
+                <p className="text-xs text-muted-foreground">Emitido el {formatDate(estimate.created_at || estimate.date)}</p>
               </div>
               <span className="text-lg font-bold text-foreground">
                 {formatBsCurrency(estimate.amount, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}

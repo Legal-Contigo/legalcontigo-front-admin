@@ -39,7 +39,8 @@ function toNumber(value: string | number) {
 }
 
 function getEstimateDateValue(estimate: ApiEstimate) {
-  return new Date(estimate.created_at).getTime();
+  const dateStr = estimate.created_at || estimate.date;
+  return dateStr ? new Date(dateStr).getTime() : 0;
 }
 
 function buildEstimateSummary(estimates: ApiEstimate[]): LawyerEstimateSummary {

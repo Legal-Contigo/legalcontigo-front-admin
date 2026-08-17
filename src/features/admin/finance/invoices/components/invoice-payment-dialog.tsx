@@ -107,7 +107,7 @@ function buildInvoicePaymentPayload(
       ...(payment.payment_method_id ? { payment_method_id: payment.payment_method_id } : {}),
       amount: payment.amount,
       ...(payment.reference ? { reference: payment.reference } : {}),
-      igtf: calcResult.payments[index]?.igtf ?? 0,
+      igtf: calcResult.payments?.[index]?.igtf ?? 0,
     })),
   };
 }

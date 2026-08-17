@@ -78,6 +78,26 @@ export function getAccountColumns({
       },
     },
     {
+      accessorKey: "status",
+      header: "Estado",
+      cell: ({ row }) => {
+        const status = row.original.status ?? "Activa";
+        const isActive = status.toLowerCase() === "activa";
+        return (
+          <Badge
+            variant={isActive ? "default" : "secondary"}
+            className={
+              isActive
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20 font-medium"
+                : "bg-muted text-muted-foreground font-medium"
+            }
+          >
+            {status}
+          </Badge>
+        );
+      },
+    },
+    {
       accessorKey: "description",
       header: "Descripción",
       cell: ({ row }) => row.original.description ?? "\u2014",
