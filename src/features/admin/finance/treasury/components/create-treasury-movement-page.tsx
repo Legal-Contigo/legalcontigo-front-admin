@@ -226,7 +226,11 @@ export function CreateTreasuryMovementPage() {
       router.push("/admin/finance/treasury");
     } catch (err) {
       console.error("Error al registrar movimiento:", err);
-      toast.error("No se pudo guardar el movimiento. Revisa los datos e intenta nuevamente.");
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "No se pudo guardar el movimiento. Revisa los datos e intenta nuevamente.",
+      );
     } finally {
       setIsSubmitting(false);
     }
