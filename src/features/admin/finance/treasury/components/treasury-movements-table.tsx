@@ -18,6 +18,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { DatePicker } from "@/shared/components/ui/date-picker";
 
 import { getMovement } from "@/shared/lib/api";
 import type { ApiMovementDetail } from "@/shared/lib/api";
@@ -33,8 +34,8 @@ interface TreasuryMovementsTableProps {
 export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProps) {
   const [search, setSearch] = React.useState("");
   const [filterType, setFilterType] = React.useState<TreasuryMovementType | "all">("all");
-  const [startDate, setStartDate] = React.useState("");
-  const [endDate, setEndDate] = React.useState("");
+  const [startDate, setStartDate] = React.useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = React.useState<Date | undefined>(undefined);
 
   // Estado para el modal de detalle del movimiento (obtenido via GET /api/v1/movements/{id})
   const [selectedMovementId, setSelectedMovementId] = React.useState<string | number | null>(null);
@@ -77,31 +78,37 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
         }
       }
 
-      // 2. Filtro por fecha (YYYY-MM-DD)
+      // 2. Filtro por fecha con objeto Date
       let matchesDate = true;
       if (startDate || endDate) {
-        // Obtenemos la fecha en formato YYYY-MM-DD
-        let movDateStr = "";
+        let movDate: Date | null = null;
         if (m.effectiveDate && m.effectiveDate !== "Sin fecha") {
           const parts = m.effectiveDate.split(/[\s,/]+/);
           if (parts.length >= 3) {
-            // Si viene en formato D/M/YYYY o DD/MM/YYYY
-            const d = parts[0].padStart(2, "0");
-            const mo = parts[1].padStart(2, "0");
-            const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
-            movDateStr = `${y}-${mo}-${d}`;
+            const d = parseInt(parts[0], 10);
+            const mo = parseInt(parts[1], 10) - 1;
+            const y = parts[2].length === 2 ? parseInt(`20${parts[2]}`, 10) : parseInt(parts[2], 10);
+            movDate = new Date(y, mo, d);
           }
         }
-        if (!movDateStr && m.createdAt) {
-          movDateStr = m.createdAt.slice(0, 10);
+        if (!movDate && m.createdAt) {
+          movDate = new Date(m.createdAt);
         }
 
-        if (movDateStr) {
-          if (startDate && movDateStr < startDate) {
-            matchesDate = false;
+        if (movDate && !isNaN(movDate.getTime())) {
+          if (startDate) {
+            const startCopy = new Date(startDate);
+            startCopy.setHours(0, 0, 0, 0);
+            const targetCopy = new Date(movDate);
+            targetCopy.setHours(0, 0, 0, 0);
+            if (targetCopy < startCopy) matchesDate = false;
           }
-          if (endDate && movDateStr > endDate) {
-            matchesDate = false;
+          if (endDate) {
+            const endCopy = new Date(endDate);
+            endCopy.setHours(23, 59, 59, 999);
+            const targetCopy = new Date(movDate);
+            targetCopy.setHours(0, 0, 0, 0);
+            if (targetCopy > endCopy) matchesDate = false;
           }
         }
       }
@@ -183,32 +190,34 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
             </div>
 
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-              {/* Rango de fechas */}
-              <div className="flex items-center gap-1.5 bg-muted/40 p-1 rounded-lg border border-border/50 text-xs">
-                <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground ml-1 shrink-0" />
-                <span className="text-[11px] text-muted-foreground">Desde:</span>
-                <input
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-petroleo"
-                />
-                <span className="text-[11px] text-muted-foreground">Hasta:</span>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-petroleo"
-                />
+              {/* Rango de fechas con DatePicker de shadcn */}
+              <div className="flex flex-wrap items-center gap-1.5 bg-muted/40 p-1 rounded-xl border border-border/50 text-xs w-full sm:w-auto">
+                <div className="w-full sm:w-36">
+                  <DatePicker
+                    value={startDate}
+                    onChange={setStartDate}
+                    placeholder="Desde"
+                    className="h-8 text-xs bg-background border-border/60"
+                  />
+                </div>
+                <span className="text-muted-foreground text-xs hidden sm:inline">—</span>
+                <div className="w-full sm:w-36">
+                  <DatePicker
+                    value={endDate}
+                    onChange={setEndDate}
+                    placeholder="Hasta"
+                    className="h-8 text-xs bg-background border-border/60"
+                  />
+                </div>
                 {(startDate || endDate) && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      setStartDate("");
-                      setEndDate("");
+                      setStartDate(undefined);
+                      setEndDate(undefined);
                     }}
-                    className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                    className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground rounded-lg ml-auto sm:ml-0"
                     title="Limpiar fechas"
                   >
                     <X className="h-3.5 w-3.5" />
