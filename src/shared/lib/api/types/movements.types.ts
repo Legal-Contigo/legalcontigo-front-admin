@@ -31,6 +31,11 @@ export interface ApiMovement {
   fee_amount?: number | string | null;
   amount?: number | string | null;
   account_name?: string | null;
+  currency?: string | null;
+  currency_code?: string | null;
+  symbol?: string | null;
+  source_account?: string | null;
+  destination_account?: string | null;
   tax_amount?: number | string | null;
   fee_type?: string | null;
   notes?: string | null;

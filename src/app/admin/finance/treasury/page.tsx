@@ -107,6 +107,20 @@ export default function AdminTreasuryPage() {
             const creditedAmount = inLine ? Number(inLine.amount) : undefined;
             const primaryAccountName = mov.account_name || outLine?.account?.name || inLine?.account?.name || undefined;
 
+            const opCurrency =
+              (outLine?.account ? getAccountCurrencyCode(outLine.account) : null) ||
+              (inLine?.account && uiType === "abono" ? getAccountCurrencyCode(inLine.account) : null) ||
+              mov.currency_code ||
+              mov.currency ||
+              (firstLine?.account ? getAccountCurrencyCode(firstLine.account) : null) ||
+              "VES";
+
+            const crCurrency = inLine?.account
+              ? getAccountCurrencyCode(inLine.account)
+              : uiType === "conversion" || uiType === "transferencia"
+              ? mov.currency_code || mov.currency
+              : undefined;
+
             return {
               id: mov.id,
               type: uiType,
@@ -118,14 +132,14 @@ export default function AdminTreasuryPage() {
                   })
                 : "Sin fecha",
               sourceAccountId: outLine?.account_id,
-              sourceAccountName: outLine?.account?.name || primaryAccountName,
+              sourceAccountName: outLine?.account?.name || mov.source_account || (uiType === "gasto" ? primaryAccountName : undefined),
               destinationAccountId: inLine?.account_id,
-              destinationAccountName: inLine?.account?.name || primaryAccountName,
+              destinationAccountName: inLine?.account?.name || mov.destination_account || (uiType === "abono" ? primaryAccountName : undefined),
               accountName: primaryAccountName,
               operationAmount: opAmount,
-              operationCurrency: outLine?.account?.currency || inLine?.account?.currency || "VES",
+              operationCurrency: opCurrency,
               creditedAmount: creditedAmount,
-              creditedCurrency: inLine?.account?.currency,
+              creditedCurrency: crCurrency,
               implicitRate: outLine?.exchange_rate ? Number(outLine.exchange_rate) : undefined,
               fee: mov.fee_amount ? Number(mov.fee_amount) : undefined,
               tax: mov.tax_amount ? Number(mov.tax_amount) : undefined,

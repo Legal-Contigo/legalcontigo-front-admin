@@ -28,7 +28,7 @@ import {
   DialogDescription,
 } from "@/shared/components/ui/dialog";
 
-import { getMovement } from "@/shared/lib/api";
+import { getMovement, getAccountCurrencyCode } from "@/shared/lib/api";
 import type { ApiMovementDetail } from "@/shared/lib/api";
 import { handleActionError } from "@/shared/lib/forms";
 import type { TreasuryMovement, TreasuryMovementType } from "../types";
@@ -402,7 +402,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
 
                         <div className="text-right space-y-0.5">
                           <span className={`font-extrabold text-sm ${detail.type === "IN" ? "text-emerald-600" : "text-rose-600"}`}>
-                            {detail.type === "IN" ? "+" : "-"}{Number(detail.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} {detail.account?.currency || "VES"}
+                            {detail.type === "IN" ? "+" : "-"}{Number(detail.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} {getAccountCurrencyCode(detail.account)}
                           </span>
                           {detail.currency_amount && (
                             <span className="text-[11px] text-blue-600 dark:text-blue-400 block font-medium">
