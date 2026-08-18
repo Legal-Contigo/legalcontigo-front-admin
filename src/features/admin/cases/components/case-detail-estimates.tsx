@@ -4,6 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { ClipboardList, ExternalLink, SendHorizonal } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
+import type { EstimateFormValues } from "@/features/admin/estimates/components/estimate-form-schema";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -107,16 +110,19 @@ export function CaseDetailEstimates({ caseDetail }: CaseDetailEstimatesProps) {
     };
   }, [caseDetail, subjects]);
 
-  function handleCreate(values: CreateEstimateRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Presupuesto creado exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(error instanceof Error ? error.message : "Error al crear el presupuesto");
-      },
-    });
+  async function handleCreate(
+    values: CreateEstimateRequest,
+    form: UseFormReturn<EstimateFormValues>,
+  ) {
+    try {
+      await createMutation.mutateAsync(values);
+      toast.success("Presupuesto creado exitosamente");
+      setCreateOpen(false);
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "Error al crear el presupuesto",
+      });
+    }
   }
 
   return (

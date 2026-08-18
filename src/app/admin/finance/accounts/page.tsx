@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
+import type { AccountFormValues } from "@/features/admin/finance/accounts/lib/account-form-schema";
 import { getAccountColumns } from "@/features/admin/finance/accounts/components/accounts-table";
 import { CreateAccountDialog } from "@/features/admin/finance/accounts/components/create-account-dialog";
 import {
@@ -63,7 +66,10 @@ export default function AdminAccountsPage() {
     setPage(1);
   }
 
-  function handleSubmit(values: CreateAccountRequest) {
+  async function handleSubmit(
+    values: AccountFormValues,
+    form: UseFormReturn<AccountFormValues>,
+  ) {
     const bankRequired = ["BANCARIA", "Pago Movil", "Punto De Venta (PDV)", "Biopago"].includes(values.type ?? "");
     const payload: CreateAccountRequest = {
       ...values,
@@ -72,33 +78,26 @@ export default function AdminAccountsPage() {
     };
 
     if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: payload },
-        {
-          onSuccess: () => {
-            toast.success("Cuenta actualizada exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error ? error.message : "Error al actualizar la cuenta",
-            );
-          },
-        },
-      );
+      try {
+        await updateMutation.mutateAsync({ id: editTarget.id, data: payload });
+        toast.success("Cuenta actualizada exitosamente");
+        setCreateOpen(false);
+        setEditTarget(null);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al actualizar la cuenta",
+        });
+      }
     } else {
-      createMutation.mutate(payload, {
-        onSuccess: () => {
-          toast.success("Cuenta creada exitosamente");
-          setCreateOpen(false);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al crear la cuenta",
-          );
-        },
-      });
+      try {
+        await createMutation.mutateAsync(payload);
+        toast.success("Cuenta creada exitosamente");
+        setCreateOpen(false);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear la cuenta",
+        });
+      }
     }
   }
 
@@ -110,11 +109,7 @@ export default function AdminAccountsPage() {
         setDeleteTarget(null);
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "No se pudo procesar la eliminación de la cuenta.",
-        );
+        handleActionError(error, "Error al eliminar la cuenta");
       },
     });
   }

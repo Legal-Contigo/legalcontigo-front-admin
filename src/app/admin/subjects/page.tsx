@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
 import { getSubjectColumns } from "@/features/admin/subjects/components/subjects-table";
 import { CreateSubjectDialog } from "@/features/admin/subjects/components/create-subject-dialog";
 import {
@@ -54,39 +56,31 @@ export default function AdminSubjectsPage() {
     [],
   );
 
-  function handleSubmit(values: CreateSubjectRequest) {
+  async function handleSubmit(
+    values: CreateSubjectRequest,
+    form: UseFormReturn<CreateSubjectRequest>,
+  ) {
     if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: values },
-        {
-          onSuccess: () => {
-            toast.success("Materia actualizada exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error
-                ? error.message
-                : "Error al actualizar la materia",
-            );
-          },
-        },
-      );
+      try {
+        await updateMutation.mutateAsync({ id: editTarget.id, data: values });
+        toast.success("Materia actualizada exitosamente");
+        setCreateOpen(false);
+        setEditTarget(null);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al actualizar la materia",
+        });
+      }
     } else {
-      createMutation.mutate(values, {
-        onSuccess: () => {
-          toast.success("Materia creada exitosamente");
-          setCreateOpen(false);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : "Error al crear la materia",
-          );
-        },
-      });
+      try {
+        await createMutation.mutateAsync(values);
+        toast.success("Materia creada exitosamente");
+        setCreateOpen(false);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear la materia",
+        });
+      }
     }
   }
 
@@ -97,8 +91,8 @@ export default function AdminSubjectsPage() {
         toast.success("Materia eliminada exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar la materia");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar la materia");
       },
     });
   }

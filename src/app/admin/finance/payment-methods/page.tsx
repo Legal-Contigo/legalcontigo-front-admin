@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleActionError } from "@/shared/lib/forms";
 import { getPaymentMethodColumns } from "@/features/admin/finance/payment-methods/components/payment-methods-table";
 import {
   usePaymentMethodsList,
@@ -58,8 +59,8 @@ export default function AdminPaymentMethodsPage() {
         toast.success("Método de pago eliminado exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar el método de pago");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar el método de pago");
       },
     });
   }

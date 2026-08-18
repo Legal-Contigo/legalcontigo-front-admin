@@ -22,15 +22,8 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import { Separator } from "@/shared/components/ui/separator";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/components/ui/select";
-import { Loader2, Scale, MapPin /*, UserSearch */ } from "lucide-react";
-import { useSubjects, useCodePhones } from "@/shared/hooks/use-catalogs";
+import { Loader2, Scale, MapPin } from "lucide-react";
+import { useSubjects } from "@/shared/hooks/use-catalogs";
 import { useAvailabilities } from "@/shared/hooks/use-availabilities";
 // import { useUsers } from "@/shared/hooks/use-users";
 // import type { ApiAdminUser } from "@/shared/lib/api/types";
@@ -65,12 +58,14 @@ const lawyerFormSchema = basePersonFormSchema
     path: passwordConfirmationRefinement.path,
   });
 
-type LawyerFormValues = z.infer<typeof lawyerFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type LawyerFormValues = z.infer<typeof lawyerFormSchema>;
 
 interface CreateLawyerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: LawyerFormValues) => void;
+  onSubmit: (data: LawyerFormValues, form: UseFormReturn<LawyerFormValues>) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -182,7 +177,7 @@ export function CreateLawyerDialog({
           <Form {...form}>
             <form
               id="create-lawyer-form"
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
               className="space-y-5"
             >
               <NameFieldsGroup form={form} namePlaceholder="María" secondNamePlaceholder="José" lastNamePlaceholder="González" secondLastNamePlaceholder="Ramírez" />

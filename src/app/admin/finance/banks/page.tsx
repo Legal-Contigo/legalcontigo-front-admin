@@ -7,8 +7,13 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
 import { getBankColumns } from "@/features/admin/finance/banks/components/banks-table";
-import { CreateBankDialog } from "@/features/admin/finance/banks/components/create-bank-dialog";
+import {
+  CreateBankDialog,
+  type BankFormValues,
+} from "@/features/admin/finance/banks/components/create-bank-dialog";
 import {
   useBanksList,
   useCreateBank,
@@ -62,35 +67,31 @@ export default function AdminBanksPage() {
     [],
   );
 
-  function handleSubmit(values: CreateBankRequest) {
+  async function handleSubmit(
+    values: CreateBankRequest,
+    form: UseFormReturn<BankFormValues>,
+  ) {
     if (editTarget) {
-      updateMutation.mutate(
-        { id: editTarget.id, data: values },
-        {
-          onSuccess: () => {
-            toast.success("Banco actualizado exitosamente");
-            setCreateOpen(false);
-            setEditTarget(null);
-          },
-          onError: (error) => {
-            toast.error(
-              error instanceof Error ? error.message : "Error al actualizar el banco",
-            );
-          },
-        },
-      );
+      try {
+        await updateMutation.mutateAsync({ id: editTarget.id, data: values });
+        toast.success("Banco actualizado exitosamente");
+        setCreateOpen(false);
+        setEditTarget(null);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al actualizar el banco",
+        });
+      }
     } else {
-      createMutation.mutate(values, {
-        onSuccess: () => {
-          toast.success("Banco creado exitosamente");
-          setCreateOpen(false);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al crear el banco",
-          );
-        },
-      });
+      try {
+        await createMutation.mutateAsync(values);
+        toast.success("Banco creado exitosamente");
+        setCreateOpen(false);
+      } catch (error) {
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear el banco",
+        });
+      }
     }
   }
 
@@ -101,8 +102,8 @@ export default function AdminBanksPage() {
         toast.success("Banco eliminado exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar el banco");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar el banco");
       },
     });
   }

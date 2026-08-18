@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, Loader2, Send } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
 import { z } from "zod";
 import {
   Form,
@@ -72,8 +73,13 @@ export function ClientCaseCreatePage() {
 
       toast.success(response.message ?? "Solicitud registrada correctamente");
       router.push(`/client/cases/${response.data.id}`);
-    } catch {
-      toast.error("No se pudo registrar su solicitud. Intente nuevamente.");
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "No se pudo registrar su solicitud. Intente nuevamente.",
+        customFieldMap: {
+          subject_id: "subjectId",
+        },
+      });
     }
   });
 

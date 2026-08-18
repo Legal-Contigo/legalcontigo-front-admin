@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -42,10 +41,12 @@ import {
   type AccountFormValues,
 } from "../lib/account-form-schema";
 
+import type { UseFormReturn } from "react-hook-form";
+
 interface CreateAccountDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: AccountFormValues) => void;
+  onSubmit: (data: AccountFormValues, form: UseFormReturn<AccountFormValues>) => void | Promise<void>;
   isLoading?: boolean;
   editData?: {
     id: number;
@@ -128,7 +129,7 @@ export function CreateAccountDialog({
         </DialogHeader>
         <Separator />
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-1 flex-col overflow-hidden">
+          <form onSubmit={form.handleSubmit((values) => onSubmit(values, form))} className="flex flex-1 flex-col overflow-hidden">
             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-4">
               <FormField
                 control={form.control}

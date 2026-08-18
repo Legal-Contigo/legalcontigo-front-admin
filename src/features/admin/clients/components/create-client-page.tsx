@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
 
 import {
   buildCreateClientPayload,
@@ -63,9 +64,9 @@ export function CreateClientPage() {
         router.push("/admin/persons/clients");
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear el cliente",
-        );
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear el cliente",
+        });
       },
     });
   }

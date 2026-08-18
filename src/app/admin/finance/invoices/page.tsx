@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { FileText, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
@@ -72,8 +73,8 @@ export default function AdminInvoicesPage() {
         toast.success("Factura eliminada exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar la factura");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar la factura");
       },
     });
   }

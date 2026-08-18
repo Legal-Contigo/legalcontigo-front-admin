@@ -8,6 +8,9 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
+import type { EditUserFormValues } from "@/features/admin/users/components/edit-user-dialog";
 import { getUserColumns, EditUserDialog } from "@/features/admin/users/components";
 import {
   useUsers,
@@ -66,22 +69,20 @@ export default function AdminUsersPage() {
     [],
   );
 
-  function handleEditSubmit(payload: UpdateUserRequest) {
+  async function handleEditSubmit(
+    payload: UpdateUserRequest,
+    form: UseFormReturn<EditUserFormValues>,
+  ) {
     if (!editTarget) return;
-    updateMutation.mutate(
-      { id: editTarget.id, data: payload },
-      {
-        onSuccess: () => {
-          toast.success("Usuario actualizado exitosamente");
-          setEditTarget(null);
-        },
-        onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al actualizar el usuario",
-          );
-        },
-      },
-    );
+    try {
+      await updateMutation.mutateAsync({ id: editTarget.id, data: payload });
+      toast.success("Usuario actualizado exitosamente");
+      setEditTarget(null);
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "Error al actualizar el usuario",
+      });
+    }
   }
 
   function handleDelete() {
@@ -91,8 +92,8 @@ export default function AdminUsersPage() {
         toast.success("Usuario eliminado exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar el usuario");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar el usuario");
       },
     });
   }

@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Calculator, FileText, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
 import type { CalculateInvoiceResponse } from "@/shared/lib/api/types";
 
 import { AdminFormPageShell } from "@/features/admin/shared/components/admin-form-page-shell";
@@ -76,9 +77,7 @@ export function CreateInvoicePage() {
     calculateMutation.mutate(buildInvoiceCalculatePayload(form.getValues()), {
       onSuccess: (response) => setCalcResult(response.data),
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al calcular la factura",
-        );
+        handleActionError(error, "Error al calcular la factura");
       },
     });
   }
@@ -95,9 +94,9 @@ export function CreateInvoicePage() {
         router.push("/admin/finance/invoices");
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear la factura",
-        );
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear la factura",
+        });
       },
     });
   }

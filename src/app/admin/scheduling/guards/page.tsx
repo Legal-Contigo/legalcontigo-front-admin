@@ -7,8 +7,13 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
 import { getGuardColumns } from "@/features/admin/guards/components/guards-table";
-import { CreateGuardDialog } from "@/features/admin/guards/components/create-guard-dialog";
+import {
+  CreateGuardDialog,
+  type GuardFormValues,
+} from "@/features/admin/guards/components/create-guard-dialog";
 import { DeleteConfirmDialog } from "@/features/admin/shared/components/delete-confirm-dialog";
 import {
   useGuards,
@@ -52,32 +57,38 @@ export default function GuardsPage() {
     [],
   );
 
-  function handleCreate(values: CreateGuardRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Guardia creada exitosamente");
-        setCreateGuardOpen(false);
-      },
-      onError: (error) => {
-        toast.error(error instanceof Error ? error.message : "Error al crear la guardia");
-      },
-    });
+  async function handleCreate(
+    values: CreateGuardRequest,
+    form: UseFormReturn<GuardFormValues>,
+  ) {
+    try {
+      await createMutation.mutateAsync(values);
+      toast.success("Guardia creada exitosamente");
+      setCreateGuardOpen(false);
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "Error al crear la guardia",
+      });
+    }
   }
 
-  function handleEdit(values: CreateGuardRequest) {
+  async function handleEdit(
+    values: CreateGuardRequest,
+    form: UseFormReturn<GuardFormValues>,
+  ) {
     if (!editTarget) return;
-    updateMutation.mutate({
-      id: editTarget.id,
-      data: values,
-    }, {
-      onSuccess: () => {
-        toast.success("Guardia actualizada exitosamente");
-        setEditTarget(null);
-      },
-      onError: (error) => {
-        toast.error(error instanceof Error ? error.message : "Error al actualizar la guardia");
-      },
-    });
+    try {
+      await updateMutation.mutateAsync({
+        id: editTarget.id,
+        data: values,
+      });
+      toast.success("Guardia actualizada exitosamente");
+      setEditTarget(null);
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "Error al actualizar la guardia",
+      });
+    }
   }
 
   function handleDelete() {
@@ -87,7 +98,9 @@ export default function GuardsPage() {
         toast.success("Guardia eliminada");
         setDeleteTarget(null);
       },
-      onError: () => toast.error("Error al eliminar la guardia"),
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar la guardia");
+      },
     });
   }
 

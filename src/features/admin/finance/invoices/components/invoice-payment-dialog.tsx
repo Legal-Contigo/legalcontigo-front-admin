@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { Calculator, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
 
 import {
   Dialog,
@@ -175,9 +176,7 @@ export function InvoicePaymentDialog({
     calculateMutation.mutate(buildInvoicePaymentCalculatePayload(invoice, values), {
       onSuccess: (response) => setCalcResult(response.data),
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al calcular el cobro",
-        );
+        handleActionError(error, "Error al calcular el cobro");
       },
     });
   }
@@ -204,9 +203,9 @@ export function InvoicePaymentDialog({
           onOpenChange(false);
         },
         onError: (error) => {
-          toast.error(
-            error instanceof Error ? error.message : "Error al registrar el cobro",
-          );
+          handleFormSubmitError(error, form, {
+            defaultMessage: "Error al registrar el cobro",
+          });
         },
       },
     );

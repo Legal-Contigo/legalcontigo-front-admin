@@ -26,6 +26,8 @@ import { Separator } from "@/shared/components/ui/separator";
 import { TimePicker } from "@/shared/components/ui/time-picker";
 import { Loader2, Clock } from "lucide-react";
 
+import type { UseFormReturn } from "react-hook-form";
+
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
 const availabilityFormSchema = z.object({
@@ -35,12 +37,15 @@ const availabilityFormSchema = z.object({
   description: z.string().optional().nullable(),
 });
 
-type AvailabilityFormValues = z.infer<typeof availabilityFormSchema>;
+export type AvailabilityFormValues = z.infer<typeof availabilityFormSchema>;
 
 interface CreateAvailabilityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: AvailabilityFormValues) => void;
+  onSubmit: (
+    data: AvailabilityFormValues,
+    form: UseFormReturn<AvailabilityFormValues>,
+  ) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -87,7 +92,7 @@ export function CreateAvailabilityDialog({
           <Form {...form}>
             <form
               id="create-availability-form"
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
               className="space-y-4"
             >
               <FormField

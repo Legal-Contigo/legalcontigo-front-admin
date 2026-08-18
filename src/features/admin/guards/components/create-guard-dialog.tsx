@@ -30,7 +30,6 @@ import {
 } from "@/shared/components/ui/select";
 import { Button } from "@/shared/components/ui/button";
 import { DatePicker } from "@/shared/components/ui/date-picker";
-import { TimePicker } from "@/shared/components/ui/time-picker";
 import { Loader2, Shield, Check, ChevronsUpDown, Clock } from "lucide-react";
 import { useLawyers } from "@/shared/hooks/use-lawyers";
 import { useAvailabilities } from "@/shared/hooks/use-availabilities";
@@ -52,12 +51,17 @@ const guardFormSchema = z.object({
   untilTime: z.string().min(1, "Hora de fin requerida"),
 });
 
-type GuardFormValues = z.infer<typeof guardFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type GuardFormValues = z.infer<typeof guardFormSchema>;
 
 interface CreateGuardDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: { lawyer_id: number; since: string; until: string }) => void;
+  onSubmit: (
+    data: { lawyer_id: number; since: string; until: string },
+    form: UseFormReturn<GuardFormValues>,
+  ) => void | Promise<void>;
   isLoading?: boolean;
   guard?: ApiGuard | null;
 }
@@ -157,11 +161,14 @@ export function CreateGuardDialog({
   }, [open, guard?.id, form, availabilities.length]);
 
   function handleFormSubmit(values: GuardFormValues) {
-    onSubmit({
-      lawyer_id: values.lawyer_id,
-      since: combineDateAndTime(values.sinceDate, values.sinceTime),
-      until: combineDateAndTime(values.untilDate, values.untilTime),
-    });
+    onSubmit(
+      {
+        lawyer_id: values.lawyer_id,
+        since: combineDateAndTime(values.sinceDate, values.sinceTime),
+        until: combineDateAndTime(values.untilDate, values.untilTime),
+      },
+      form,
+    );
   }
 
   return (

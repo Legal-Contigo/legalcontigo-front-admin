@@ -16,6 +16,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -221,10 +222,9 @@ export function CreateTreasuryMovementPage() {
       router.push("/admin/finance/treasury");
     } catch (err) {
       console.error("Error al registrar movimiento:", err);
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "No se pudo guardar el movimiento. Revisa los datos e intenta nuevamente.",
+      handleActionError(
+        err,
+        "No se pudo guardar el movimiento. Revisa los datos e intenta nuevamente.",
       );
     } finally {
       setIsSubmitting(false);

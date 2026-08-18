@@ -27,7 +27,7 @@ import {
   mapCaseTimelineToFeedItems,
   mapLawyerHistoryToFeedItems,
 } from "@/shared/hooks/use-cases";
-import { ApiError } from "@/shared/lib/api/client";
+import { handleActionError } from "@/shared/lib/forms";
 import type { ApiSubject } from "@/shared/lib/api/types";
 import type { Priority } from "@/shared/lib/types";
 import { CaseDetailHeader } from "./case-detail-header";
@@ -240,7 +240,7 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
       toast.success("Abogado asignado correctamente");
       return true;
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "No se pudo asignar el abogado.");
+      handleActionError(err, "No se pudo asignar el abogado.");
       return false;
     }
   }

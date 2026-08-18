@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
@@ -52,8 +53,8 @@ export function AdminEstimatesPage() {
         toast.success("Presupuesto eliminado exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar el presupuesto");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar el presupuesto");
       },
     });
   }

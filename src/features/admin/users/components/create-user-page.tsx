@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2, UserCog } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
 
 import { AdminFormPageShell } from "@/features/admin/shared/components/admin-form-page-shell";
 import {
@@ -61,9 +62,9 @@ export function CreateUserPage() {
         router.push("/admin/persons/users");
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear el usuario",
-        );
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear el usuario",
+        });
       },
     });
   }

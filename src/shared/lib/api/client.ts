@@ -2,62 +2,10 @@
 // Todas las peticiones al backend pasan por aquí
 
 import { API_BASE_URL } from "./config";
+import { ApiError } from "./errors";
 
-// ─── Tipos internos ───────────────────────────────────────────────────────────
-
-export class ApiError extends Error {
-  constructor(
-    public status: number,
-    public statusText: string,
-    public data: unknown,
-  ) {
-    super(ApiError.extractMessage(status, statusText, data));
-    this.name = "ApiError";
-  }
-
-  /**
-   * Extrae un mensaje legible de la respuesta del backend.
-   * Soporta formatos Laravel:
-   * - { message: "..." }
-   * - { error: "...", message: "..." }
-   * - { error: "...", messages: { campo: ["error1", "error2"] } }
-   */
-  private static extractMessage(
-    status: number,
-    statusText: string,
-    data: unknown,
-  ): string {
-    if (data && typeof data === "object") {
-      const d = data as Record<string, unknown>;
-
-      // Errores de validación Laravel: { messages: { campo: [...] } }
-      if (d.messages && typeof d.messages === "object") {
-        const msgs = d.messages as Record<string, string[]>;
-        const firstErrors = Object.values(msgs)
-          .flat()
-          .slice(0, 3);
-        if (firstErrors.length > 0) return firstErrors.join(". ");
-      }
-
-      // Errores de validación Laravel más comunes: { errors: { campo: [...] } }
-      if (d.errors && typeof d.errors === "object") {
-        const msgs = d.errors as Record<string, string[]>;
-        const firstErrors = Object.values(msgs)
-          .flat()
-          .slice(0, 3);
-        if (firstErrors.length > 0) return firstErrors.join(". ");
-      }
-
-      // Mensaje directo: { message: "..." }
-      if (typeof d.message === "string" && d.message) return d.message;
-
-      // Error string: { error: "..." }
-      if (typeof d.error === "string" && d.error) return d.error;
-    }
-
-    return `Error del servidor (${status})`;
-  }
-}
+export { ApiError };
+export type { LaravelValidationPayload } from "./errors";
 
 type RequestInterceptor = (
   config: RequestInit & { url: string },

@@ -7,8 +7,13 @@ import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
+import { handleFormSubmitError, handleActionError } from "@/shared/lib/forms";
+import type { UseFormReturn } from "react-hook-form";
 import { getAvailabilityColumns } from "@/features/admin/availabilities/components/availabilities-table";
-import { CreateAvailabilityDialog } from "@/features/admin/availabilities/components/create-availability-dialog";
+import {
+  CreateAvailabilityDialog,
+  type AvailabilityFormValues,
+} from "@/features/admin/availabilities/components/create-availability-dialog";
 import { DeleteConfirmDialog } from "@/features/admin/shared/components/delete-confirm-dialog";
 import {
   useAvailabilities,
@@ -48,18 +53,19 @@ export default function AvailabilitiesPage() {
     [],
   );
 
-  function handleCreate(values: CreateAvailabilityRequest) {
-    createMutation.mutate(values, {
-      onSuccess: () => {
-        toast.success("Disponibilidad creada exitosamente");
-        setCreateOpen(false);
-      },
-      onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear la disponibilidad",
-        );
-      },
-    });
+  async function handleCreate(
+    values: CreateAvailabilityRequest,
+    form: UseFormReturn<AvailabilityFormValues>,
+  ) {
+    try {
+      await createMutation.mutateAsync(values);
+      toast.success("Disponibilidad creada exitosamente");
+      setCreateOpen(false);
+    } catch (error) {
+      handleFormSubmitError(error, form, {
+        defaultMessage: "Error al crear la disponibilidad",
+      });
+    }
   }
 
   function handleDelete() {
@@ -69,7 +75,9 @@ export default function AvailabilitiesPage() {
         toast.success("Disponibilidad eliminada");
         setDeleteTarget(null);
       },
-      onError: () => toast.error("Error al eliminar la disponibilidad"),
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar la disponibilidad");
+      },
     });
   }
 

@@ -2,7 +2,8 @@
 // Todas las funciones de acceso a datos del backend
 
 export { apiClient, setApiSessionState, ApiError, registerUnauthorizedHandler } from "./client";
-export type { ApiError as ApiErrorType } from "./client";
+export { isApiError, getErrorMessage } from "./errors";
+export type { ApiError as ApiErrorType, LaravelValidationPayload } from "./errors";
 
 // Auth
 export { login, verify, logout } from "./auth";

@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Loader2, Receipt } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
 
 import { AdminFormPageShell } from "@/features/admin/shared/components/admin-form-page-shell";
 import { Button } from "@/shared/components/ui/button";
@@ -87,9 +88,9 @@ export function CreatePaymentPage() {
         router.push("/admin/finance/payments");
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear el pago",
-        );
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear el pago",
+        });
       },
     });
   }

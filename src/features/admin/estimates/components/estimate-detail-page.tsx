@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -284,7 +285,7 @@ export function EstimateDetailPage({
       await acceptEstimateMutation.mutateAsync(estimateId);
       toast.success("Presupuesto aceptado correctamente");
     } catch (actionError) {
-      toast.error(actionError instanceof Error ? actionError.message : "No se pudo aceptar el presupuesto.");
+      handleActionError(actionError, "No se pudo aceptar el presupuesto.");
     }
   }
 
@@ -293,7 +294,7 @@ export function EstimateDetailPage({
       await rejectEstimateMutation.mutateAsync(estimateId);
       toast.success("Presupuesto rechazado correctamente");
     } catch (actionError) {
-      toast.error(actionError instanceof Error ? actionError.message : "No se pudo rechazar el presupuesto.");
+      handleActionError(actionError, "No se pudo rechazar el presupuesto.");
     }
   }
 

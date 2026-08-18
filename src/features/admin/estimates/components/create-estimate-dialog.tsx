@@ -33,10 +33,12 @@ import {
   type SubjectOption,
 } from "./estimate-form-schema";
 
+import type { UseFormReturn } from "react-hook-form";
+
 interface CreateEstimateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: CreateEstimateRequest) => void;
+  onSubmit: (data: CreateEstimateRequest, form: UseFormReturn<EstimateFormValues>) => void | Promise<void>;
   isLoading?: boolean;
   lawyers: LawyerOption[];
   clients: ClientOption[];
@@ -92,7 +94,7 @@ export function CreateEstimateDialog({
   }, [open, form, defaultFormValues]);
 
   function handleFormSubmit(values: EstimateFormValues) {
-    onSubmit(buildCreateEstimatePayload(values));
+    onSubmit(buildCreateEstimatePayload(values), form);
   }
 
   return (

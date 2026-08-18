@@ -1,3 +1,3 @@
 export { getPlanColumns } from "./plans-table";
-export { CreatePlanDialog } from "./create-plan-dialog";
-export { EditPlanDialog } from "./edit-plan-dialog";
+export { CreatePlanDialog, type PlanFormValues } from "./create-plan-dialog";
+export { EditPlanDialog, type EditPlanFormValues } from "./edit-plan-dialog";

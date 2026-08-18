@@ -30,12 +30,14 @@ const subjectFormSchema = z.object({
   name: z.string().min(2, "Nombre de materia requerido"),
 });
 
+import type { UseFormReturn } from "react-hook-form";
+
 type SubjectFormValues = z.infer<typeof subjectFormSchema>;
 
 interface CreateSubjectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: SubjectFormValues) => void;
+  onSubmit: (data: SubjectFormValues, form: UseFormReturn<SubjectFormValues>) => void | Promise<void>;
   isLoading?: boolean;
   /** Si se pasa, el diálogo funciona en modo edición */
   editData?: { id: string; name: string } | null;
@@ -78,7 +80,7 @@ export function CreateSubjectDialog({
         </DialogHeader>
         <Form {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
             className="space-y-4"
           >
             <FormField

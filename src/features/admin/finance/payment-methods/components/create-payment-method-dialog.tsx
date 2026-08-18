@@ -28,12 +28,14 @@ const paymentMethodFormSchema = z.object({
   name: z.string().min(2, "Nombre del método requerido"),
 });
 
-type PaymentMethodFormValues = z.infer<typeof paymentMethodFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type PaymentMethodFormValues = z.infer<typeof paymentMethodFormSchema>;
 
 interface CreatePaymentMethodDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: PaymentMethodFormValues) => void;
+  onSubmit: (data: PaymentMethodFormValues, form: UseFormReturn<PaymentMethodFormValues>) => void | Promise<void>;
   isLoading?: boolean;
   editData?: { id: number; name: string } | null;
 }
@@ -72,7 +74,7 @@ export function CreatePaymentMethodDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit((values) => onSubmit(values, form))} className="space-y-4">
             <FormField
               control={form.control}
               name="name"

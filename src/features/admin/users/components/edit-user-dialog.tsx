@@ -56,13 +56,15 @@ const editUserFormSchema = z.object({
   is_active: z.boolean(),
 });
 
-type EditUserFormValues = z.infer<typeof editUserFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type EditUserFormValues = z.infer<typeof editUserFormSchema>;
 
 interface EditUserDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: ApiAdminUser | null;
-  onSubmit: (data: UpdateUserRequest) => void;
+  onSubmit: (data: UpdateUserRequest, form: UseFormReturn<EditUserFormValues>) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -210,7 +212,7 @@ export function EditUserDialog({
       return;
     }
 
-    onSubmit(payload);
+    onSubmit(payload, form);
   }
 
   return (

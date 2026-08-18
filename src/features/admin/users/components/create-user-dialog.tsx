@@ -38,12 +38,14 @@ const userFormSchema = basePersonFormSchema.refine(
   },
 );
 
-type UserFormValues = z.infer<typeof userFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type UserFormValues = z.infer<typeof userFormSchema>;
 
 interface CreateUserDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: UserFormValues) => void;
+  onSubmit: (data: UserFormValues, form: UseFormReturn<UserFormValues>) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -85,7 +87,7 @@ export function CreateUserDialog({
           <Form {...form}>
             <form
               id="create-user-form"
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
               className="space-y-5"
             >
               <NameFieldsGroup form={form} />

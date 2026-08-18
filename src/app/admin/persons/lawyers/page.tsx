@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Users } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 import { Button } from "@/shared/components/ui/button";
 import { GenericDataTable } from "@/shared/components/generic-data-table";
@@ -74,8 +75,8 @@ export default function AdminLawyersPage() {
         toast.success("Abogado eliminado exitosamente");
         setDeleteTarget(null);
       },
-      onError: () => {
-        toast.error("Error al eliminar el abogado");
+      onError: (error) => {
+        handleActionError(error, "Error al eliminar el abogado");
       },
     });
   }

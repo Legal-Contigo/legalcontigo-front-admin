@@ -29,12 +29,14 @@ const bankFormSchema = z.object({
   code: z.string().min(1, "Código requerido").max(10, "Máximo 10 caracteres"),
 });
 
-type BankFormValues = z.infer<typeof bankFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type BankFormValues = z.infer<typeof bankFormSchema>;
 
 interface CreateBankDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: BankFormValues) => void;
+  onSubmit: (data: BankFormValues, form: UseFormReturn<BankFormValues>) => void | Promise<void>;
   isLoading?: boolean;
   editData?: { id: number; name: string; code: string } | null;
 }
@@ -73,7 +75,7 @@ export function CreateBankDialog({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit((values) => onSubmit(values, form))} className="space-y-4">
             <FormField
               control={form.control}
               name="name"

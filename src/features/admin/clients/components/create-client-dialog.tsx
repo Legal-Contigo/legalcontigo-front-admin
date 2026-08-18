@@ -38,12 +38,14 @@ const clientFormSchema = basePersonFormSchema.refine(
   },
 );
 
-type ClientFormValues = z.infer<typeof clientFormSchema>;
+import type { UseFormReturn } from "react-hook-form";
+
+export type ClientFormValues = z.infer<typeof clientFormSchema>;
 
 interface CreateClientDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: ClientFormValues) => void;
+  onSubmit: (data: ClientFormValues, form: UseFormReturn<ClientFormValues>) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -85,7 +87,7 @@ export function CreateClientDialog({
           <Form {...form}>
             <form
               id="create-client-form"
-              onSubmit={form.handleSubmit(onSubmit)}
+              onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
               className="space-y-5"
             >
               <NameFieldsGroup form={form} />

@@ -25,6 +25,8 @@ import { Button } from "@/shared/components/ui/button";
 import { Loader2 } from "lucide-react";
 import type { ApiPlan } from "@/shared/lib/api/types";
 
+import type { UseFormReturn } from "react-hook-form";
+
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
 const planFormSchema = z.object({
@@ -34,13 +36,16 @@ const planFormSchema = z.object({
   minutes_limit: z.string().min(1, "Límite de minutos requerido"),
 });
 
-type PlanFormValues = z.infer<typeof planFormSchema>;
+export type EditPlanFormValues = z.infer<typeof planFormSchema>;
 
 interface EditPlanDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   plan: ApiPlan | null;
-  onSubmit: (data: { name: string; price: number; duration: number; minutes_limit: number }) => void;
+  onSubmit: (
+    data: { name: string; price: number; duration: number; minutes_limit: number },
+    form: UseFormReturn<EditPlanFormValues>,
+  ) => void | Promise<void>;
   isLoading?: boolean;
 }
 
@@ -51,7 +56,7 @@ export function EditPlanDialog({
   onSubmit,
   isLoading = false,
 }: EditPlanDialogProps) {
-  const form = useForm<PlanFormValues>({
+  const form = useForm<EditPlanFormValues>({
     resolver: zodResolver(planFormSchema),
     defaultValues: {
       name: "",
@@ -87,12 +92,15 @@ export function EditPlanDialog({
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit((values) =>
-              onSubmit({
-                name: values.name,
-                price: parseFloat(values.price),
-                duration: parseInt(values.duration, 10),
-                minutes_limit: parseInt(values.minutes_limit, 10),
-              })
+              onSubmit(
+                {
+                  name: values.name,
+                  price: parseFloat(values.price),
+                  duration: parseInt(values.duration, 10),
+                  minutes_limit: parseInt(values.minutes_limit, 10),
+                },
+                form,
+              )
             )}
             className="space-y-4"
           >

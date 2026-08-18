@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ClipboardList, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { handleFormSubmitError } from "@/shared/lib/forms";
 
 import { AdminFormPageShell } from "@/features/admin/shared/components/admin-form-page-shell";
 import { Button } from "@/shared/components/ui/button";
@@ -61,9 +62,9 @@ export function CreateEstimatePage() {
         router.push("/admin/finance/estimates");
       },
       onError: (error) => {
-        toast.error(
-          error instanceof Error ? error.message : "Error al crear el presupuesto",
-        );
+        handleFormSubmitError(error, form, {
+          defaultMessage: "Error al crear el presupuesto",
+        });
       },
     });
   }
