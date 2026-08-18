@@ -178,7 +178,7 @@ export function CreatePaymentDialog({
                       <SelectContent>
                         {accounts.map((a) => (
                           <SelectItem key={a.id} value={String(a.id)}>
-                            {a.name} ({getAccountCurrencyCode(a)})
+                            {a.name} ({getAccountCurrencyCode(a)}) — Saldo: {Number(a.balance || 0).toLocaleString("es-VE")} {getAccountCurrencyCode(a)}
                           </SelectItem>
                         ))}
                       </SelectContent>

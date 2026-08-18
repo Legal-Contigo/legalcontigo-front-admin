@@ -86,6 +86,8 @@ export interface AccountOption {
   id: number;
   name: string;
   nro_account: string | null;
+  currency?: string;
+  balance?: number;
 }
 
 export interface PaymentMethodOption {

@@ -211,11 +211,11 @@ export function CreateTreasuryMovementPage() {
                   </div>
                 )}
 
-                {/* Plataforma de Origen para Abono */}
+                {/* Origen para Abono */}
                 {type === "abono" && (
                   <div className="space-y-1.5">
                     <Label htmlFor="originPlatform" className="text-xs font-medium">
-                      Plataforma u origen del abono
+                      Origen del abono
                     </Label>
                     <Input
                       id="originPlatform"
@@ -240,7 +240,7 @@ export function CreateTreasuryMovementPage() {
                           <SelectContent>
                             {accounts.map((acc) => (
                               <SelectItem key={acc.id} value={String(acc.id)}>
-                                {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                                {acc.name} ({getAccountCurrency(acc)}) — Saldo: {Number(acc.balance || 0).toLocaleString("es-VE")} {getAccountCurrency(acc)}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -258,7 +258,7 @@ export function CreateTreasuryMovementPage() {
                           <SelectContent>
                             {accounts.map((acc) => (
                               <SelectItem key={acc.id} value={String(acc.id)}>
-                                {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                                {acc.name} ({getAccountCurrency(acc)}) — Saldo: {Number(acc.balance || 0).toLocaleString("es-VE")} {getAccountCurrency(acc)}
                               </SelectItem>
                             ))}
                           </SelectContent>

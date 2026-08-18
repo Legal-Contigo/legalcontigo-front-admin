@@ -77,6 +77,7 @@ export function useInvoiceFormOptions() {
       name: account.name,
       nro_account: account.nro_account,
       currency: getAccountCurrencyCode(account),
+      balance: account.balance,
     }));
   }, [accountsData]);
 

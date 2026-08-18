@@ -226,7 +226,7 @@ export function InvoicePaymentsSection({
                         <SelectContent>
                           {accounts.map((account) => (
                             <SelectItem key={account.id} value={String(account.id)}>
-                              {account.name}
+                              {account.name} ({account.currency}){account.balance !== undefined ? ` — Saldo: ${Number(account.balance).toLocaleString("es-VE")} ${account.currency}` : ""}
                             </SelectItem>
                           ))}
                         </SelectContent>

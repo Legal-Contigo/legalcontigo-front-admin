@@ -175,7 +175,7 @@ export function CreatePaymentPage() {
                         <SelectContent>
                           {accounts.map((account) => (
                             <SelectItem key={account.id} value={String(account.id)}>
-                              {account.name} ({getAccountCurrencyCode(account)})
+                              {account.name} ({getAccountCurrencyCode(account)}) — Saldo: {Number(account.balance || 0).toLocaleString("es-VE")} {getAccountCurrencyCode(account)}
                             </SelectItem>
                           ))}
                         </SelectContent>

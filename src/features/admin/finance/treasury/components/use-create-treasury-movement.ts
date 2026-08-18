@@ -19,7 +19,7 @@ export function useCreateTreasuryMovement() {
   const [type, setType] = React.useState<TreasuryMovementType>("conversion");
   const [sourceAccountId, setSourceAccountId] = React.useState<string>("");
   const [destinationAccountId, setDestinationAccountId] = React.useState<string>("");
-  const [originPlatform, setOriginPlatform] = React.useState<string>("Binance P2P");
+  const [originPlatform, setOriginPlatform] = React.useState<string>("");
   const [adjustmentDirection, setAdjustmentDirection] = React.useState<"IN" | "OUT">("OUT");
   const [operationAmount, setOperationAmount] = React.useState<string>("");
   const [creditedAmount, setCreditedAmount] = React.useState<string>("");
