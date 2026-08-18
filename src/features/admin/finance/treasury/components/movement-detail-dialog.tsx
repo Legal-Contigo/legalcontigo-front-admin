@@ -7,6 +7,7 @@ import {
   Tag,
   Building2,
   RefreshCw,
+  SlidersHorizontal,
   Loader2,
 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
@@ -41,7 +42,7 @@ export function MovementDetailDialog({
   const isConversionOrTransfer =
     movementDetail?.type === "conversion" ||
     movementDetail?.type === "transfer" ||
-    (!!outDetail && !!inDetail);
+    (!!outDetail && !!inDetail && movementDetail?.type !== "adjustment");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -122,6 +123,31 @@ export function MovementDetailDialog({
                     <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono block">
                       +{Number(inDetail.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} {getAccountCurrencyCode(inDetail.account)}
                     </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Banner destacado para Ajuste de Cuenta */}
+            {movementDetail.type === "adjustment" && (outDetail || inDetail) && (
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-300 dark:border-amber-800/60 space-y-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                  <SlidersHorizontal className="h-4 w-4" /> Detalle del Ajuste Contable
+                </span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <div className="space-y-0.5">
+                    <span className="text-[11px] text-muted-foreground">Cuenta Afectada:</span>
+                    <p className="text-sm font-bold text-foreground">
+                      {(outDetail || inDetail)?.account?.name || `Cuenta #${(outDetail || inDetail)?.account_id}`}
+                    </p>
+                  </div>
+                  <div className="space-y-0.5 sm:text-right">
+                    <span className="text-[11px] text-muted-foreground">Impacto del Ajuste:</span>
+                    <p className={`text-base font-extrabold font-mono ${outDetail ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                      {outDetail
+                        ? `-${Number(outDetail.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} ${getAccountCurrencyCode(outDetail.account)} (Resta/Salida)`
+                        : `+${Number(inDetail?.amount).toLocaleString("es-VE", { minimumFractionDigits: 2 })} ${getAccountCurrencyCode(inDetail?.account)} (Suma/Entrada)`}
+                    </p>
                   </div>
                 </div>
               </div>

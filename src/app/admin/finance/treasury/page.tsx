@@ -90,11 +90,12 @@ export default function AdminTreasuryPage() {
         // 2. Mapear movimientos
         if (movRes && movRes.data && movRes.data.length > 0) {
           const mappedMovements: TreasuryMovement[] = movRes.data.map((mov: ApiMovement) => {
-            let uiType: "abono" | "conversion" | "transferencia" | "gasto" = "abono";
+            let uiType: "abono" | "conversion" | "transferencia" | "gasto" | "ajuste" = "abono";
             if (mov.type === "fee") uiType = "gasto";
             else if (mov.type === "transfer") uiType = "transferencia";
             else if (mov.type === "conversion") uiType = "conversion";
-            else if (mov.type === "platform_reception" || mov.type === "adjustment") uiType = "abono";
+            else if (mov.type === "adjustment") uiType = "ajuste";
+            else if (mov.type === "platform_reception") uiType = "abono";
 
             const details = mov.details || [];
             const outLine = details.find((d) => d.type === "OUT");

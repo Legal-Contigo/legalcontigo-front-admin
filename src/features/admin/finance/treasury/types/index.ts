@@ -2,7 +2,7 @@ export type TreasuryCurrency = "USD" | "USDT" | "VES" | "EUR" | string;
 
 export type TreasuryAccountType = "WALLET" | "BANK" | "EXCHANGE" | "CAJA" | string;
 
-export type TreasuryMovementType = "abono" | "conversion" | "transferencia" | "gasto";
+export type TreasuryMovementType = "abono" | "conversion" | "transferencia" | "gasto" | "ajuste";
 
 export interface TreasuryAccount {
   id: string | number;

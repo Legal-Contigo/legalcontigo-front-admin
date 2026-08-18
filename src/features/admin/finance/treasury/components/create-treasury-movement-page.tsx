@@ -2,21 +2,19 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowDownLeft,
   ArrowRightLeft,
   ArrowUpRight,
   RefreshCw,
+  SlidersHorizontal,
   Calculator,
   Calendar as CalendarIcon,
   CheckCircle2,
   Landmark,
   Loader2,
 } from "lucide-react";
-import { toast } from "sonner";
-import { handleActionError } from "@/shared/lib/forms";
 
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -31,205 +29,45 @@ import {
 } from "@/shared/components/ui/select";
 import { DatePicker } from "@/shared/components/ui/date-picker";
 
-import { getAccounts, getUsdtToday, createMovement } from "@/shared/lib/api";
-import { getAccountCurrencyCode, type ApiAccount, type CreateMovementPayloadApi } from "@/shared/lib/api";
-import type { TreasuryMovementType } from "../types";
+import { useCreateTreasuryMovement } from "./use-create-treasury-movement";
 
 export function CreateTreasuryMovementPage() {
-  const router = useRouter();
-
-  const [accounts, setAccounts] = React.useState<ApiAccount[]>([]);
-  const [usdtRate, setUsdtRate] = React.useState<number | null>(null);
-  const [loadingAccounts, setLoadingAccounts] = React.useState(true);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-  const [type, setType] = React.useState<TreasuryMovementType>("conversion");
-  const [sourceAccountId, setSourceAccountId] = React.useState<string>("");
-  const [destinationAccountId, setDestinationAccountId] = React.useState<string>("");
-  const [originPlatform, setOriginPlatform] = React.useState<string>("Binance P2P");
-  const [operationAmount, setOperationAmount] = React.useState<string>("");
-  const [creditedAmount, setCreditedAmount] = React.useState<string>("");
-  const [fee, setFee] = React.useState<string>("");
-  const [tax, setTax] = React.useState<string>("");
-  const [concept, setConcept] = React.useState<string>("");
-  const [reference, setReference] = React.useState<string>("");
-  const [effectiveDate, setEffectiveDate] = React.useState<Date | undefined>(() => new Date());
-
-  // Cargar cuentas reales y tasa USDT del backend
-  React.useEffect(() => {
-    async function loadAccounts() {
-      try {
-        setLoadingAccounts(true);
-        const [res, usdtRes] = await Promise.all([
-          getAccounts().catch(() => null),
-          getUsdtToday().catch(() => null),
-        ]);
-
-        if (usdtRes?.data?.value) {
-          setUsdtRate(Number(usdtRes.data.value));
-        }
-
-        if (res && res.data) {
-          const list = res.data || [];
-          setAccounts(list);
-          if (list.length > 0) {
-            setSourceAccountId(String(list[0].id));
-            if (list.length > 1) {
-              setDestinationAccountId(String(list[1].id));
-            } else {
-              setDestinationAccountId(String(list[0].id));
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Error al cargar cuentas de tesorería:", err);
-        handleActionError(err, "No se pudieron cargar las cuentas de tesorería");
-      } finally {
-        setLoadingAccounts(false);
-      }
-    }
-    loadAccounts();
-  }, []);
-
-  const getAccountCurrency = React.useCallback((acc?: ApiAccount | null): string => {
-    return getAccountCurrencyCode(acc);
-  }, []);
-
-  const sourceAccount = accounts.find((a) => String(a.id) === sourceAccountId);
-  const destinationAccount = accounts.find((a) => String(a.id) === destinationAccountId);
-
-  const sourceCurrency = getAccountCurrency(sourceAccount);
-  const destinationCurrency = getAccountCurrency(destinationAccount);
-
-  // Tasa implícita en tiempo real para conversiones
-  const implicitRate = React.useMemo(() => {
-    const op = parseFloat(operationAmount);
-    const cr = parseFloat(creditedAmount);
-    if (op > 0 && cr > 0) return cr / op;
-    return null;
-  }, [operationAmount, creditedAmount]);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    const effAt = effectiveDate
-      ? effectiveDate.toISOString().slice(0, 19).replace("T", " ")
-      : new Date().toISOString().slice(0, 19).replace("T", " ");
-
-    let payload: CreateMovementPayloadApi;
-
-    if (type === "abono") {
-      if (!destinationAccountId) {
-        toast.error("Selecciona una cuenta destino");
-        return;
-      }
-      const amountVal = parseFloat(operationAmount);
-      if (!amountVal || amountVal <= 0) {
-        toast.error("Ingresa un monto válido");
-        return;
-      }
-      payload = {
-        type: "platform_reception",
-        effective_at: effAt,
-        destination_account_id: Number(destinationAccountId),
-        received_amount: amountVal,
-        origin_platform: originPlatform || "Plataforma",
-        description: concept || `Abono recibido en ${destinationAccount?.name || "cuenta"}`,
-        reference: reference || null,
-        fee_amount: fee ? parseFloat(fee) : 0,
-      };
-    } else if (type === "gasto") {
-      if (!sourceAccountId) {
-        toast.error("Selecciona una cuenta origen");
-        return;
-      }
-      const amountVal = parseFloat(operationAmount);
-      if (!amountVal || amountVal <= 0) {
-        toast.error("Ingresa un monto de gasto válido");
-        return;
-      }
-      payload = {
-        type: "fee",
-        effective_at: effAt,
-        account_id: Number(sourceAccountId),
-        amount: amountVal,
-        fee_amount: fee ? parseFloat(fee) : 0,
-        description: concept || `Gasto desde ${sourceAccount?.name || "cuenta"}`,
-        reference: reference || null,
-      };
-    } else if (type === "transferencia") {
-      if (!sourceAccountId || !destinationAccountId) {
-        toast.error("Selecciona cuenta origen y destino");
-        return;
-      }
-      if (sourceAccountId === destinationAccountId) {
-        toast.error("La cuenta origen y destino deben ser diferentes");
-        return;
-      }
-      const opAmountVal = parseFloat(operationAmount);
-      const crAmountVal = creditedAmount ? parseFloat(creditedAmount) : opAmountVal;
-      if (!opAmountVal || opAmountVal <= 0) {
-        toast.error("Ingresa el monto de la transferencia");
-        return;
-      }
-      payload = {
-        type: "transfer",
-        effective_at: effAt,
-        origin_account_id: Number(sourceAccountId),
-        destination_account_id: Number(destinationAccountId),
-        operation_amount: opAmountVal,
-        credited_amount: crAmountVal,
-        fee_amount: fee ? parseFloat(fee) : 0,
-        description: concept || "Transferencia entre cuentas",
-        reference: reference || null,
-      };
-    } else {
-      // conversion
-      if (!sourceAccountId || !destinationAccountId) {
-        toast.error("Selecciona cuenta origen y destino para la conversión");
-        return;
-      }
-      if (sourceAccountId === destinationAccountId) {
-        toast.error("La cuenta origen y destino deben ser distintas");
-        return;
-      }
-      const opVal = parseFloat(operationAmount);
-      const crVal = parseFloat(creditedAmount);
-      if (!opVal || opVal <= 0 || !crVal || crVal <= 0) {
-        toast.error("Ingresa el monto operado y el acreditado");
-        return;
-      }
-      payload = {
-        type: "conversion",
-        effective_at: effAt,
-        origin_account_id: Number(sourceAccountId),
-        destination_account_id: Number(destinationAccountId),
-        operation_amount: opVal,
-        credited_amount: crVal,
-        exchange_rate: implicitRate || undefined,
-        fee_amount: fee ? parseFloat(fee) : 0,
-        tax_amount: tax ? parseFloat(tax) : 0,
-        description: concept || "Conversión de divisa",
-        reference: reference || null,
-      };
-    }
-
-    try {
-      setIsSubmitting(true);
-      await createMovement(payload);
-      toast.success("Movimiento de tesorería registrado exitosamente");
-      router.push("/admin/finance/treasury");
-    } catch (err) {
-      console.error("Error al registrar movimiento:", err);
-      handleActionError(
-        err,
-        "No se pudo guardar el movimiento. Revisa los datos e intenta nuevamente.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+  const {
+    router,
+    accounts,
+    usdtRate,
+    loadingAccounts,
+    isSubmitting,
+    type,
+    setType,
+    sourceAccountId,
+    setSourceAccountId,
+    destinationAccountId,
+    setDestinationAccountId,
+    originPlatform,
+    setOriginPlatform,
+    adjustmentDirection,
+    setAdjustmentDirection,
+    operationAmount,
+    setOperationAmount,
+    creditedAmount,
+    setCreditedAmount,
+    fee,
+    setFee,
+    tax,
+    setTax,
+    concept,
+    setConcept,
+    reference,
+    setReference,
+    effectiveDate,
+    setEffectiveDate,
+    sourceCurrency,
+    destinationCurrency,
+    implicitRate,
+    getAccountCurrency,
+    handleSubmit,
+  } = useCreateTreasuryMovement();
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
@@ -285,20 +123,21 @@ export function CreateTreasuryMovementPage() {
                   1. Tipo de movimiento y fecha
                 </Label>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-muted/60 rounded-xl border border-border/40">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1.5 bg-muted/60 rounded-xl border border-border/40">
                   {(
                     [
                       { id: "abono", label: "Abono", icon: ArrowDownLeft },
                       { id: "conversion", label: "Conversión", icon: RefreshCw },
                       { id: "transferencia", label: "Transferencia", icon: ArrowRightLeft },
                       { id: "gasto", label: "Gasto", icon: ArrowUpRight },
+                      { id: "ajuste", label: "Ajuste", icon: SlidersHorizontal },
                     ] as const
                   ).map(({ id, label, icon: Icon }) => (
                     <button
                       type="button"
                       key={id}
                       onClick={() => setType(id)}
-                      className={`flex items-center justify-center gap-1 py-2 px-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
+                      className={`flex items-center justify-center gap-1 py-2 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all ${
                         type === id
                           ? "bg-petroleo text-white shadow-sm scale-[1.02]"
                           : "text-muted-foreground hover:text-foreground hover:bg-background/80"
@@ -326,8 +165,51 @@ export function CreateTreasuryMovementPage() {
               {/* Sección 2: Cuentas y Montos */}
               <div className="space-y-4 pt-2 border-t border-border/40">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  2. {type === "conversion" ? "Conversión de divisa" : type === "transferencia" ? "Transferencia entre cuentas" : type === "abono" ? "Abono a cuenta" : "Registro de gasto"}
+                  2. {type === "conversion" ? "Conversión de divisa" : type === "transferencia" ? "Transferencia entre cuentas" : type === "abono" ? "Abono a cuenta" : type === "ajuste" ? "Ajuste manual de saldo" : "Registro de gasto"}
                 </Label>
+
+                {/* Si es Ajuste */}
+                {type === "ajuste" && (
+                  <div className="space-y-4 p-4 bg-amber-500/10 border border-amber-300 dark:border-amber-800/50 rounded-xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium text-foreground">Cuenta a ajustar *</Label>
+                        <Select value={sourceAccountId} onValueChange={setSourceAccountId}>
+                          <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg bg-background">
+                            <SelectValue placeholder="Seleccionar cuenta" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {accounts.map((acc) => (
+                              <SelectItem key={acc.id} value={String(acc.id)}>
+                                {acc.name} ({getAccountCurrency(acc)}) — Saldo: {Number(acc.balance || 0).toLocaleString("es-VE")} {getAccountCurrency(acc)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium text-foreground">Efecto del Ajuste *</Label>
+                        <Select
+                          value={adjustmentDirection}
+                          onValueChange={(val: "IN" | "OUT") => setAdjustmentDirection(val)}
+                        >
+                          <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg bg-background">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="IN" className="text-emerald-600 font-semibold">
+                              + Entrada (Suma / Aumenta saldo)
+                            </SelectItem>
+                            <SelectItem value="OUT" className="text-rose-600 font-semibold">
+                              - Salida (Resta / Disminuye saldo)
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* Plataforma de Origen para Abono */}
                 {type === "abono" && (
@@ -345,43 +227,46 @@ export function CreateTreasuryMovementPage() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {type !== "abono" && (
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Cuenta origen</Label>
-                      <Select value={sourceAccountId} onValueChange={setSourceAccountId}>
-                        <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg">
-                          <SelectValue placeholder="Seleccionar origen" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {accounts.map((acc) => (
-                            <SelectItem key={acc.id} value={String(acc.id)}>
-                              {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
+                {/* Selectores de cuenta Origen / Destino (para abono, gasto, transferencia, conversión) */}
+                {type !== "ajuste" && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {type !== "abono" && (
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Cuenta origen</Label>
+                        <Select value={sourceAccountId} onValueChange={setSourceAccountId}>
+                          <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg">
+                            <SelectValue placeholder="Seleccionar origen" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {accounts.map((acc) => (
+                              <SelectItem key={acc.id} value={String(acc.id)}>
+                                {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
 
-                  {type !== "gasto" && (
-                    <div className="space-y-1.5">
-                      <Label className="text-xs font-medium">Cuenta destino</Label>
-                      <Select value={destinationAccountId} onValueChange={setDestinationAccountId}>
-                        <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg">
-                          <SelectValue placeholder="Seleccionar destino" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {accounts.map((acc) => (
-                            <SelectItem key={acc.id} value={String(acc.id)}>
-                              {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  )}
-                </div>
+                    {type !== "gasto" && (
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-medium">Cuenta destino</Label>
+                        <Select value={destinationAccountId} onValueChange={setDestinationAccountId}>
+                          <SelectTrigger className="h-10 text-xs sm:text-sm rounded-lg">
+                            <SelectValue placeholder="Seleccionar destino" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {accounts.map((acc) => (
+                              <SelectItem key={acc.id} value={String(acc.id)}>
+                                {acc.name} ({getAccountCurrency(acc)}) — {acc.nro_account ? `Nro: ${acc.nro_account}` : acc.bank || "Caja"}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Montos segun Moneda Nativa */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -391,6 +276,8 @@ export function CreateTreasuryMovementPage() {
                         ? `Monto del abono (${destinationCurrency})`
                         : type === "gasto"
                         ? `Monto del gasto (${sourceCurrency})`
+                        : type === "ajuste"
+                        ? `Monto a ajustar (${sourceCurrency}) *`
                         : `Monto de operación (${sourceCurrency})`}
                     </Label>
                     <div className="relative">
@@ -481,15 +368,18 @@ export function CreateTreasuryMovementPage() {
               {/* Sección 3: Detalles Adicionales */}
               <div className="space-y-3 pt-2 border-t border-border/40">
                 <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  3. Detalles de comprobante y cargos
+                  3. Detalles de comprobante y motivo
                 </Label>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <Label htmlFor="concept" className="text-xs font-medium">Concepto / Descripción</Label>
+                    <Label htmlFor="concept" className="text-xs font-medium flex items-center justify-between">
+                      <span>Concepto / Motivo {type === "ajuste" ? <strong className="text-rose-600 dark:text-rose-400">* (Obligatorio)</strong> : ""}</span>
+                    </Label>
                     <Input
                       id="concept"
-                      placeholder="Ej: Cambio P2P Binance a Banco de Venezuela"
+                      required={type === "ajuste"}
+                      placeholder={type === "ajuste" ? "Motivo del ajuste (ej: Corrección por cobro indebido de comisión)" : "Ej: Pago de servicios / Abono"}
                       value={concept}
                       onChange={(e) => setConcept(e.target.value)}
                       className="text-xs sm:text-sm h-10 rounded-lg"
@@ -500,7 +390,7 @@ export function CreateTreasuryMovementPage() {
                     <Label htmlFor="reference" className="text-xs font-medium">Nro. de Referencia / Comprobante</Label>
                     <Input
                       id="reference"
-                      placeholder="Ej: P2P-984210"
+                      placeholder="Ej: REF-984210"
                       value={reference}
                       onChange={(e) => setReference(e.target.value)}
                       className="text-xs sm:text-sm h-10 rounded-lg"

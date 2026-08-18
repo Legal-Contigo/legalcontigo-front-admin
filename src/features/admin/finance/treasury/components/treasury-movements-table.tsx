@@ -6,9 +6,12 @@ import {
   ArrowRightLeft,
   ArrowUpRight,
   RefreshCw,
+  SlidersHorizontal,
   Search,
   Filter,
   Eye,
+  Calendar as CalendarIcon,
+  X,
 } from "lucide-react";
 
 import { Input } from "@/shared/components/ui/input";
@@ -30,6 +33,8 @@ interface TreasuryMovementsTableProps {
 export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProps) {
   const [search, setSearch] = React.useState("");
   const [filterType, setFilterType] = React.useState<TreasuryMovementType | "all">("all");
+  const [startDate, setStartDate] = React.useState("");
+  const [endDate, setEndDate] = React.useState("");
 
   // Estado para el modal de detalle del movimiento (obtenido via GET /api/v1/movements/{id})
   const [selectedMovementId, setSelectedMovementId] = React.useState<string | number | null>(null);
@@ -55,6 +60,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
 
   const filteredMovements = React.useMemo(() => {
     return movements.filter((m) => {
+      // 1. Filtro por tipo
       let matchesType = filterType === "all";
       if (!matchesType) {
         const t = (m.type || m.backendType || "").toLowerCase();
@@ -66,22 +72,55 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
           matchesType = t === "transferencia" || t === "transfer";
         } else if (filterType === "conversion") {
           matchesType = t === "conversion";
+        } else if (filterType === "ajuste") {
+          matchesType = t === "ajuste" || t === "adjustment";
         }
       }
 
+      // 2. Filtro por fecha (YYYY-MM-DD)
+      let matchesDate = true;
+      if (startDate || endDate) {
+        // Obtenemos la fecha en formato YYYY-MM-DD
+        let movDateStr = "";
+        if (m.effectiveDate && m.effectiveDate !== "Sin fecha") {
+          const parts = m.effectiveDate.split(/[\s,/]+/);
+          if (parts.length >= 3) {
+            // Si viene en formato D/M/YYYY o DD/MM/YYYY
+            const d = parts[0].padStart(2, "0");
+            const mo = parts[1].padStart(2, "0");
+            const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+            movDateStr = `${y}-${mo}-${d}`;
+          }
+        }
+        if (!movDateStr && m.createdAt) {
+          movDateStr = m.createdAt.slice(0, 10);
+        }
+
+        if (movDateStr) {
+          if (startDate && movDateStr < startDate) {
+            matchesDate = false;
+          }
+          if (endDate && movDateStr > endDate) {
+            matchesDate = false;
+          }
+        }
+      }
+
+      // 3. Filtro por búsqueda de texto
       const term = search.toLowerCase().trim();
-      if (!term) return matchesType;
+      let matchesSearch = true;
+      if (term) {
+        matchesSearch =
+          (m.concept?.toLowerCase().includes(term) ?? false) ||
+          (m.reference?.toLowerCase().includes(term) ?? false) ||
+          (m.sourceAccountName?.toLowerCase().includes(term) ?? false) ||
+          (m.destinationAccountName?.toLowerCase().includes(term) ?? false) ||
+          (m.accountName?.toLowerCase().includes(term) ?? false);
+      }
 
-      const matchesSearch =
-        m.concept?.toLowerCase().includes(term) ||
-        m.reference?.toLowerCase().includes(term) ||
-        m.sourceAccountName?.toLowerCase().includes(term) ||
-        m.destinationAccountName?.toLowerCase().includes(term) ||
-        m.accountName?.toLowerCase().includes(term);
-
-      return matchesType && matchesSearch;
+      return matchesType && matchesDate && matchesSearch;
     });
-  }, [movements, filterType, search]);
+  }, [movements, filterType, search, startDate, endDate]);
 
   function renderTypeBadge(type: string) {
     switch (type) {
@@ -113,6 +152,13 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
             <ArrowUpRight className="h-3 w-3" /> Gasto
           </Badge>
         );
+      case "ajuste":
+      case "adjustment":
+        return (
+          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 border-amber-500/20 gap-1 text-xs font-semibold">
+            <SlidersHorizontal className="h-3 w-3" /> Ajuste
+          </Badge>
+        );
       default:
         return (
           <Badge variant="outline" className="gap-1 text-xs uppercase font-medium">
@@ -132,12 +178,46 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                 Movimientos recientes
               </CardTitle>
               <p className="text-xs text-muted-foreground sm:text-sm">
-                Recepciones, transferencias, conversiones, cargos y gastos registrados.
+                Recepciones, transferencias, conversiones, cargos, ajustes y gastos registrados.
               </p>
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <div className="relative w-full sm:w-64">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              {/* Rango de fechas */}
+              <div className="flex items-center gap-1.5 bg-muted/40 p-1 rounded-lg border border-border/50 text-xs">
+                <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground ml-1 shrink-0" />
+                <span className="text-[11px] text-muted-foreground">Desde:</span>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-petroleo"
+                />
+                <span className="text-[11px] text-muted-foreground">Hasta:</span>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="bg-background border border-border/60 rounded px-1.5 py-0.5 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-petroleo"
+                />
+                {(startDate || endDate) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setStartDate("");
+                      setEndDate("");
+                    }}
+                    className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                    title="Limpiar fechas"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+
+              {/* Búsqueda */}
+              <div className="relative w-full sm:w-56">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Buscar movimiento..."
@@ -161,6 +241,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
                 { key: "conversion", label: "Conversión" },
                 { key: "transferencia", label: "Transferencia" },
                 { key: "gasto", label: "Gasto" },
+                { key: "ajuste", label: "Ajuste" },
               ] as const
             ).map((item) => (
               <Button
