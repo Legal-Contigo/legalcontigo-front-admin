@@ -8,5 +8,9 @@ const targets = [
 ];
 
 for (const target of targets) {
-  fs.rmSync(target, { recursive: true, force: true });
+  try {
+    fs.rmSync(target, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  } catch {
+    // Ignore locked files when dev server is running
+  }
 }

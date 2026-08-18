@@ -164,6 +164,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    @apply max-w-full overflow-x-hidden;
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -242,3 +246,87 @@ input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
 }
+
+/* ===================================================
+   📜 Scrollbars estilizados (Sidebar, Tablas y X-Scroll)
+   =================================================== */
+[data-sidebar="content"],
+[data-slot="sidebar-content"] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+[data-sidebar="content"]::-webkit-scrollbar,
+[data-slot="sidebar-content"]::-webkit-scrollbar {
+  width: 5px;
+}
+
+[data-sidebar="content"]::-webkit-scrollbar-track,
+[data-slot="sidebar-content"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-sidebar="content"]::-webkit-scrollbar-thumb,
+[data-slot="sidebar-content"]::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+
+[data-sidebar="content"]::-webkit-scrollbar-thumb:hover,
+[data-slot="sidebar-content"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(208, 186, 147, 0.45);
+}
+
+/* Scrollbar estilizado para contenedores de tablas y scroll horizontal */
+[data-slot="table-container"],
+.overflow-x-auto,
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 56, 57, 0.2) transparent;
+}
+
+.dark [data-slot="table-container"],
+.dark .overflow-x-auto,
+.dark .custom-scrollbar {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+[data-slot="table-container"]::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+[data-slot="table-container"]::-webkit-scrollbar-track,
+.overflow-x-auto::-webkit-scrollbar-track,
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-slot="table-container"]::-webkit-scrollbar-thumb,
+.overflow-x-auto::-webkit-scrollbar-thumb,
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 56, 57, 0.2);
+  border-radius: 9999px;
+}
+
+[data-slot="table-container"]::-webkit-scrollbar-thumb:hover,
+.overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(208, 186, 147, 0.7);
+}
+
+.dark [data-slot="table-container"]::-webkit-scrollbar-thumb,
+.dark .overflow-x-auto::-webkit-scrollbar-thumb,
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark [data-slot="table-container"]::-webkit-scrollbar-thumb:hover,
+.dark .overflow-x-auto::-webkit-scrollbar-thumb:hover,
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(208, 186, 147, 0.5);
+}
+
+

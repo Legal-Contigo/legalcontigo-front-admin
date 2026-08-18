@@ -49,7 +49,7 @@ export default async function AdminLayout({
                 }
             >
                 <AppSidebar user={session.user} />
-                <SidebarInset>
+                <SidebarInset className="min-w-0">
                     <header className="flex h-14 sm:h-16 shrink-0 items-center gap-2 border-b border-border/60 bg-card px-2 sm:px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
                         <div className="flex w-full items-center gap-2 px-1 sm:px-4">
                             <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
@@ -74,7 +74,7 @@ export default async function AdminLayout({
                             </div>
                         </div>
                     </header>
-                    <main className="flex-1 overflow-auto bg-background p-3 sm:p-4 md:p-6">
+                    <main className="flex-1 min-w-0 overflow-y-auto bg-background p-3 sm:p-4 md:p-6">
                         {children}
                     </main>
                 </SidebarInset>
