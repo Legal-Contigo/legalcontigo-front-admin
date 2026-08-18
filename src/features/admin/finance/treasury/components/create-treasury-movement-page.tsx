@@ -83,7 +83,7 @@ export function CreateTreasuryMovementPage() {
         }
       } catch (err) {
         console.error("Error al cargar cuentas de tesorería:", err);
-        toast.error("No se pudieron cargar las cuentas de tesorería");
+        handleActionError(err, "No se pudieron cargar las cuentas de tesorería");
       } finally {
         setLoadingAccounts(false);
       }

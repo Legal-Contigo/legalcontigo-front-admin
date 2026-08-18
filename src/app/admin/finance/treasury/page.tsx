@@ -20,6 +20,7 @@ import type {
 } from "@/features/admin/finance/treasury/types";
 
 import { getAccounts, getTreasuryStats, getMovements, getAccountCurrencyCode } from "@/shared/lib/api";
+import { handleActionError } from "@/shared/lib/forms";
 import type {
   ApiAccount,
   ApiMovement,
@@ -39,11 +40,12 @@ export default function AdminTreasuryPage() {
     let isCancelled = false;
 
     async function loadTreasuryData() {
+      let loadError: unknown = null;
       try {
         const [statsRes, accRes, movRes] = await Promise.all([
-          getTreasuryStats().catch(() => null),
-          getAccounts().catch(() => null),
-          getMovements().catch(() => null),
+          getTreasuryStats().catch((err) => { loadError = err; return null; }),
+          getAccounts().catch((err) => { loadError = err; return null; }),
+          getMovements().catch((err) => { loadError = err; return null; }),
         ]);
 
         if (isCancelled) return;
@@ -139,11 +141,16 @@ export default function AdminTreasuryPage() {
         } else {
           setMovements(INITIAL_TREASURY_MOVEMENTS);
         }
+
+        if (!isCancelled && loadError) {
+          handleActionError(loadError, "No se pudieron cargar todos los datos de tesorería. Mostrando datos de ejemplo.");
+        }
       } catch (err) {
         if (!isCancelled) {
           console.error("Error cargando tesorería:", err);
           setAccounts(INITIAL_TREASURY_ACCOUNTS);
           setMovements(INITIAL_TREASURY_MOVEMENTS);
+          handleActionError(err, "No se pudieron cargar los datos de tesorería. Mostrando datos de ejemplo.");
         }
       } finally {
         if (!isCancelled) {

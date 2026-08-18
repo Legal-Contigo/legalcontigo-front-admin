@@ -18,6 +18,7 @@ import { useSession } from "next-auth/react";
 import type { ApiActivity } from "@/shared/lib/api/types";
 import { Search, Filter, History, CheckCircle2, Sparkles, User, Globe, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 
 export function ActivityFeed() {
     const { data: session } = useSession();
@@ -93,8 +94,8 @@ export function ActivityFeed() {
                 type: category,
             });
             toast.success("Actividad registrada en el backend");
-        } catch {
-            toast.error("No se pudo guardar la actividad en el servidor");
+        } catch (error) {
+            handleActionError(error, "No se pudo guardar la actividad en el servidor");
         }
     };
 
@@ -108,8 +109,8 @@ export function ActivityFeed() {
                 },
             });
             toast.success("Actividad actualizada");
-        } catch {
-            toast.error("Error al actualizar la actividad");
+        } catch (error) {
+            handleActionError(error, "Error al actualizar la actividad");
         }
     };
 
@@ -117,8 +118,8 @@ export function ActivityFeed() {
         try {
             await deleteMutation.mutateAsync(id);
             toast.success("Actividad eliminada");
-        } catch {
-            toast.error("Error al eliminar la actividad");
+        } catch (error) {
+            handleActionError(error, "Error al eliminar la actividad");
         }
     };
 

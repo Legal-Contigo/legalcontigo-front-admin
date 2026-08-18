@@ -219,9 +219,10 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
       setMockOverrides((c) => ({ ...c, description, priority, subjectName: nextSubject }));
       toast.success("Caso actualizado en backend");
       return true;
-    } catch {
+    } catch (err) {
       setMockOverrides((c) => ({ ...c, description, priority, subjectName: nextSubject }));
       setLocalEvents((c) => [{ id: `update-${Date.now()}`, title: "Actualización en modo mock", description: "Cambios reflejados localmente.", timestamp: new Date().toISOString(), isMock: true }, ...c]);
+      handleActionError(err, "No se pudo actualizar el caso en el backend.");
       toast.info("Update reflejado localmente como mock");
       return true;
     }
@@ -253,9 +254,10 @@ export function AdminCaseDetailPage({ caseId }: AdminCaseDetailPageProps) {
       setMockOverrides((c) => ({ ...c, statusLabel: "Cancelado" }));
       toast.success("Caso cancelado correctamente");
       return true;
-    } catch {
+    } catch (err) {
       setMockOverrides((c) => ({ ...c, statusLabel: "Cancelado" }));
       setLocalEvents((c) => [{ id: `status-${Date.now()}`, title: "Caso cancelado", description: "La cancelación se reflejó localmente en la interfaz.", timestamp: new Date().toISOString(), isMock: true }, ...c]);
+      handleActionError(err, "No se pudo cancelar el caso en el backend.");
       toast.info("Cancelación reflejada localmente");
       return true;
     }

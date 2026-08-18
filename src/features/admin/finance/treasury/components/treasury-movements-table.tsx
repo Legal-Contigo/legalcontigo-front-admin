@@ -30,6 +30,7 @@ import {
 
 import { getMovement } from "@/shared/lib/api";
 import type { ApiMovementDetail } from "@/shared/lib/api";
+import { handleActionError } from "@/shared/lib/forms";
 import type { TreasuryMovement, TreasuryMovementType } from "../types";
 
 interface TreasuryMovementsTableProps {
@@ -56,6 +57,7 @@ export function TreasuryMovementsTable({ movements }: TreasuryMovementsTableProp
       }
     } catch (err) {
       console.error("Error al cargar detalle del movimiento:", err);
+      handleActionError(err, "No se pudo cargar el detalle del movimiento");
     } finally {
       setDetailLoading(false);
     }

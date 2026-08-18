@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
+import { handleActionError } from "@/shared/lib/forms";
 import { PortalHeroBanner, PriorityBadge, StatusBadge, SubjectBadge } from "@/features/shared/components";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -135,8 +136,8 @@ export function LawyerCaseWorkspacePage({ caseId }: LawyerCaseWorkspacePageProps
     try {
       await changeStatusMutation.mutateAsync({ status: 3, observation: null });
       toast.success("Caso marcado como recibido");
-    } catch {
-      toast.error("No se pudo actualizar el estado del caso");
+    } catch (error) {
+      handleActionError(error, "No se pudo actualizar el estado del caso");
     }
   };
 
