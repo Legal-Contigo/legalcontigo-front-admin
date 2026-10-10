@@ -84,9 +84,9 @@ export function useCreateTreasuryMovement() {
     e.preventDefault();
     if (isSubmitting) return;
 
-    const effAt = effectiveDate
-      ? effectiveDate.toISOString().slice(0, 19).replace("T", " ")
-      : new Date().toISOString().slice(0, 19).replace("T", " ");
+    const targetDate = effectiveDate || new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const effAt = `${targetDate.getFullYear()}-${pad(targetDate.getMonth() + 1)}-${pad(targetDate.getDate())} ${pad(targetDate.getHours())}:${pad(targetDate.getMinutes())}:${pad(targetDate.getSeconds())}`;
 
     let payload: CreateMovementPayloadApi;
 

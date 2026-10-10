@@ -79,8 +79,10 @@ export interface CreateMovementPayloadApi {
 
 export interface MovementsParams extends PaginationParams {
   search?: string;
-  type?: ApiMovementType;
+  type?: ApiMovementType | string;
   effective_at?: string;
+  start_date?: string;
+  end_date?: string;
 }
 
 export interface ApiUsdtRate {
